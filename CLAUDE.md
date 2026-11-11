@@ -12,6 +12,8 @@
 - キャラ基本情報: `src/data/characters.json`
 - バフ/デバフ: `src/data/buffs/<characterId>.json`(各バフに `sourceUrl` 必須)
 - ステータス定義: `src/data/stats.ts`
+- スキル倍率: `src/data/skills/<characterId>.json`(`python scripts/fetch-agent-skills.py` で HoYoWiki API から生成。手で編集しない)
+- 状態異常・混沌・乱流の定数: `src/data/anomaly.ts`(式と出典は `src/data/formula.md` §14)
 
 ## WIP(作業計画)の規約
 

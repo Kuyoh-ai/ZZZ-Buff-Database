@@ -1228,3 +1228,444 @@
   width: 72px;
   margin-left: 4px;
 }
+
+/* ---------- damage calculator view ---------- */
+.layout--dmg {
+  grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+}
+.panel--dmg-parties {
+  grid-column: 1 / -1;
+  clip-path: none;
+}
+.parties__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.parties__head .panel__title {
+  margin-bottom: 0;
+}
+.parties__head .field__hint {
+  flex: 1 1 320px;
+}
+.parties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.parties__foot {
+  margin-top: 10px;
+}
+.party {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--fac, var(--line-2));
+  padding: 10px 12px 12px;
+  min-width: 0;
+}
+.party__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.party__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: var(--white);
+}
+.party__basis {
+  border-color: var(--lime-2);
+  color: var(--lime);
+}
+.party__actions {
+  display: flex;
+  gap: 6px;
+}
+.party__members {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 8px;
+}
+.party__members .select {
+  width: 100%;
+  min-width: 0;
+}
+.party__settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+.party__setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 2px solid var(--line-2);
+}
+.party__setting--over {
+  border-left-color: var(--orange);
+}
+.party__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.metric {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 8px 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.metric__label {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: var(--fg-3);
+  letter-spacing: 0.04em;
+}
+.metric__value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.metric__ratio {
+  font-size: 15px;
+}
+.metric__sub {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.metric__bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.metric__bar i {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  transition: width 0.25s var(--ease-out);
+}
+.party__flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px dashed var(--line-2);
+}
+.tablewrap--dmg {
+  max-height: none;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+.dmg-table {
+  width: 100%;
+}
+.dmg-table .th {
+  cursor: default;
+  position: static;
+}
+.dmg-table .th--name {
+  min-width: 190px;
+}
+.dmg-table .td {
+  font-variant-numeric: tabular-nums;
+}
+.td--action {
+  white-space: normal;
+  min-width: 190px;
+  line-height: 1.5;
+}
+.dmg-name {
+  color: var(--fg);
+}
+.dmg-lv,
+.dmg-nocrit {
+  color: var(--fg-3);
+}
+.td--expected {
+  color: var(--lime);
+  font-weight: 700;
+}
+.dmg-dot {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--fg-2);
+}
+.dmg-dot b {
+  color: var(--lime);
+  font-family: var(--font-mono);
+}
+.dmg-dot small {
+  margin-left: 6px;
+  color: var(--fg-3);
+}
+.dmg-warn {
+  font-size: 11px;
+  color: var(--orange);
+}
+.row--ref .td {
+  background-image: var(--stripe);
+  border-top: 1px dashed var(--line-2);
+}
+.row--ref .td--expected {
+  color: var(--el-wind);
+}
+.row--disorder.row--ref .td--expected {
+  color: var(--el-ether);
+}
+.tag--k-anomaly,
+.tag--k-abloom {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.tag--k-turbulence {
+  border-color: var(--el-wind);
+  color: var(--el-wind);
+}
+.tag--k-disorder {
+  border-color: var(--el-ether);
+  color: var(--el-ether);
+}
+.tag--k-custom {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.input--count {
+  width: 56px;
+  text-align: right;
+}
+.party__rowtools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.party__rowtools .select {
+  max-width: 100%;
+}
+.party__rowtools .field__hint {
+  flex: 1 1 260px;
+}
+.party__notes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 11px;
+  color: var(--gold);
+  line-height: 1.6;
+}
+.fold {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.fold > summary {
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--fg-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::before {
+  content: "▸";
+  color: var(--lime);
+}
+.fold[open] > summary::before {
+  content: "▾";
+}
+.fold > summary:hover {
+  color: var(--white);
+}
+.fold__body {
+  padding: 4px 10px 10px;
+  display: grid;
+  gap: 6px;
+}
+.bufflist {
+  display: grid;
+  gap: 2px;
+}
+.bufflist__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 92px;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.bufflist__row--off {
+  opacity: 0.45;
+}
+.bufflist__stat {
+  color: var(--fg);
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.bufflist__val {
+  font-family: var(--font-mono);
+  color: var(--lime);
+  text-align: right;
+}
+.bufflist__val small {
+  color: var(--fg-3);
+  margin-left: 1px;
+}
+.bufflist__stacks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-3);
+}
+.bufflist__stacks .input {
+  width: 48px;
+}
+.bufflist__row .tag {
+  white-space: nowrap;
+}
+.bufflist__row .check {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.bufflist__name {
+  grid-column: 1 / -1;
+  padding-left: 22px;
+  color: var(--fg-3);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detailrows {
+  display: grid;
+  gap: 4px;
+}
+.detailrows__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 100px minmax(150px, 1fr) 130px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.detailrows__name {
+  color: var(--fg-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detailrows__f {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-3);
+  font-size: 11px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.detailrows__f .input {
+  width: 64px;
+}
+.detailrows__f .select {
+  min-width: 0;
+  width: 100%;
+  padding: 3px 4px;
+  font-size: 11px;
+}
+.custom__list {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  justify-items: start;
+}
+.custom__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--bg-3);
+  border-left: 3px solid var(--line-2);
+}
+.custom__item--on {
+  border-left-color: var(--lime);
+}
+.custom__name {
+  flex: 1 1 auto;
+  color: var(--white);
+}
+.custom__form {
+  border-top: 1px dashed var(--line-2);
+  padding-top: 10px;
+}
+.custom__skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 90px auto auto;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 520px) {
+  /* ビューが 3 つになったので、狭い幅ではタブの文字を折り返さず小さくする */
+  .viewnav {
+    gap: 4px;
+    padding: 10px 10px 0;
+  }
+  .viewnav__btn {
+    font-size: 13px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 860px) {
+  .layout--dmg {
+    grid-template-columns: 1fr;
+  }
+  .party__members,
+  .party__summary {
+    grid-template-columns: 1fr;
+  }
+  .detailrows__row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .custom__skill {
+    grid-template-columns: minmax(0, 1fr) 90px auto auto;
+  }
+  .custom__skill > .input:first-child {
+    grid-column: 1 / -1;
+  }
+}

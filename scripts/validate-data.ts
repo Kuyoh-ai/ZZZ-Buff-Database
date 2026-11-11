@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { CharacterSchema, CharacterBuffsSchema } from "../src/data/schema";
 import { FACTION_LABEL, isFactionId } from "../src/data/labels";
 import { AgentStatsFileSchema, EnemiesFileSchema } from "../src/data/calcSchema";
+import { AgentSkillsSchema } from "../src/data/skillSchema";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const charsPath = path.join(root, "src/data/characters.json");
@@ -87,6 +88,31 @@ for (const f of files) {
     }
     console.log(`enemies: ${e.data.enemies.length}`);
   }
+}
+
+// スキル倍率データ: src/data/skills/<characterId>.json(全キャラ分)
+{
+  const skillsDir = path.join(root, "src/data/skills");
+  const sFiles = fs.existsSync(skillsDir) ? fs.readdirSync(skillsDir).filter((f) => f.endsWith(".json")) : [];
+  let rowCount = 0;
+  for (const f of sFiles) {
+    const r = AgentSkillsSchema.safeParse(JSON.parse(fs.readFileSync(path.join(skillsDir, f), "utf8")));
+    if (!r.success) {
+      err(`skills/${f}: ${r.error.issues.slice(0, 5).map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+      continue;
+    }
+    if (r.data.characterId !== path.basename(f, ".json")) err(`skills/${f}: characterId mismatch (${r.data.characterId})`);
+    if (!ids.has(r.data.characterId)) err(`skills/${f}: unknown characterId ${r.data.characterId}`);
+    const sids = new Set<string>();
+    for (const s of r.data.skills) {
+      if (sids.has(s.id)) err(`skills/${f}: duplicate skill id ${s.id}`);
+      sids.add(s.id);
+      rowCount++;
+    }
+  }
+  const noSkills = [...ids].filter((id) => !sFiles.includes(`${id}.json`));
+  if (noSkills.length) err(`skills: missing ${noSkills.join(", ")}`);
+  console.log(`skills: ${sFiles.length} (rows: ${rowCount})`);
 }
 
 const missing = [...ids].filter((id) => !files.includes(`${id}.json`));

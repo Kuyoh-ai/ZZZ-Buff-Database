@@ -104,6 +104,21 @@ export interface CollectOptions {
   panel?: AttackerPanel;
   /** 出し手(アタッカー以外)のパネル。scale の参照先が出し手自身のステータスのため */
   panelOf?: (c: Character) => AttackerPanel | undefined;
+  /** バフ個別の無効化 / スタック数の上書き(ダメージ計算ビューのパーティ設定)。未指定なら全バフを最大スタックで集計する */
+  buffOverride?: (buff: Buff, provider: Character) => BuffOverride | undefined;
+}
+
+/** バフ個別の設定。off = 集計しない、stacks = スタック数(0〜maxStacks に丸める。未指定は最大) */
+export interface BuffOverride {
+  off?: boolean;
+  stacks?: number;
+}
+
+/** 上書きを反映した実効スタック数 */
+export function effectiveStacks(buff: Buff, ov: BuffOverride | undefined): number {
+  const max = buff.maxStacks ?? 1;
+  if (ov?.stacks === undefined || !Number.isFinite(ov.stacks)) return max;
+  return Math.min(max, Math.max(0, Math.round(ov.stacks)));
 }
 
 /** scale の参照ステータスをパネルから取る */
@@ -147,7 +162,7 @@ export function collectBuffs(providers: Provider[], attacker: Character, setting
   const applied: Record<string, ResolvedBuff[]> = {};
   const typeStat = opts.attackType === "generic" ? null : ATTACK_TYPE_STAT[opts.attackType];
   // 1 パス目: 固定値のバフを合算。scale 付きは 2 パス目で出し手のステータスから実値を決める
-  const scaled: { provider: Character; rb: ResolvedBuff }[] = [];
+  const scaled: { provider: Character; rb: ResolvedBuff; stacks: number }[] = [];
   for (const p of providers) {
     const setting = providerSetting(settings, p.character, team);
     const row = buildRow(p.character, p.buffs, setting, attacker, false, calcStatApplies);
@@ -156,25 +171,30 @@ export function collectBuffs(providers: Provider[], attacker: Character, setting
       for (const rb of cell.buffs) {
         if (!rb.applicable) continue;
         if (!statCounts(rb.buff, opts.mode, typeStat)) continue;
+        const ov = opts.buffOverride?.(rb.buff, p.character);
+        if (ov?.off) continue;
+        const max = rb.buff.maxStacks ?? 1;
+        const stacks = effectiveStacks(rb.buff, ov);
         if (rb.buff.scale && opts.panel) {
-          scaled.push({ provider: p.character, rb });
+          scaled.push({ provider: p.character, rb, stacks });
           continue;
         }
-        totals[rb.buff.stat] = (totals[rb.buff.stat] ?? 0) + rb.total;
-        if (rb.total !== 0) list.push(rb);
+        const total = stacks === max ? rb.total : round(rb.perStack * stacks);
+        totals[rb.buff.stat] = (totals[rb.buff.stat] ?? 0) + total;
+        if (total !== 0) list.push(stacks === max ? rb : { ...rb, total });
       }
     }
     applied[p.character.id] = list;
   }
   if (opts.panel) {
     const staticTotals = { ...totals };
-    for (const { provider, rb } of scaled) {
+    for (const { provider, rb, stacks } of scaled) {
       const scale = rb.buff.scale!;
       const isAtk = provider.id === attacker.id;
       const pnl = isAtk ? opts.panel : opts.panelOf?.(provider);
       // 出し手のパネルが無い場合は values の上限値で代用
       const per = pnl ? scaledValue(scale, panelStat(pnl, scale.stat, isAtk ? staticTotals : {})) : rb.perStack;
-      const total = round(per * (rb.buff.maxStacks ?? 1));
+      const total = round(per * stacks);
       totals[rb.buff.stat] = (totals[rb.buff.stat] ?? 0) + total;
       if (total !== 0) applied[provider.id].push({ ...rb, perStack: round(per), total });
     }

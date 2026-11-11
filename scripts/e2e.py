@@ -302,6 +302,138 @@ with sync_playwright() as p:
     page.locator('[data-testid="view-table"]').click(); page.wait_for_timeout(400)
     check("calc: back to table view", page.locator("tr.row").count() > 40)
 
+    # ---- ダメージ計算ビュー(パーティを並べてアタッカーの実ダメージを比べる) ----
+    t = lambda tid: page.locator(f'[data-testid="{tid}"]')
+    def num(tid):
+        txt = t(tid).inner_text().replace(",", "").strip()
+        return float(txt) if txt not in ("", "—") else float("nan")
+    tags = lambda i: page.locator(f'[data-testid="dmg-table-{i}"] tbody tr .tag').all_inner_texts()
+    kinds = lambda i: [r.get_attribute("data-kind") for r in page.locator(f'[data-testid="dmg-table-{i}"] tbody tr').all()]
+    shared_before = page.evaluate("localStorage.getItem('zzz-buff-db:settings:v2')")
+    t("view-dmg").click(); page.wait_for_timeout(500)
+    check("dmg: view opens with two empty parties", t("dmg-party-0").count() == 1 and t("dmg-party-1").count() == 1 and t("dmg-empty-0").count() == 1)
+    # (1) パーティ A = 葉瞬光 + 千夏 + 照、B = シグリッド + ノルムー + 千夏
+    t("dmg-attacker-0").select_option("ye_shunguang"); t("dmg-ally-0-0").select_option("sunna"); t("dmg-ally-0-1").select_option("zhao")
+    t("dmg-attacker-1").select_option("sigrid"); t("dmg-ally-1-0").select_option("norma"); t("dmg-ally-1-1").select_option("sunna")
+    page.wait_for_timeout(900)
+    a0, b0 = num("dmg-total-0"), num("dmg-total-1")
+    check("dmg: both parties list skill rows with totals > 0", len(kinds(0)) >= 5 and len(kinds(1)) >= 5 and a0 > 0 and b0 > 0, f"A {a0} ({len(kinds(0))} rows) / B {b0} ({len(kinds(1))} rows)")
+    check("dmg: party B shows ratio to the leftmost party", t("dmg-ratio-1").inner_text().endswith("%") and abs(float(t("dmg-ratio-1").inner_text().rstrip("%")) - b0 / a0 * 100) < 1, t("dmg-ratio-1").inner_text())
+    hidden = {"ダッシュ攻撃", "回避反撃", "クイック支援", "パリィ支援", "回避支援", "支援突撃"}
+    check("dmg: dash / dodge counter / assist rows are hidden by default", not (hidden & set(tags(0))) and not (hidden & set(tags(1))), str(hidden & set(tags(0) + tags(1))))
+    check("dmg: max single hit shown", num("dmg-max-0") > 0 and num("dmg-max-1") > 0)
+    n_rows = len(kinds(0))
+    opt = t("dmg-add-row-0").locator('option[value^="sk:"]').first.get_attribute("value")
+    t("dmg-add-row-0").select_option(opt); page.wait_for_timeout(300)
+    check("dmg: hidden skill row can be added", len(kinds(0)) == n_rows + 1 and num("dmg-total-0") > a0)
+    t("dmg-rows-reset-0").click(); page.wait_for_timeout(300)
+    check("dmg: rows reset to default", len(kinds(0)) == n_rows and abs(num("dmg-total-0") - a0) < 1)
+    # 回数を変えると合計が変わる
+    first_row = page.locator('[data-testid="dmg-table-0"] tbody tr').first.get_attribute("data-testid").split("dmg-row-0-")[1]
+    exp_first = num(f"dmg-expected-0-{first_row}")
+    t(f"dmg-count-0-{first_row}").fill("3"); page.wait_for_timeout(300)
+    check("dmg: count multiplies the row into the total", abs(num("dmg-total-0") - (a0 + 2 * exp_first)) <= 3, f"{num('dmg-total-0')} vs {a0 + 2 * exp_first}")
+    t("dmg-rows-reset-0").click(); page.wait_for_timeout(300)
+    check("dmg: unprefixed headings (entry skill) stay visible by default", "鏡影" in t("dmg-table-0").inner_text())
+    # 詳細オプション: 倍率加算、カスタム行
+    t("dmg-fold-detail-0").locator("summary").click(); page.wait_for_timeout(200)
+    t(f"dmg-detail-add-0-{first_row}").fill("100"); page.wait_for_timeout(300)
+    check("dmg: detail option 'multiplier add' raises that row only", num(f"dmg-expected-0-{first_row}") > exp_first and num("dmg-total-0") > a0, f"{exp_first} -> {num(f'dmg-expected-0-{first_row}')}")
+    t("dmg-add-row-0").select_option("custom"); page.wait_for_timeout(300)
+    crow = page.locator('[data-testid="dmg-table-0"] tbody tr[data-kind="custom"]').first.get_attribute("data-testid").split("dmg-row-0-")[1]
+    c100 = num(f"dmg-expected-0-{crow}")
+    t(f"dmg-detail-mult-0-{crow}").fill("300"); page.wait_for_timeout(300)
+    check("dmg: custom row takes a hand-entered multiplier", c100 > 0 and abs(num(f"dmg-expected-0-{crow}") - c100 * 3) <= 3, f"{c100} -> {num(f'dmg-expected-0-{crow}')}")
+    t("dmg-rows-reset-0").click(); page.wait_for_timeout(300)
+    t("dmg-fold-detail-0").locator("summary").click(); page.wait_for_timeout(200)
+    check("dmg: rows reset clears detail edits", abs(num("dmg-total-0") - a0) < 1)
+    # パーティの手入力バフとスタック数
+    for i in (0, 1):
+        t(f"dmg-fold-buffs-{i}").locator("summary").click()
+    page.wait_for_timeout(200)
+    t("dmg-manual-0-fixed-add").click(); page.wait_for_timeout(300)
+    check("dmg: party-only manual buff raises only that party", num("dmg-total-0") > a0 and abs(num("dmg-total-1") - b0) < 1, f"A {a0} -> {num('dmg-total-0')}")
+    t("dmg-manual-0-fixed-list").locator("button").first.click(); page.wait_for_timeout(300)
+    stk = page.locator('[data-testid^="dmg-stacks-"]')
+    if stk.count() > 0:
+        pi = int(stk.first.get_attribute("data-testid").split("-")[2])
+        before = num(f"dmg-total-{pi}")
+        stk.first.fill("0"); page.wait_for_timeout(300)
+        check("dmg: stack count 0 lowers the party total", num(f"dmg-total-{pi}") < before, f"{before} -> {num(f'dmg-total-{pi}')}")
+        t(f"dmg-buffs-reset-{pi}").click(); page.wait_for_timeout(300)
+    else:
+        check("dmg: a stackable buff exists in party A or B", False, "no stack input found")
+    for i in (0, 1):
+        t(f"dmg-fold-buffs-{i}").locator("summary").click()
+    page.wait_for_timeout(200)
+    check("dmg: totals back to the initial values", abs(num("dmg-total-0") - a0) < 1 and abs(num("dmg-total-1") - b0) < 1)
+    page.screenshot(path=f"{out}/09-dmg-parties.png", full_page=True)
+    # (2) A のバフを 1 つ OFF → A だけ下がる。パーティ内の段階変更も共有設定に影響しない
+    t("dmg-fold-buffs-0").locator("summary").click(); page.wait_for_timeout(200)
+    boxes = page.locator('[data-testid="dmg-fold-buffs-0"] .bufflist input[type="checkbox"]')
+    lowered = False
+    for k in range(boxes.count()):
+        boxes.nth(k).uncheck(); page.wait_for_timeout(250)
+        if num("dmg-total-0") < a0 - 1:
+            lowered = True
+            break
+        boxes.nth(k).check(); page.wait_for_timeout(150)
+    check("dmg: turning a buff off lowers only that party", lowered and abs(num("dmg-total-1") - b0) < 1, f"A {a0} -> {num('dmg-total-0')} / B {b0} -> {num('dmg-total-1')}")
+    t("dmg-buffs-reset-0").click(); page.wait_for_timeout(300)
+    check("dmg: buffs reset restores the total", abs(num("dmg-total-0") - a0) < 1)
+    t("dmg-ms-0-ye_shunguang").select_option("5"); page.wait_for_timeout(400)
+    check("dmg: party-level mindscape M5 raises skill level to 16", "Lv16" in page.locator('[data-testid="dmg-table-0"] tbody tr').first.inner_text() and num("dmg-total-0") > a0)
+    check("dmg: shared settings are not written by party edits", page.evaluate("localStorage.getItem('zzz-buff-db:settings:v2')") == shared_before)
+    t("view-calc").click(); page.wait_for_timeout(400)
+    check("dmg: compare view still renders its empty state", t("calc-empty").count() == 1)
+    t("view-dmg").click(); page.wait_for_timeout(500)
+    check("dmg: state survives switching views", t("dmg-attacker-0").input_value() == "ye_shunguang" and t("dmg-ms-0-ye_shunguang").input_value() == "5")
+    # (3) パーティ C = 星見雅 + 月城柳 + ヴェリナ: 状態異常の行、フラグで乱流 / 混沌 の参考行(合計は不変)
+    t("dmg-add-party").click(); page.wait_for_timeout(200)
+    t("dmg-attacker-2").select_option("miyabi"); t("dmg-ally-2-0").select_option("yanagi"); t("dmg-ally-2-1").select_option("velina"); page.wait_for_timeout(900)
+    c0 = num("dmg-total-2")
+    check("dmg: anomaly attacker gets an anomaly row", "anomaly" in kinds(2) and c0 > 0, str(kinds(2)[-3:]))
+    t("dmg-flag-windy-2").check(); t("dmg-flag-disorder-2").check(); page.wait_for_timeout(400)
+    check("dmg: flags add turbulence and disorder reference rows", "turbulence" in kinds(2) and "disorder" in kinds(2), str(kinds(2)[-3:]))
+    check("dmg: disorder row names the ally whose anomaly is the base", "月城柳" in t("dmg-row-2-ref:disorder:yanagi").inner_text())
+    check("dmg: reference rows are not added to the total", abs(num("dmg-total-2") - c0) < 1, f"{c0} -> {num('dmg-total-2')}")
+    d10 = num("dmg-expected-2-ref:disorder:yanagi")
+    t("dmg-disorder-remain-2").fill("5"); page.wait_for_timeout(300)
+    check("dmg: disorder remaining seconds changes the disorder row", num("dmg-expected-2-ref:disorder:yanagi") < d10)
+    page.screenshot(path=f"{out}/10-dmg-anomaly.png", full_page=True)
+    # (4) 炎のアタッカー: 熱傷は 毎秒 と 全ヒット合計(= 毎秒 × 10)
+    t("dmg-attacker-2").select_option("burnice"); page.wait_for_timeout(900)
+    per, tot = num("dmg-dot-persec-2"), num("dmg-dot-total-2")
+    check("dmg: burn row shows per-second and total (total = per-second x 10)", per > 0 and abs(tot - per * 10) <= 10 and abs(num("dmg-dps-2") - per) < 1, f"{per} / {tot}")
+    # 複製と削除、上限 4
+    t("dmg-dup-1").click(); page.wait_for_timeout(300)
+    check("dmg: duplicate adds a 4th party and hits the limit", t("dmg-party-3").count() == 1 and t("dmg-add-party").is_disabled() and t("dmg-attacker-2").input_value() == "sigrid")
+    t("dmg-del-2").click(); page.wait_for_timeout(300)
+    check("dmg: delete removes a party", t("dmg-party-3").count() == 0 and t("dmg-attacker-2").input_value() == "burnice")
+    # (5) カスタムエージェント: 作成 → アタッカーに選ぶ → 行が出る
+    t("dmg-custom-new").click(); page.wait_for_timeout(300)
+    t("dmg-custom-name").fill("テスト"); t("dmg-custom-stat-atk").fill("3000"); t("dmg-custom-skill-mult-0").fill("100"); page.wait_for_timeout(300)
+    cval = t("dmg-attacker-2").locator('option[value^="custom:"]').first.get_attribute("value")
+    t("dmg-attacker-2").select_option(cval); page.wait_for_timeout(500)
+    e1 = num("dmg-total-2")
+    check("dmg: custom agent works as an attacker", kinds(2).count("skill") == 1 and e1 > 0, f"{kinds(2)} / {e1}")
+    t("dmg-custom-skill-mult-0").fill("200"); page.wait_for_timeout(300)
+    check("dmg: editing the custom skill multiplier doubles the row", abs(num("dmg-total-2") - e1 * 2) <= 2, f"{e1} -> {num('dmg-total-2')}")
+    page.screenshot(path=f"{out}/11-dmg-custom.png", full_page=True)
+    # (6) 再読み込み後もパーティとカスタムエージェントが残る
+    a_saved, c_saved = num("dmg-total-0"), num("dmg-total-2")
+    page.reload(); page.wait_for_selector(".app--ready", timeout=10000); page.wait_for_timeout(600)
+    t("view-dmg").click(); page.wait_for_timeout(1200)
+    check("dmg: parties persist across reload", t("dmg-party-2").count() == 1 and t("dmg-attacker-0").input_value() == "ye_shunguang" and t("dmg-attacker-2").input_value() == cval and abs(num("dmg-total-0") - a_saved) < 1 and abs(num("dmg-total-2") - c_saved) < 1)
+    check("dmg: custom agent persists across reload", "テスト" in t("dmg-custom-list").inner_text())
+    # 狭い幅でも横スクロールが出ない(表の中だけがスクロールする)
+    page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(400)
+    check("dmg: no horizontal page scroll at phone width", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), str(page.evaluate("document.documentElement.scrollWidth")))
+    page.screenshot(path=f"{out}/12-dmg-mobile.png", full_page=False)
+    page.set_viewport_size({"width": 1600, "height": 1000}); page.wait_for_timeout(300)
+    t("view-table").click(); page.wait_for_timeout(400)
+    check("dmg: back to table view", page.locator("tr.row").count() > 40)
+
     check("no page errors", len(errors) == 0, "; ".join(errors)[:300])
     browser.close()
 
