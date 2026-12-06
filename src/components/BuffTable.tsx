@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { ELEMENT_LABEL, FACTION_COLOR, FACTION_LABEL, ROLE_LABEL, factionLabelOf } from "../data/labels";
 import type { StatDef } from "../data/stats";
 import type { SortKey } from "../lib/sort";
-import { cellDisplay, type CellData, type Row } from "../lib/table";
+import { cellDisplay, effectCount, type CellData, type Row } from "../lib/table";
 import { effectiveSetting, hasOverride } from "../lib/resolve";
 import { judgeAdditionalAbility } from "../lib/activation";
 import type { Character, CharSetting, Mindscape, Potential, Settings, WenginePhase } from "../types";
@@ -246,7 +246,7 @@ function Cell({
       )}
       <span className="cell__meta">
         {elements.map((e) => (
-          <span key={e} className={`cell__el el--${e}`} title={ELEMENT_LABEL[e!]}>
+          <span key={e} className={`cell__el el--${e}`} title={elements.length > 1 ? `${ELEMENT_LABEL[e!]}(属性ごとの効果。合算しない)` : ELEMENT_LABEL[e!]}>
             <ElementIcon element={e!} size={10} />
           </span>
         ))}
@@ -255,7 +255,7 @@ function Cell({
             敵
           </span>
         )}
-        {cell.buffs.length > 1 && <span className="cell__count">×{cell.buffs.length}</span>}
+        {effectCount(cell.buffs) > 1 && <span className="cell__count">×{effectCount(cell.buffs)}</span>}
       </span>
     </td>
   );

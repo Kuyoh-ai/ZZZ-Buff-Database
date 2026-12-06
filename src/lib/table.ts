@@ -12,7 +12,7 @@ export interface ResolvedBuff {
 }
 
 export interface CellData {
-  /** 適用可能なバフの合計(アタッカー未指定時は全バフ)。自バフ(target: self)は含めない */
+  /** 適用可能なバフの合計(アタッカー未指定時は全バフ)。自バフ(target: self)は含めない。属性違いのバフは足さず最大の属性を採る(sumExclusive) */
   total: number;
   /** 自バフ(target: self)のみの合計(適用可能分) */
   totalSelf: number;
@@ -58,22 +58,48 @@ export function buildRow(
     if (applicable) applicableCount++;
     const cell = (cells[buff.stat] ??= { total: 0, totalSelf: 0, totalAll: 0, buffs: [], applicableCount: 0 });
     cell.buffs.push({ buff, total, perStack, applicable });
-    const isSelf = buff.target === "self";
-    if (!isSelf) cell.totalAll = round(cell.totalAll + total);
-    if (applicable) {
-      if (isSelf) cell.totalSelf = round(cell.totalSelf + total);
-      else cell.total = round(cell.total + total);
-      cell.applicableCount++;
-    }
+    if (applicable) cell.applicableCount++;
+  }
+  for (const cell of Object.values(cells)) {
+    const party = cell.buffs.filter((b) => b.buff.target !== "self");
+    cell.totalAll = sumExclusive(party);
+    cell.total = sumExclusive(party.filter((b) => b.applicable));
+    cell.totalSelf = sumExclusive(cell.buffs.filter((b) => b.buff.target === "self" && b.applicable));
   }
   return { character, cells, applicableCount, buffCount: buffs.length };
+}
+
+/**
+ * セルの合計値。属性付きバフ(炎耐性ダウン / 氷耐性ダウン など)は 1 回の攻撃に同時には乗らないので足さず、
+ * 「属性なしの合計 + 属性ごとの合計のうち最大」を返す(例: ライトの炎 15% + 氷 15% は 30% ではなく 15%)
+ */
+export function sumExclusive(buffs: ResolvedBuff[]): number {
+  let common = 0;
+  const byElement = new Map<string, number>();
+  for (const b of buffs) {
+    const e = b.buff.element;
+    if (e) byElement.set(e, (byElement.get(e) ?? 0) + b.total);
+    else common += b.total;
+  }
+  return round(common + (byElement.size ? Math.max(...byElement.values()) : 0));
+}
+
+/** セル内の効果数。属性違いで並ぶ同じ効果(炎 / 氷)は 1 つと数える */
+export function effectCount(buffs: ResolvedBuff[]): number {
+  const byElement = new Map<string, number>();
+  let common = 0;
+  for (const b of buffs) {
+    const e = b.buff.element;
+    if (e) byElement.set(e, (byElement.get(e) ?? 0) + 1);
+    else common++;
+  }
+  return common + (byElement.size ? Math.max(...byElement.values()) : 0);
 }
 
 /** 表示用: パーティ向け値と自バフ値を分けて返す */
 export function cellDisplay(c: CellData, attacker: Character | null): { party: number; self: number } {
   if (!attacker) {
-    const self = c.buffs.filter((b) => b.buff.target === "self").reduce((n, b) => n + b.total, 0);
-    return { party: c.totalAll, self: round(self) };
+    return { party: c.totalAll, self: sumExclusive(c.buffs.filter((b) => b.buff.target === "self")) };
   }
   return { party: c.total, self: c.totalSelf };
 }

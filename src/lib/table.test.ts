@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Character, CharacterBuffs } from "../types";
-import { buildRow, cellDisplay, cellSortValue, isAdditionalAbility } from "./table";
+import { buildRow, cellDisplay, cellSortValue, effectCount, isAdditionalAbility } from "./table";
 
 const ch: Character = {
   id: "a", nameJa: "a", nameEn: "a", rarity: "S", element: "ice", role: "support", assist: "parry", faction: "x",
@@ -79,5 +79,42 @@ describe("additionalAbility toggle", () => {
     const r = buildRow(ch, aaData, { mindscape: 0, wenginePhase: 0, potential: 0, additionalAbility: false }, null, true);
     expect(r.cells.crit_rate.buffs.map((b) => b.buff.id)).toEqual(["team"]);
     expect(r.buffCount).toBe(2);
+  });
+});
+
+describe("属性違いのバフは合算しない", () => {
+  const S = { mindscape: 0, wenginePhase: 0, potential: 0 } as const;
+  const dual: CharacterBuffs = {
+    characterId: "a",
+    buffs: [
+      { id: "rf", name: "炎耐性", stat: "enemy_res_down_pct", element: "fire", target: "enemy", values: { base: 15 }, sourceUrl: "x" },
+      { id: "ri", name: "氷耐性", stat: "enemy_res_down_pct", element: "ice", target: "enemy", values: { base: 15 }, sourceUrl: "x" },
+      { id: "be", name: "エーテル蓄積", stat: "anomaly_buildup_pct", element: "ether", target: "team", values: { base: 25 }, sourceUrl: "x" },
+      { id: "bn", name: "蓄積", stat: "anomaly_buildup_pct", target: "team", values: { base: 10 }, sourceUrl: "x" },
+      { id: "sf", name: "自炎", stat: "dmg_pct_element", element: "fire", target: "self", values: { base: 20 }, sourceUrl: "x" },
+      { id: "si", name: "自氷", stat: "dmg_pct_element", element: "ice", target: "self", values: { base: 30 }, sourceUrl: "x" },
+    ],
+  };
+  it("アタッカー未指定: 炎 15 + 氷 15 は 15(ソート値・表示値とも)。効果数は 1", () => {
+    const r = buildRow(ch, dual, S, null);
+    expect(r.cells.enemy_res_down_pct.totalAll).toBe(15);
+    expect(cellSortValue(r, "enemy_res_down_pct", null)).toBe(15);
+    expect(cellDisplay(r.cells.enemy_res_down_pct, null).party).toBe(15);
+    expect(effectCount(r.cells.enemy_res_down_pct.buffs)).toBe(1);
+  });
+  it("属性なし + 属性ありは従来どおり加算", () => {
+    const r = buildRow(ch, dual, S, null);
+    expect(r.cells.anomaly_buildup_pct.totalAll).toBe(35);
+    expect(effectCount(r.cells.anomaly_buildup_pct.buffs)).toBe(2);
+  });
+  it("自バフも属性ごとの最大を採る", () => {
+    const r = buildRow(ch, dual, S, null);
+    expect(cellDisplay(r.cells.dmg_pct_element, null).self).toBe(30);
+  });
+  it("炎アタッカー指定: 炎の分だけ(15)", () => {
+    const fire: Character = { ...ch, id: "f", element: "fire", role: "attack" };
+    const r = buildRow(ch, dual, S, fire);
+    expect(r.cells.enemy_res_down_pct.total).toBe(15);
+    expect(cellSortValue(r, "enemy_res_down_pct", fire)).toBe(15);
   });
 });
