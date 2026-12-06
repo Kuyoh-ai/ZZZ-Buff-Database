@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { BUFFS_BY_CHARACTER, CHARACTERS, CHARACTER_BY_ID } from "./data/load";
 import { STATS } from "./data/stats";
 import { FACTIONS, FACTION_ORDER } from "./data/labels";
@@ -15,7 +15,10 @@ import { BuffTable } from "./components/BuffTable";
 import { Splash } from "./components/Splash";
 import { CalcView } from "./components/CalcView";
 
-type View = "table" | "calc";
+/** ダメージ計算ビューは別チャンクにして、初期表示のバンドルを増やさない */
+const DamageView = lazy(() => import("./components/DamageView").then((m) => ({ default: m.DamageView })));
+
+type View = "table" | "calc" | "dmg";
 
 const STORAGE_KEY = "zzz-buff-db:settings:v2";
 const LEGACY_KEY = "zzz-buff-db:settings:v1";
@@ -191,6 +194,7 @@ export default function App() {
             [
               ["table", "バフ一覧"],
               ["calc", "ダメージ比較"],
+              ["dmg", "ダメージ計算"],
             ] as [View, string][]
           ).map(([v, label]) => (
             <button
@@ -205,7 +209,11 @@ export default function App() {
             </button>
           ))}
         </nav>
-        {view === "calc" ? (
+        {view === "dmg" ? (
+          <Suspense fallback={<p className="calc-empty">読み込み中…</p>}>
+            <DamageView settings={settings} />
+          </Suspense>
+        ) : view === "calc" ? (
           <CalcView settings={settings} settingsPanel={settingsPanel} />
         ) : (
         <main className="layout">

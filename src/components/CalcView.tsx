@@ -2,15 +2,14 @@ import { useMemo, useState } from "react";
 import { BUFFS_BY_CHARACTER, CHARACTERS, CHARACTER_BY_ID } from "../data/load";
 import { AGENT_STATS, ENEMIES, ENEMY_BY_ID } from "../data/calcLoad";
 import { DISC_PRESETS, DISC_PRESET_BY_ID, defaultDiscPresetFor, type DiscPresetId } from "../data/disc_presets";
-import { FIXED_PRESETS } from "../data/fixed_presets";
-import { STATS, STAT_BY_KEY } from "../data/stats";
+import { STAT_BY_KEY } from "../data/stats";
 import { ELEMENT_LABEL, FACTION_COLOR, FACTION_LABEL, ROLE_LABEL } from "../data/labels";
-import { RES_ELEMENTS } from "../data/calcSchema";
-import type { Character, Element, Role, Settings } from "../types";
+import type { Character, Settings } from "../types";
 import type { AttackerPanel, AttackType, DamageMode, DamageResult } from "../lib/damage";
 import { buildPanel, compareAll, enemyState, fixedTotals, type CompareRow, type FixedBuff } from "../lib/compare";
 import { RarityChip } from "./BuffTable";
 import { ElementIcon } from "./Icons";
+import { EnemyFields, FixedBuffEditor, PanelFields, fmtNum, patchOverride } from "./calcShared";
 
 const MODES: { id: DamageMode; label: string; hint: string; armorerOnly?: boolean }[] = [
   { id: "direct", label: "直接攻撃", hint: "スキルの直接ダメージ(会心あり)" },
@@ -30,26 +29,8 @@ const ATTACK_TYPES: { id: AttackType; label: string }[] = [
   { id: "assist", label: "支援攻撃" },
   { id: "aftershock", label: "追加攻撃" },
 ];
-const PANEL_FIELDS: { key: keyof AttackerPanel; label: string; unit: "%" | ""; roles?: Role[]; hint?: string }[] = [
-  { key: "baseAtk", label: "基礎攻撃力", unit: "", hint: "エージェント + コアスキル + 音動機" },
-  { key: "atkPct", label: "攻撃力%(常時)", unit: "%", hint: "ディスク + 音動機上級 + コア" },
-  { key: "atkFlat", label: "攻撃力+(常時)", unit: "", hint: "ディスク 2 番 + サブ" },
-  { key: "critRate", label: "会心率", unit: "%" },
-  { key: "critDmg", label: "会心ダメージ", unit: "%" },
-  { key: "dmgPct", label: "属性ダメージ%(常時)", unit: "%", hint: "ディスク 5 番 + 2 セット" },
-  { key: "anomalyProficiency", label: "異常マスタリー", unit: "" },
-  { key: "anomalyMastery", label: "異常掌握", unit: "" },
-  { key: "penRatio", label: "貫通率", unit: "%" },
-  { key: "penFlat", label: "貫通値", unit: "" },
-  { key: "baseHp", label: "基礎HP", unit: "", roles: ["rupture"] },
-  { key: "hpPct", label: "HP%(常時)", unit: "%", roles: ["rupture"] },
-  { key: "baseDef", label: "基礎防御力", unit: "", roles: ["armorer"] },
-  { key: "defPct", label: "防御力%(常時)", unit: "%", roles: ["armorer"] },
-  { key: "sharpCritDmg", label: "暴傷ダメージ", unit: "%", roles: ["armorer"] },
-];
 
 const fmt = (n: number, d = 2) => (Number.isFinite(n) ? n.toFixed(d) : "-");
-const fmtNum = (n: number) => (Number.isFinite(n) ? (Number.isInteger(n) ? String(n) : n.toFixed(1)) : "-");
 
 function CharSelect({ value, onChange, exclude, label, testId }: { value: string | null; onChange: (id: string | null) => void; exclude?: string[]; label: string; testId: string }) {
   return (
@@ -128,28 +109,7 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
     return hideNoEffect ? r.filter((x) => Math.abs(x.ratio - 1) > 1e-9) : r;
   }, [output, hideNoEffect]);
 
-  const setOverride = (key: keyof AttackerPanel, raw: string) => {
-    const n = Number(raw);
-    setOverrides((o) => {
-      const next = { ...o };
-      if (raw === "" || !Number.isFinite(n)) delete next[key];
-      else (next as Record<string, unknown>)[key] = n;
-      return next;
-    });
-  };
-  const addFixed = (b: FixedBuff = { stat: "dmg_pct", value: 10 }) => setFixed((f) => [...f, b]);
-  const addPreset = (id: string) => {
-    const p = FIXED_PRESETS.find((x) => x.id === id);
-    if (p) setFixed((f) => [...f, ...p.buffs.map((b) => ({ ...b }))]);
-  };
-  const updateFixed = (i: number, patch: Partial<FixedBuff>) => setFixed((f) => f.map((b, j) => (j === i ? { ...b, ...patch } : b)));
-  const removeFixed = (i: number) => setFixed((f) => f.filter((_, j) => j !== i));
 
-  const resLabel = (e: typeof enemy) => {
-    const weak = RES_ELEMENTS.filter((k) => (e.res[k] ?? 0) < 0).map((k) => ELEMENT_LABEL[k as Element]);
-    const resist = RES_ELEMENTS.filter((k) => (e.res[k] ?? 0) > 0).map((k) => ELEMENT_LABEL[k as Element]);
-    return `弱点: ${weak.length ? weak.join("・") : "なし"} / 耐性: ${resist.length ? resist.join("・") : "なし"}`;
-  };
 
   return (
     <main className="layout layout--calc">
@@ -248,28 +208,7 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
                 </button>
               )}
             </div>
-            <div className="fields fields--stats">
-              {PANEL_FIELDS.filter((f) => !f.roles || f.roles.includes(attacker.role)).map((f) => {
-                const over = overrides[f.key] !== undefined;
-                return (
-                  <label key={f.key} className={`field ${over ? "field--over" : ""}`} title={f.hint}>
-                    <span className="field__label">
-                      {f.label}
-                      {f.unit && <small>{f.unit}</small>}
-                    </span>
-                    <input
-                      className="input input--num"
-                      type="number"
-                      step="any"
-                      value={over ? String(overrides[f.key]) : ""}
-                      placeholder={fmtNum(computedPanel[f.key] as number)}
-                      onChange={(e) => setOverride(f.key, e.target.value)}
-                      data-testid={`calc-field-${f.key}`}
-                    />
-                  </label>
-                );
-              })}
-            </div>
+            <PanelFields role={attacker.role} computedPanel={computedPanel} overrides={overrides} onChange={(key, raw) => setOverrides((o) => patchOverride(o, key, raw))} />
             <p className="field__hint">
               音動機: {stats?.wengine?.nameJa ?? "-"}(基礎{stats?.wengine?.baseStat === "def" ? "防御力" : "攻撃力"} {stats?.wengine?.baseValue ?? "-"}、
               {stats?.wengine ? `${STAT_BY_KEY[stats.wengine.advStat]?.label ?? stats.wengine.advStat} ${stats.wengine.advValue}` : ""})。
@@ -284,58 +223,20 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
           <span className="panel__num">03</span>敵と状況
         </h2>
         <div className="fields">
-          <label className="field field--wide">
-            <span className="field__label">敵プリセット(危局強襲戦 Ver.3.x)</span>
-            <select
-              className="select"
-              value={enemyId}
-              onChange={(e) => {
-                setEnemyId(e.target.value);
-                setStunCapOverride(undefined);
-              }}
-              data-testid="calc-enemy"
-            >
-              {ENEMIES.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.nameJa}
-                  {e.versions ? `(Ver.${e.versions.join("/")})` : ""}
-                </option>
-              ))}
-            </select>
-            <span className="field__hint">
-              Lv{enemy.level} / 防御 {enemy.defLv70} / 弱体倍率 {enemy.stunMultiplier}% / {resLabel(enemy)}
-              {enemy.anomalyTakenPct ? ` / 受ける状態異常ダメ ${enemy.anomalyTakenPct}%` : ""}
-              {attacker && ` / ${ELEMENT_LABEL[attacker.element]}耐性 ${(enemy.res as Record<string, number | undefined>)[attacker.element] ?? 0}%`}
-            </span>
-            {enemy.note && <span className="field__hint">{enemy.note}</span>}
-          </label>
-          <div className="field field--wide checks">
-            <label className="check">
-              <input type="checkbox" checked={broken && !miasma} disabled={miasma} onChange={(e) => setBroken(e.target.checked)} data-testid="calc-broken" />
-              ブレイク中(弱体倍率を適用)
-            </label>
-            <label className="check" title="弱体倍率バフを加算した合計(3 枠目・固定バフ・比較対象の分を含む)がこの値を超えないようカットします。空欄なら上限なし">
-              弱体倍率の上限
-              <input
-                className="input input--num input--cap"
-                type="number"
-                step="any"
-                value={stunCapOverride === undefined ? (enemy.stunMultiplierMax ?? "") : (stunCapOverride ?? "")}
-                placeholder="なし"
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v === "") setStunCapOverride(null);
-                  else if (Number.isFinite(Number(v))) setStunCapOverride(Number(v));
-                }}
-                data-testid="calc-stun-cap"
-              />
-              %
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={miasma} onChange={(e) => setMiasma(e.target.checked)} data-testid="calc-miasma" />
-              ミアズマシールド中(防御+80%、被ダメ-25%、ブレイク不可)
-            </label>
-          </div>
+          <EnemyFields
+            enemyId={enemyId}
+            onEnemy={(id) => {
+              setEnemyId(id);
+              setStunCapOverride(undefined);
+            }}
+            broken={broken}
+            onBroken={setBroken}
+            miasma={miasma}
+            onMiasma={setMiasma}
+            stunCapOverride={stunCapOverride}
+            onStunCap={setStunCapOverride}
+            attackerElement={attacker?.element}
+          />
           <label className="field field--wide">
             <span className="field__label">3 枠目のメンバー(基準に含める)</span>
             <CharSelect value={thirdId} onChange={setThirdId} exclude={attackerId ? [attackerId] : []} label="3 枠目を選択" testId="calc-third" />
@@ -343,51 +244,7 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
           </label>
         </div>
 
-        <div className="calc-sub">
-          <span className="calc-sub__title">固定バフ(危局強襲戦 / 激変ノード / 手入力)</span>
-          <div className="calc-sub__actions">
-            <select className="select select--mini" value="" onChange={(e) => e.target.value && addPreset(e.target.value)} aria-label="プリセットを追加" data-testid="calc-preset">
-              <option value="">プリセットを追加…</option>
-              {FIXED_PRESETS.map((p) => (
-                <option key={p.id} value={p.id} title={p.note}>
-                  [{p.group}] {p.label}
-                </option>
-              ))}
-            </select>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => addFixed()} data-testid="calc-fixed-add">
-              + 行を追加
-            </button>
-          </div>
-        </div>
-        {fixed.length > 0 && (
-          <div className="fixed-list" data-testid="calc-fixed-list">
-            {fixed.map((b, i) => (
-              <div key={i} className="fixed-row">
-                <select className="select" value={b.stat} onChange={(e) => updateFixed(i, { stat: e.target.value, element: STAT_BY_KEY[e.target.value]?.elemental ? (b.element ?? attacker?.element) : undefined })}>
-                  {STATS.map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-                {STAT_BY_KEY[b.stat]?.elemental && (
-                  <select className="select select--mini" value={b.element ?? ""} onChange={(e) => updateFixed(i, { element: (e.target.value || undefined) as Element | undefined })} aria-label="属性">
-                    {(Object.keys(ELEMENT_LABEL) as Element[]).map((el) => (
-                      <option key={el} value={el}>
-                        {ELEMENT_LABEL[el]}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <input className="input input--num" type="number" step="any" value={b.value} onChange={(e) => updateFixed(i, { value: Number(e.target.value) })} aria-label="値" />
-                <span className="fixed-row__unit">{STAT_BY_KEY[b.stat]?.unit}</span>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={() => removeFixed(i)} aria-label="削除">
-                  ×
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+        <FixedBuffEditor fixed={fixed} onChange={setFixed} defaultElement={attacker?.element} />
       </section>
 
       <section className="panel panel--table panel--calc-result" style={{ "--delay": "0.2s" } as React.CSSProperties}>
