@@ -1,0 +1,163 @@
+{
+  "characterId": "sunbringer",
+  "buffs": [
+    {
+      "id": "sunbringer_core_crit_rate",
+      "name": "コアパッシブ: 夢現=原質再構(「不夜」自身会心率アップ)",
+      "stat": "crit_rate",
+      "target": "self",
+      "values": {
+        "base": 40
+      },
+      "duration": "20s",
+      "note": "接敵状態突入時、または任意の『強化特殊スキル』/『通常攻撃：旗を手に・集刃』発動時に「不夜」効果を獲得し、会心率+22/25/28/31/34/37/40%(コア Lv1〜7、最大値を記載)。継続 20 秒。ドラキナまたは他のエージェントが操作中の間は継続時間が減少しない。なお「開幕会心ダメージ 1% につき開幕会心率+0.35%」はバフとして収録せず、比較計算側で[鋭御]共通の変換として扱う(agent_stats の基礎会心率 22.5% は基礎会心ダメージ 50% の変換込み)。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_core_def_ignore",
+      "name": "コアパッシブ: 夢現=原質再構(「不夜」防御力無視)",
+      "stat": "enemy_def_down_pct",
+      "target": "self",
+      "values": {
+        "base": 20
+      },
+      "duration": "20s",
+      "note": "「不夜」効果中、サンブリンガーの与えるダメージがターゲットの防御力を 11/12.5/14/15.5/17/18.5/20% 無視(コア Lv1〜7、最大値を記載)。自身のダメージ限定のため target=self。継続 20 秒(控え・ドラキナ操作中は減少しない)。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_core_assist_dmg",
+      "name": "コアパッシブ: 夢現=原質再構(支援突撃ダメージアップ)",
+      "stat": "assist_dmg_pct",
+      "target": "self",
+      "values": {
+        "base": 20
+      },
+      "note": "エルダとリンドヴェルヌが発動する『支援突撃』の与えるダメージ+20%。同時に付く残痕蓄積効率+15% は固有リソースのため未収録。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_core_parry_daze",
+      "name": "コアパッシブ: 夢現=原質再構(パリィ支援の与ブレイク値アップ)",
+      "stat": "daze_pct",
+      "target": "self",
+      "values": {
+        "base": 50
+      },
+      "note": "ドラキナが発動する『パリィ支援』の与えるブレイク値+50%(パリィ支援のみ)。パリィ成功時の「残痕」蓄積は固有リソースのため未収録。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_add_ability_sharp_crit_dmg",
+      "name": "追加能力: 旗手の証(鋭御メンバー暴傷ダメージアップ)",
+      "stat": "sharp_crit_dmg",
+      "target": "team",
+      "condition": {
+        "roles": [
+          "armorer"
+        ]
+      },
+      "values": {
+        "base": 25
+      },
+      "duration": "45s",
+      "note": "戦闘開始時、またはサンブリンガーがいずれかの『強化特殊スキル』、『通常攻撃：旗を手に・集刃』、『連携スキル』、『ダッシュ攻撃：征道・影を穿つ』を発動した時、[鋭御]メンバー全員が「夢を一つに」状態に入り暴傷ダメージ+25%、継続 45 秒、重複で継続時間更新。HoYoWiki の日本語原文は状態名の箇所が「暴傷ダメージ状態に入る」と崩れているため、直後の文に合わせて解釈。発動条件はチームに[撃破]・[防護]・他の[鋭御]のメンバーがいること(OR 条件のため condition は対象の絞り込みのみ)。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_m1_res_ignore_fire",
+      "name": "心象映画1 世を忍ぶ虚狩り: 炎属性耐性無視",
+      "stat": "enemy_res_down_pct",
+      "element": "fire",
+      "target": "self",
+      "values": {
+        "base": 0,
+        "m1": 15
+      },
+      "note": "サンブリンガーのスキルによるダメージは敵の炎属性ダメージ耐性を 15% 無視する(燎源属性は内部的に炎属性として扱う)。自身のダメージ限定のため target=self。M1 の入場時「願火」120Pt、撃破時「願火」80Pt、残痕蓄積効率+10% は固有リソースのため未収録。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_m4_dmg_pct",
+      "name": "心象映画4 献身の虚像: 自身与ダメージアップ",
+      "stat": "dmg_pct",
+      "target": "self",
+      "values": {
+        "base": 0,
+        "m4": 10
+      },
+      "note": "サンブリンガーが与えるダメージ+10%。M4 の入場時デシベル値 1000Pt(入場時の状態)と「燼痕」蓄積量+65% は未収録。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_m6_def_ignore",
+      "name": "心象映画6 夜明けの希望: 防御力無視",
+      "stat": "enemy_def_down_pct",
+      "target": "self",
+      "values": {
+        "base": 0,
+        "m6": 15
+      },
+      "note": "サンブリンガーのスキルによるダメージはターゲットの防御力を 15% 無視する(コアの「不夜」20% とは別エントリ)。自身のダメージ限定のため target=self。M6 の「布石」追加獲得と追加の「燼滅」は未収録。 HoYoWiki(entry 1227、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    },
+    {
+      "id": "sunbringer_wengine_crit_rate",
+      "name": "音動機 夢幻の黒炎: 会心率アップ",
+      "stat": "crit_rate",
+      "target": "self",
+      "values": {
+        "base": 0
+      },
+      "wengine": {
+        "p1": 20,
+        "p2": 22,
+        "p3": 24,
+        "p4": 26,
+        "p5": 28
+      },
+      "note": "音動機効果「灼熱の息吹」(常時)。[鋭御]のエージェントが装備時のみ発動。 P1〜P5 は HoYoWiki(entry 1237、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1237"
+    },
+    {
+      "id": "sunbringer_wengine_fire_dmg",
+      "name": "音動機 夢幻の黒炎: 炎属性ダメージアップ",
+      "stat": "dmg_pct_element",
+      "element": "fire",
+      "target": "self",
+      "values": {
+        "base": 0
+      },
+      "wengine": {
+        "p1": 20,
+        "p2": 23,
+        "p3": 26,
+        "p4": 29,
+        "p5": 32
+      },
+      "duration": "25s",
+      "note": "装備者が『強化特殊スキル』を発動した時、または接敵状態に突入した時、自身が与える炎属性ダメージアップ。継続 25 秒、重複で継続時間更新。 P1〜P5 は HoYoWiki(entry 1237、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1237"
+    },
+    {
+      "id": "sunbringer_wengine_sharp_dmg",
+      "name": "音動機 夢幻の黒炎: 炎属性鋭撃ダメージアップ",
+      "stat": "sharp_dmg_pct",
+      "element": "fire",
+      "target": "self",
+      "values": {
+        "base": 0
+      },
+      "wengine": {
+        "p1": 10,
+        "p2": 11.5,
+        "p3": 13,
+        "p4": 14.5,
+        "p5": 16
+      },
+      "duration": "25s",
+      "note": "装備者が『強化特殊スキル』を発動した時、または接敵状態に突入した時、自身が与える炎属性鋭撃ダメージアップ。継続 25 秒、重複で継続時間更新。鋭撃ダメージ% は与ダメ枠とは別枠乗算。 P1〜P5 は HoYoWiki(entry 1237、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1237"
+    }
+  ]
+}

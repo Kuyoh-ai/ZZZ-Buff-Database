@@ -149,6 +149,19 @@ def element_hint(*texts):
     return None
 
 
+# HoYoWiki の日本語ページに英語のまま残っている行見出し(セヴェリアン 強化特殊、サンブリンガー 終結など)の読み替え
+EN_KEYS = [
+    ("Combo Skill ", "コンボ"), ("Wind Blade Max ", "風刃(最大)"),
+    ("DMG Multiplier", "ダメージ倍率"), ("Daze Multiplier", "ブレイク倍率"),
+]
+
+
+def ja_key(key):
+    for en, ja in EN_KEYS:
+        key = key.replace(en, ja)
+    return key
+
+
 def is_heading(key, vals):
     if not key:
         return False
@@ -170,6 +183,7 @@ def build(cid, info, pg, rep):
         for key, vals in rows:
             if not key and all(v == "" for v in vals):
                 continue
+            key = ja_key(key)
             if is_heading(key, vals):
                 heading = key
                 continue

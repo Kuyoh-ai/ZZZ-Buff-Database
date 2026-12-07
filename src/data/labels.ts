@@ -49,10 +49,12 @@ export const FACTIONS: FactionDef[] = [
   { id: "krampus_compliance_authority", label: "クランプスの黒枝", group: "krampus_compliance_authority", color: "#716dff" },
   { id: "angels_of_delusion", label: "妄想エンジェル", group: "angels_of_delusion", color: "#f7509c" },
   { id: "phaethon", label: "パエトーン", group: "phaethon", color: "#ffe482" },
+  { id: "ros_khalifa_sunbringer", label: "ロスカリファ", group: "ros_khalifa", color: "#273b9d" },
   { id: "ros_khalifa_foreign_affairs", label: "ロスカリファ・外務計策局", group: "ros_khalifa", color: "#185aca" },
   { id: "ros_khalifa_airspace", label: "ロスカリファ・空域巡警局", group: "ros_khalifa", color: "#2776f9" },
   { id: "ros_khalifa_flint_workshop", label: "ロスカリファ・フリンツ工房", group: "ros_khalifa", color: "#5fa8ff" },
   { id: "covenant_of_dayat", label: "ダアト結社", group: "covenant_of_dayat", color: "#b9adad" },
+  { id: "unknown_realm", label: "未知なる境域", group: "unknown_realm", color: "#ddc9ae" },
 ];
 
 /** 大区分のラベル(細分をまとめる陣営。condition.factions にはこの ID も指定できる) */
