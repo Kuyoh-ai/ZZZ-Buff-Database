@@ -10,6 +10,8 @@ import { CUSTOM_PREFIX, customIdOf, customSelfBuffs, customToCharacter, customTo
 import { effectiveSetting, round } from "./resolve";
 import { abloomHit, anomalyHit, clampSkillLevel, defaultSkillLevel, directHit, disorderHit, skillMultPct, turbulenceHit, type DotValue, type HitValue } from "./skillDamage";
 import { buildRow } from "./table";
+import { CINDER } from "../data/cinder";
+import { cinderFirstBonus, cinderFraction, type CinderRowInput, type CinderSkill } from "./cinder";
 
 /**
  * ダメージ計算ビューのパーティ(アタッカー 1 人 + 味方 2 人まで)の型と評価。
@@ -123,6 +125,9 @@ export function isDefaultVisibleSkill(s: Pick<SkillRow, "kind" | "heading">): bo
 }
 
 /** スキル種別 → 種別限定バフの攻撃種別。特殊スキル(非強化)・回避反撃などは該当する種別バフが無いので汎用 */
+/** スキル倍率データで鋭御の「重傷」の行に付くラベル(rawLabel「重傷ダメージ倍率」) */
+export const GRIEVOUS_LABEL = "重傷";
+
 export function attackTypeOfKind(kind: SkillKind): AttackType {
   switch (kind) {
     case "basic":
@@ -226,6 +231,10 @@ export interface EvalRow {
   warn?: string;
   /** 保存行(編集可)か */
   stored: boolean;
+  /** 鋭御の「重傷」の行(重傷モードで計算。攻撃種別は選べない) */
+  grievous?: boolean;
+  /** 「燼痕」の上乗せ(サンブリンガー)。pct = 行のダメージに乗せた割合%、firstBonus = M4 の初回ボーナスで小計に足した額(1 回分) */
+  cinder?: { pct: number; firstBonus?: number };
 }
 
 export interface BuffEntry {
@@ -371,6 +380,17 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
   const customSkillById = new Map((custom?.skills ?? []).map((s) => [s.id, s]));
   const rows: EvalRow[] = [];
   const directMode: DamageMode = "direct";
+  // 「燼痕」(サンブリンガー): 蓄積させた行動のダメージ値に燼痕の分を上乗せする(蓄積・精算のタイミングは見ない)
+  const cinderCfg = custom ? undefined : CINDER[attacker.id];
+  const cinderInputs: CinderRowInput[] = [];
+  const withCinder = (rowId: string, hit: HitValue, skill: CinderSkill, count: number): { hit: HitValue; cinder?: EvalRow["cinder"] } => {
+    if (!cinderCfg) return { hit };
+    cinderInputs.push({ id: rowId, skill, expected: hit.expected, count });
+    const f = cinderFraction(cinderCfg, mindscape, skill);
+    if (f === 0) return { hit };
+    const m = 1 + f;
+    return { hit: { nonCrit: hit.nonCrit * m, crit: hit.crit === null ? null : hit.crit * m, expected: hit.expected * m, multPct: hit.multPct }, cinder: { pct: f * 100 } };
+  };
 
   for (const r of stored) {
     const count = Number.isFinite(r.count) ? Math.max(0, r.count) : 0;
@@ -387,13 +407,17 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
       const s = r.skillId ? skillById.get(r.skillId) : undefined;
       if (!s) continue;
       const level = clampSkillLevel(r.level ?? skillLevel);
-      const attackType = r.attackType ?? attackTypeOfKind(s.kind);
+      // 鋭御の「重傷」の行は重傷モード: 攻撃種別限定バフを含めず、重傷ダメージ倍率アップを別枠で乗せる(formula.md §13)
+      const grievous = attacker.role === "armorer" && s.label === GRIEVOUS_LABEL;
+      const attackType = grievous ? "generic" : (r.attackType ?? attackTypeOfKind(s.kind));
       const base = skillMultPct(s.dmg, level);
-      const hit = base === null ? null : directHit(panel, enemy, totalsFor(attacker, panel, attackType, directMode), base + add);
+      const raw = base === null ? null : directHit(panel, enemy, totalsFor(attacker, panel, attackType, grievous ? "grievous" : directMode), base + add, grievous ? "grievous" : "direct");
+      const cz = raw ? withCinder(r.id, raw, { heading: s.heading, label: s.label }, count) : undefined;
+      const hit = cz ? cz.hit : null;
       rows.push({
         id: r.id,
         kind: "skill",
-        tag: SKILL_KIND_LABEL[s.kind],
+        tag: grievous ? GRIEVOUS_LABEL : SKILL_KIND_LABEL[s.kind],
         heading: skillHeading(s),
         label: s.label,
         hit,
@@ -404,15 +428,18 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
         attackType,
         level,
         skillKind: s.kind,
+        grievous: grievous || undefined,
         corrected: !!s.corrected?.some((c) => c.lv === level),
         elementHint: s.elementHint && s.elementHint !== attacker.element ? s.elementHint : undefined,
         warn: base === null ? `Lv${level} の倍率データがありません(HoYoWiki で確認中)` : undefined,
         stored: true,
+        cinder: cz?.cinder,
       });
     } else if (r.kind === "custom") {
       const attackType = r.attackType ?? "generic";
-      const hit = directHit(panel, enemy, totalsFor(attacker, panel, attackType, directMode), (r.multPct ?? 0) + add);
-      rows.push({ id: r.id, kind: "custom", tag: "カスタム", heading: "", label: r.name || "カスタム行", hit, dot: null, count, subtotal: hit.expected * count, reference: false, attackType, stored: true });
+      const cz = withCinder(r.id, directHit(panel, enemy, totalsFor(attacker, panel, attackType, directMode), (r.multPct ?? 0) + add), null, count);
+      const hit = cz.hit;
+      rows.push({ id: r.id, kind: "custom", tag: "カスタム", heading: "", label: r.name || "カスタム行", hit, dot: null, count, subtotal: hit.expected * count, reference: false, attackType, stored: true, cinder: cz.cinder });
     } else if (r.kind === "anomaly") {
       if (!key) continue;
       const a = anomalyHit(panel, enemy, totalsFor(attacker, panel, "generic", "anomaly"), key);
@@ -449,6 +476,19 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
         stored: true,
       });
     }
+  }
+
+  if (cinderCfg) {
+    // M4: 集刃の後、永遠の篝火 / この願い の 1 回だけ蓄積量アップが追加で乗る。上乗せ額が大きい行の小計に 1 回分を足す
+    const fb = cinderFirstBonus(cinderCfg, mindscape, cinderInputs);
+    const target = fb ? rows.find((x) => x.id === fb.rowId) : undefined;
+    if (fb && target) {
+      target.subtotal += fb.extra;
+      target.cinder = { pct: target.cinder?.pct ?? 0, firstBonus: fb.extra };
+    }
+    notes.push(
+      `「燼痕」の分を各行のダメージに上乗せしています(対象スキル +${round(cinderCfg.rate * 100)}%、重傷 +${round(cinderCfg.grievousRate * 100)}%${mindscape >= 2 ? `、M2 以上: 他のスキル +${round(cinderCfg.m2.otherRate * 100)}% と蓄積量 ×${1 + cinderCfg.m2.bonus}` : ""}${mindscape >= 6 ? `、M6: 終結「この願い」はさらに ×${1 + cinderCfg.m6.extra}` : ""})。「燼滅」の発動タイミングと、味方が発生させた「重傷」の燼痕は見ていません`,
+    );
   }
 
   // --- 参考行: 乱流(敵が風化中のとき、アタッカーの状態異常が乱流になる。アタッカーのステータスで計算) ---
