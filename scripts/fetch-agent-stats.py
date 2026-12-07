@@ -29,7 +29,7 @@ AGENT_KEYS = {
     "アドレナリン自動回復": "adrenaline_regen", "シャープネス自動回復": "sharpness_regen",
 }
 CORE_KEYS = {
-    "基礎衝撃力": "impact", "基礎エネルギー自動回復": "energy_regen", "HPパーセンテージ": "hp_pct", "攻撃力パーセンテージ": "atk_pct",
+    "基礎衝撃力": "impact", "基礎エネルギー自動回復": "energy_regen", "HPパーセンテージ": "hp_pct", "HP（割合）": "hp_pct", "攻撃力パーセンテージ": "atk_pct",
     "アドレナリン自動回復": "adrenaline_regen", "シャープネス自動回復": "sharpness_regen",
     "CRIT Rate increases": "crit_rate", "Base ATK increases": "atk", "CRIT DMG increases": "crit_dmg",
     "Anomaly Mastery increases": "anomaly_mastery", "Anomaly Proficiency increases": "anomaly_proficiency",

@@ -1866,30 +1866,123 @@
     "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1201",
     "level": 60,
     "base": {
-      "hp": 7368.0,
-      "atk": 788.0,
-      "def": 600.0,
-      "impact": 83.0,
+      "hp": 7673.0,
+      "atk": 797.0,
+      "def": 612.0,
+      "impact": 86.0,
       "crit_rate": 5.0,
       "crit_dmg": 50.0,
-      "anomaly_mastery": 118.0,
-      "anomaly_proficiency": 120.0,
+      "anomaly_mastery": 116.0,
+      "anomaly_proficiency": 118.0,
+      "pen_ratio": 0.0,
+      "energy_regen": 1.2
+    },
+    "core": {
+      "anomaly_proficiency": 36.0,
+      "atk": 75.0
+    },
+    "wengine": {
+      "nameJa": "転生の炎翼",
+      "entryId": "1224",
+      "baseStat": "atk",
+      "baseValue": 713.0,
+      "advStat": "anomaly_mastery_pct",
+      "advValue": 30.0,
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1224"
+    }
+  },
+  "severian": {
+    "nameJa": "セヴェリアン・ローウェル",
+    "entryId": "1202",
+    "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1202",
+    "level": 60,
+    "base": {
+      "hp": 7826.0,
+      "atk": 858.0,
+      "def": 606.0,
+      "impact": 94.0,
+      "crit_rate": 5.0,
+      "crit_dmg": 50.0,
+      "anomaly_mastery": 91.0,
+      "anomaly_proficiency": 90.0,
+      "pen_ratio": 0.0,
+      "energy_regen": 1.2
+    },
+    "core": {
+      "crit_dmg": 28.8,
+      "atk": 75.0
+    },
+    "wengine": {
+      "nameJa": "罪捕らえる牢獄",
+      "entryId": "1226",
+      "baseStat": "atk",
+      "baseValue": 713.0,
+      "advStat": "crit_rate",
+      "advValue": 24.0,
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1226",
+      "advLabelNote": "HoYoWiki(entry 1226)の Lv50 / Lv60 行は 48 / 19.2% と壊れている(2026-12-07)。Lv0〜40 の値が他の S 級会心率音動機(713 / 24%)と一致するため、Lv60 は 713 / 24% とした"
+    }
+  },
+  "sunbringer": {
+    "nameJa": "サンブリンガー",
+    "entryId": "1227",
+    "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227",
+    "level": 60,
+    "base": {
+      "hp": 5736.0,
+      "atk": 626.0,
+      "sharp_crit_dmg": 150.0,
+      "def": 441.0,
+      "impact": 93.0,
+      "crit_rate": 22.5,
+      "crit_dmg": 50.0,
+      "anomaly_mastery": 80.0,
+      "anomaly_proficiency": 79.0,
+      "pen_ratio": 0.0,
+      "sharpness_regen": 1.5
+    },
+    "core": {
+      "crit_rate": 28.8
+    },
+    "wengine": {
+      "nameJa": "夢幻の黒炎",
+      "entryId": "1237",
+      "baseStat": "def",
+      "baseValue": 446.0,
+      "advStat": "def_pct",
+      "advValue": 48.0,
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1237"
+    }
+  },
+  "robin": {
+    "nameJa": "ロビン",
+    "entryId": "1229",
+    "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229",
+    "level": 60,
+    "base": {
+      "hp": 8754.0,
+      "atk": 675.0,
+      "def": 706.0,
+      "impact": 90.0,
+      "crit_rate": 5.0,
+      "crit_dmg": 50.0,
+      "anomaly_mastery": 96.0,
+      "anomaly_proficiency": 95.0,
       "pen_ratio": 0.0,
       "energy_regen": 1.2
     },
     "core": {
       "atk": 75.0,
-      "anomaly_proficiency": 90.0
+      "hp_pct": 18.0
     },
     "wengine": {
-      "nameJa": "転生の炎翼",
-      "entryId": "1201",
+      "nameJa": "流麗なる星々の歌",
+      "entryId": "1238",
       "baseStat": "atk",
       "baseValue": 713.0,
-      "advStat": "anomaly_mastery_pct",
+      "advStat": "hp_pct",
       "advValue": 30.0,
-      "advLabelNote": "仮置き: 基礎 HP/攻撃/防御/衝撃力/異常掌握/異常マスタリーはバーニス(entry 382)の値を流用、コア強化ステータスは異常キャラの一般的な構成(攻撃力+75 / 異常マスタリー+90)を仮定。音動機の基礎攻撃力 713 / 異常掌握 30% は先行体験動画の画像。音動機は HoYoWiki 未掲載のため entryId はエージェントの entry 1201 を仮置き。HoYoWiki 反映後に fetch-agent-stats.py で差し替えること(2026-10-20)",
-      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1201"
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1238"
     }
   }
 }

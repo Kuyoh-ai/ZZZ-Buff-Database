@@ -1692,7 +1692,7 @@
     "faction": "krampus_compliance_authority",
     "wengine": {
       "nameJa": "転生の炎翼",
-      "nameEn": ""
+      "nameEn": "Plume of Rebirth"
     },
     "releaseVersion": "3.3",
     "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1201",
@@ -1707,6 +1707,92 @@
         ]
       },
       "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1201"
+    }
+  },
+  {
+    "id": "severian",
+    "nameJa": "セヴェリアン",
+    "nameEn": "Severian Lowell",
+    "rarity": "S",
+    "element": "wind",
+    "role": "attack",
+    "assist": "parry",
+    "faction": "neps_public_order",
+    "wengine": {
+      "nameJa": "罪捕らえる牢獄",
+      "nameEn": "Incarcerating Grip"
+    },
+    "releaseVersion": "3.3",
+    "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1202",
+    "additionalAbility": {
+      "name": "最適采配",
+      "condition": "チームに[支援]、[撃破]、または自身と同じ陣営のメンバーがいる時に発動",
+      "conditionShort": "[支援] / [撃破] / 同陣営",
+      "activation": {
+        "sameFaction": true,
+        "roles": [
+          "support",
+          "stun"
+        ]
+      },
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1202"
+    }
+  },
+  {
+    "id": "sunbringer",
+    "nameJa": "サンブリンガー",
+    "nameEn": "Sunbringer",
+    "rarity": "S",
+    "element": "fire",
+    "role": "armorer",
+    "assist": "parry",
+    "faction": "ros_khalifa_sunbringer",
+    "wengine": {
+      "nameJa": "夢幻の黒炎",
+      "nameEn": "Dragonfire Mirage"
+    },
+    "releaseVersion": "3.4",
+    "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227",
+    "additionalAbility": {
+      "name": "旗手の証",
+      "condition": "チームに[撃破]、[防護]、または他の[鋭御]のメンバーがいる時に発動",
+      "conditionShort": "[撃破] / [防護] / 他の[鋭御]",
+      "activation": {
+        "roles": [
+          "stun",
+          "defense",
+          "armorer"
+        ]
+      },
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1227"
+    }
+  },
+  {
+    "id": "robin",
+    "nameJa": "ロビン",
+    "nameEn": "Robin",
+    "rarity": "S",
+    "element": "ether",
+    "role": "defense",
+    "assist": "parry",
+    "faction": "unknown_realm",
+    "wengine": {
+      "nameJa": "流麗なる星々の歌",
+      "nameEn": "Iridescent Starsong"
+    },
+    "releaseVersion": "3.4",
+    "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229",
+    "additionalAbility": {
+      "name": "共振のスフォルツァンド",
+      "condition": "チームに[鋭御]または[撃破]のメンバーがいる時に発動",
+      "conditionShort": "[鋭御] / [撃破]",
+      "activation": {
+        "roles": [
+          "armorer",
+          "stun"
+        ]
+      },
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
     }
   }
 ]

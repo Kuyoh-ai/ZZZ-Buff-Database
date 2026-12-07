@@ -1,0 +1,157 @@
+{
+  "characterId": "robin",
+  "buffs": [
+    {
+      "id": "robin_core_team_dmg",
+      "name": "コアパッシブ: 共鳴のポリフォニー(「激情のアリア」チーム与ダメージアップ)",
+      "stat": "dmg_pct",
+      "target": "team",
+      "values": {
+        "base": 20
+      },
+      "duration": "20s",
+      "note": "メンバー全員は「合奏の盾」を獲得するたび「激情のアリア」状態になり、与ダメージ+10/11.7/13.3/15/16.7/18.3/20%(コア Lv1〜7、最大値を記載)。継続 20 秒、重複で継続時間更新。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_skill_team_def_flat",
+      "name": "特殊スキル 万象とコーラスを: 「守護のアリア」チーム防御力アップ",
+      "stat": "def_flat",
+      "target": "team",
+      "values": {
+        "base": 1000,
+        "m3": 1075,
+        "m5": 1150
+      },
+      "duration": "80s+15s",
+      "note": "「影の協奏」状態中(80 秒、終了後も 15 秒継続)、メンバー全員が「守護のアリア」効果を獲得し防御力アップ。ロビンの開幕最大 HP が 16000Pt 以上の場合、超過分 1000Pt につき防御力+47〜92Pt(スキル Lv1〜16)、HP 26000Pt で最大+470〜920Pt。「アクセント」を消費して「影の協奏」に入ると効果と上限が追加で+25%。ユーザー指示(2026-12-07)により、HP 26000 を満たしている前提で、スキル Lv12 の上限 800 × 1.25 = 1000 を base とし、M3(Lv14: 860 × 1.25)= 1075、M5(Lv16: 920 × 1.25)= 1150 を記載。HP が 26000 未満、または「アクセント」未消費の場合は実際の値がこれより小さい。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_core_energy",
+      "name": "コアパッシブ: 共鳴のポリフォニー(重傷発生時エネルギー回復)",
+      "stat": "energy_gain_flat",
+      "target": "self",
+      "values": {
+        "base": 15
+      },
+      "note": "任意のメンバーが「重傷」を発生させるたび、ロビンはエネルギーを 15Pt 回復する。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_add_ability_stun_atk",
+      "name": "追加能力: 共振のスフォルツァンド(撃破メンバー攻撃力アップ)",
+      "stat": "atk_flat",
+      "target": "team",
+      "condition": {
+        "roles": [
+          "stun"
+        ]
+      },
+      "values": {
+        "base": 800
+      },
+      "note": "[撃破]メンバー全員の攻撃力+80Pt。ロビンのレベル 1 につき+12Pt、最大+800Pt(Lv60)。上限値を記載。発動条件はチームに[鋭御]または[撃破]のメンバーがいること(OR 条件のため condition は対象の絞り込みのみ)。同能力のフィールド入場時デシベル値+3000Pt は入場時の状態のため未収録。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_m1_team_def_ignore",
+      "name": "心象映画1 人生は歌のよう: チーム防御力無視",
+      "stat": "enemy_def_down_pct",
+      "target": "team",
+      "values": {
+        "base": 0,
+        "m1": 20
+      },
+      "duration": "80s",
+      "note": "「アクセント」を消費するたび、メンバー全員が与えるダメージはターゲットの防御力を 20% 無視する。継続 80 秒、重複で継続時間更新。M1 の「アンサンブル」と特殊な「合奏の盾」は未収録。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_m2_team_res_ignore",
+      "name": "心象映画2 才能と努力: チーム全属性耐性無視",
+      "stat": "enemy_res_ignore_all_pct",
+      "target": "team",
+      "values": {
+        "base": 0,
+        "m2": 15
+      },
+      "duration": "20s",
+      "note": "ロビンが『追加攻撃』を発動した時、メンバー全員の与ダメージは敵の全属性ダメージ耐性を 15% 無視する。継続 20 秒、重複で継続時間更新。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_m4_dmg_pct",
+      "name": "心象映画4 舞台の表と裏: 自身与ダメージアップ",
+      "stat": "dmg_pct",
+      "target": "self",
+      "values": {
+        "base": 0,
+        "m4": 10
+      },
+      "note": "ロビン自身の与ダメージ+10%。M4 のエネルギーを消費しない『強化特殊スキル：旋律の饗宴』へのグレードアップ(60 秒に 1 回)は未収録。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_m6_team_sharp_dmg",
+      "name": "心象映画6 空は鳥の還る場所: チーム鋭撃ダメージアップ",
+      "stat": "sharp_dmg_pct",
+      "target": "team",
+      "condition": {
+        "roles": [
+          "armorer"
+        ]
+      },
+      "values": {
+        "base": 0,
+        "m6": 15
+      },
+      "note": "「守護のアリア」効果を持つメンバー全員が与える鋭撃ダメージ+15%。鋭撃ダメージは[鋭御]のみが与えるため condition を[鋭御]に絞っている。鋭撃ダメージ% は与ダメ枠とは別枠乗算。M6 の『強化特殊スキル：旋律の饗宴』の必ず会心と重撃ダメージアップ倍率 200% は倍率のため未収録。 HoYoWiki(entry 1229、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1229"
+    },
+    {
+      "id": "robin_wengine_team_sharp_crit_dmg",
+      "name": "音動機 流麗なる星々の歌: チーム暴傷ダメージアップ",
+      "stat": "sharp_crit_dmg",
+      "target": "team",
+      "condition": {
+        "roles": [
+          "armorer"
+        ]
+      },
+      "values": {
+        "base": 0
+      },
+      "wengine": {
+        "p1": 15,
+        "p2": 17.3,
+        "p3": 19.5,
+        "p4": 21.8,
+        "p5": 24
+      },
+      "duration": "20s(最大30s)",
+      "note": "音動機効果「絢爛たるノクターン」。装備者がシールドを付与した時、メンバー全員の暴傷ダメージアップ。継続 20 秒、重複で継続時間延長(最大 30 秒)。該当効果はチーム内で 1 つのみ有効。暴傷ダメージは[鋭御]のみに影響するため condition を[鋭御]に絞っている。同効果のシールド生成量+15〜24% は stat なしのため未収録。 P1〜P5 は HoYoWiki(entry 1238、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1238"
+    },
+    {
+      "id": "robin_wengine_team_dmg",
+      "name": "音動機 流麗なる星々の歌: チーム与ダメージアップ",
+      "stat": "dmg_pct",
+      "target": "team",
+      "values": {
+        "base": 0
+      },
+      "wengine": {
+        "p1": 8.5,
+        "p2": 9.8,
+        "p3": 11,
+        "p4": 12.3,
+        "p5": 13.6
+      },
+      "maxStacks": 2,
+      "duration": "20s",
+      "note": "音動機効果「絢爛たるノクターン」。装備者が『追加攻撃』を発動した時、メンバー全員の与ダメージアップ(1 重あたりの値)。継続 20 秒、最大 2 重、重複で継続時間更新。該当効果はチーム内で 1 つのみ有効。 P1〜P5 は HoYoWiki(entry 1238、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1238"
+    }
+  ]
+}
