@@ -477,8 +477,8 @@ export function PartyCard({
                         {r.kind === "skill" || r.kind === "custom" ? (
                           <label className="detailrows__f">
                             種別
-                            <select className="select" value={st.attackType ?? ""} onChange={(e) => editRow(r.id, { attackType: (e.target.value || undefined) as AttackType | undefined })} aria-label="攻撃種別">
-                              <option value="">自動({ATTACK_TYPE_OPTIONS.find((t) => t.id === (r.skillKind ? attackTypeOfKind(r.skillKind) : r.attackType))?.label ?? "汎用"})</option>
+                            <select className="select" value={r.grievous ? "" : (st.attackType ?? "")} disabled={r.grievous} title={r.grievous ? "「重傷」の行は攻撃種別限定のバフを含めず、重傷ダメージ倍率アップを乗せて計算します" : undefined} onChange={(e) => editRow(r.id, { attackType: (e.target.value || undefined) as AttackType | undefined })} aria-label="攻撃種別">
+                              <option value="">{r.grievous ? "重傷(種別バフなし)" : `自動(${ATTACK_TYPE_OPTIONS.find((t) => t.id === (r.skillKind ? attackTypeOfKind(r.skillKind) : r.attackType))?.label ?? "汎用"})`}</option>
                               {ATTACK_TYPE_OPTIONS.map((t) => (
                                 <option key={t.id} value={t.id}>
                                   {t.label}
@@ -531,6 +531,17 @@ function ActionRow({ partyIndex, row, onCount, onRemove }: { partyIndex: number;
           <span className="tag tag--xs tag--turb" title="行名に別属性の明記があります。この表ではアタッカーの属性で計算しています">
             別属性
           </span>
+        )}
+        {row.cinder && row.cinder.pct > 0 && (
+          <span className="tag tag--xs tag--cinder" title="「燼痕」として蓄積され「燼滅」で与えるダメージを、この行の値に上乗せしています" data-testid={`dmg-cinder-${partyIndex}-${row.id}`}>
+            燼痕 +{Math.round(row.cinder.pct * 10) / 10}%
+          </span>
+        )}
+        {row.cinder?.firstBonus !== undefined && (
+          <div className="dmg-dot" data-testid={`dmg-cinder-first-${partyIndex}-${row.id}`}>
+            M4 初回ボーナス(1 回分) <b>+{fmtDmg(row.cinder.firstBonus)}</b>
+            <small>(小計に加算)</small>
+          </div>
         )}
         {row.warn && <div className="dmg-warn">{row.warn}</div>}
         {row.dot && h && (

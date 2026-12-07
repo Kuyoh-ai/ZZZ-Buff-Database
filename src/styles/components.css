@@ -1452,6 +1452,11 @@
   border-color: var(--el-ether);
   color: var(--el-ether);
 }
+.tag--cinder {
+  white-space: nowrap;
+  border-color: var(--el-fire);
+  color: var(--el-fire);
+}
 .tag--k-custom {
   border-color: var(--gold);
   color: var(--gold);

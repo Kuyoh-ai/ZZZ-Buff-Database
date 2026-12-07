@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CharacterSchema, CharacterBuffsSchema } from "../src/data/schema";
 import { FACTION_LABEL, isFactionId } from "../src/data/labels";
+import { CINDER } from "../src/data/cinder";
 import { AgentStatsFileSchema, EnemiesFileSchema } from "../src/data/calcSchema";
 import { AgentSkillsSchema } from "../src/data/skillSchema";
 
@@ -113,6 +114,22 @@ for (const f of files) {
   const noSkills = [...ids].filter((id) => !sFiles.includes(`${id}.json`));
   if (noSkills.length) err(`skills: missing ${noSkills.join(", ")}`);
   console.log(`skills: ${sFiles.length} (rows: ${rowCount})`);
+
+  // 燼痕の定数(src/data/cinder.ts): 見出しがスキル倍率データに存在すること(スキルの再生成で見出しが変わると上乗せが外れるため)
+  for (const [cid, cfg] of Object.entries(CINDER)) {
+    const file = path.join(skillsDir, `${cid}.json`);
+    if (!fs.existsSync(file)) {
+      err(`cinder: no skills file for ${cid}`);
+      continue;
+    }
+    const sk = JSON.parse(fs.readFileSync(file, "utf8")) as { skills: { heading: string; label: string }[] };
+    const headings = new Set(sk.skills.map((x) => x.heading));
+    for (const h of new Set([...cfg.headings, cfg.m4.requires, ...cfg.m4.targets, cfg.m6.heading])) {
+      if (!headings.has(h)) err(`cinder: ${cid} heading not found in skills: ${h}`);
+    }
+    for (const h of [cfg.m4.requires, ...cfg.m4.targets, cfg.m6.heading]) if (!cfg.headings.includes(h)) err(`cinder: ${cid} ${h} is not in headings`);
+    if (!sk.skills.some((x) => x.label === cfg.grievousLabel)) err(`cinder: ${cid} has no row labelled ${cfg.grievousLabel}`);
+  }
 }
 
 const missing = [...ids].filter((id) => !files.includes(`${id}.json`));

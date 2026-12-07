@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Character, CharacterBuffs, Settings } from "../types";
+import type { Character, CharacterBuffs, Mindscape, Settings } from "../types";
 import type { AgentStats, Enemy } from "../data/calcSchema";
 import type { DiscBuild } from "../data/disc_presets";
 import type { AgentSkills, SkillRow } from "../data/skillSchema";
@@ -455,5 +455,130 @@ describe("customAgent", () => {
     expect(d.name).toContain("コピー");
     d.skills[0].multPct = 1;
     expect(ca.skills[0].multPct).toBe(100);
+  });
+});
+
+describe("燼痕の上乗せ(サンブリンガー、formula.md §3)", () => {
+  const sbSkills = (cid: string): AgentSkills => ({
+    characterId: cid,
+    nameJa: cid,
+    entryId: "9",
+    sourceUrl: "https://example.com/k",
+    skills: [
+      sk(`${cid}_s01`, "basic", { heading: "通常攻撃：旗を手に", label: "1段" }),
+      sk(`${cid}_s02`, "basic", { heading: "通常攻撃：旗を手に", label: "重傷" }),
+      sk(`${cid}_s03`, "basic", { heading: "通常攻撃：旗を手に・集刃", label: "旗を手に・集刃" }),
+      sk(`${cid}_s04`, "ex_special", { heading: "強化特殊スキル：導く灯火・永遠の篝火", label: "導く灯火・永遠の篝火" }),
+      sk(`${cid}_s05`, "ultimate", { heading: "終結スキル：「この願い、万象を再構せん」", label: "「この願い、万象を再構せん」", dmg: lv((l) => 200 + (l - 12) * 10) }),
+    ],
+  });
+  chars.sunbringer = mk("sunbringer", { element: "fire", role: "armorer", faction: "ros_khalifa_sunbringer" });
+  chars.armx = mk("armx", { element: "fire", role: "armorer", faction: "ros_khalifa_sunbringer" });
+  skills.sunbringer = sbSkills("sunbringer");
+  skills.armx = sbSkills("armx");
+  const run = (id: string, mindscape: Mindscape = 0, rows: Party["rows"] = null) =>
+    evaluateParty({ ...newParty("p"), attackerId: id, settings: { [id]: { mindscape } }, rows }, ctx());
+  const by = (ev: ReturnType<typeof run>, n: number) => ev.rows.find((r) => r.id.endsWith(`_s0${n}`))!;
+
+  it("サンブリンガー以外の鋭御には乗らない", () => {
+    const ev = run("armx");
+    expect(ev.rows.every((r) => r.cinder === undefined)).toBe(true);
+    expect(ev.notes.some((n) => n.includes("燼痕"))).toBe(false);
+  });
+
+  it("M0: 対象スキル +60%、重傷 +40%、その他は 0。合計は上乗せ後の小計の和", () => {
+    const base = run("armx");
+    const ev = run("sunbringer");
+    expect(by(ev, 1).hit!.expected).toBeCloseTo(by(base, 1).hit!.expected);
+    expect(by(ev, 1).cinder).toBeUndefined();
+    expect(by(ev, 2).hit!.expected).toBeCloseTo(by(base, 2).hit!.expected * 1.4);
+    expect(by(ev, 3).hit!.expected).toBeCloseTo(by(base, 3).hit!.expected * 1.6);
+    expect(by(ev, 5).hit!.nonCrit).toBeCloseTo(by(base, 5).hit!.nonCrit * 1.6);
+    expect(by(ev, 5).hit!.crit).toBeCloseTo(by(base, 5).hit!.crit! * 1.6);
+    expect(by(ev, 5).hit!.multPct).toBe(by(base, 5).hit!.multPct);
+    expect(by(ev, 5).cinder?.pct).toBeCloseTo(60);
+    expect(ev.total).toBeCloseTo(ev.rows.reduce((a, r) => a + r.subtotal, 0));
+    expect(ev.total).toBeGreaterThan(base.total);
+    expect(ev.notes.some((n) => n.includes("燼痕"))).toBe(true);
+  });
+
+  it("M2: 蓄積量 ×1.35、その他のスキルにも 30% × 1.35", () => {
+    // M3 未満なのでスキル Lv は 12 のまま(基準の armx と同じ)
+    const base = run("armx", 2);
+    const ev = run("sunbringer", 2);
+    expect(by(ev, 1).hit!.expected).toBeCloseTo(by(base, 1).hit!.expected * 1.405);
+    expect(by(ev, 2).hit!.expected).toBeCloseTo(by(base, 2).hit!.expected * 1.54);
+    expect(by(ev, 5).hit!.expected).toBeCloseTo(by(base, 5).hit!.expected * 1.81);
+  });
+
+  it("M4: 集刃があれば『この願い』の小計に 1 回分の初回ボーナス(基礎 × 60% × 65%)が足される。回数 2 でも 1 回分", () => {
+    const base = run("armx", 4);
+    const ev = run("sunbringer", 4);
+    const b5 = by(base, 5).hit!.expected;
+    expect(by(ev, 5).cinder?.firstBonus).toBeCloseTo(b5 * 0.6 * 0.65);
+    expect(by(ev, 5).subtotal).toBeCloseTo(b5 * 1.81 + b5 * 0.6 * 0.65);
+    expect(by(ev, 4).cinder?.firstBonus).toBeUndefined();
+    const rows2 = defaultRows(chars.sunbringer, skills.sunbringer).map((r) => (r.skillId === "sunbringer_s05" ? { ...r, count: 2 } : r));
+    const ev2 = run("sunbringer", 4, rows2);
+    expect(by(ev2, 5).subtotal).toBeCloseTo(b5 * 1.81 * 2 + b5 * 0.6 * 0.65);
+    // 集刃を表から外すと初回ボーナスは乗らない
+    const noBlade = defaultRows(chars.sunbringer, skills.sunbringer).filter((r) => r.skillId !== "sunbringer_s03");
+    expect(by(run("sunbringer", 4, noBlade), 5).cinder?.firstBonus).toBeUndefined();
+  });
+
+  it("M6: 『この願い』は燼痕が ×1.8(初回ボーナス込みで基礎の 216% 上乗せ)", () => {
+    const base = run("armx", 6);
+    const ev = run("sunbringer", 6);
+    const b5 = by(base, 5).hit!.expected;
+    expect(by(ev, 5).subtotal).toBeCloseTo(b5 * (1 + 2.16));
+    expect(by(ev, 4).hit!.expected).toBeCloseTo(by(base, 4).hit!.expected * 1.81);
+  });
+
+  it("カスタム行は M1 以下で上乗せなし、M2 以上で 30% × 1.35", () => {
+    const custom: Party["rows"] = [{ id: "c1", kind: "custom", name: "x", multPct: 100, count: 1 }];
+    const b = run("armx", 2, custom).rows[0].hit!.expected;
+    expect(run("sunbringer", 0, custom).rows[0].hit!.expected).toBeCloseTo(b);
+    expect(run("sunbringer", 2, custom).rows[0].hit!.expected).toBeCloseTo(b * 1.405);
+  });
+});
+
+describe("鋭御の「重傷」の行は重傷モードで計算する(formula.md §13)", () => {
+  const sks = (cid: string): AgentSkills => ({
+    characterId: cid,
+    nameJa: cid,
+    entryId: "9",
+    sourceUrl: "https://example.com/g",
+    skills: [sk(`${cid}_s01`, "basic", { heading: "通常攻撃：テスト", label: "1段" }), sk(`${cid}_s02`, "basic", { heading: "通常攻撃：テスト", label: "重傷" })],
+  });
+  chars.armg = mk("armg", { element: "fire", role: "armorer", faction: "ros_khalifa_sunbringer" });
+  chars.atkg = mk("atkg", { element: "fire", role: "attack", faction: "ros_khalifa_sunbringer" });
+  skills.armg = sks("armg");
+  skills.atkg = sks("atkg");
+  buffs.armg = { characterId: "armg", buffs: [{ id: "armg_gr", name: "重傷倍率", stat: "grievous_multiplier_pct", target: "self", modes: ["grievous"], values: { base: 30 }, sourceUrl: "https://example.com" }] };
+  const run = (id: string, ally: string | null, off: string[] = []) =>
+    evaluateParty({ ...newParty("p"), attackerId: id, allyIds: [ally, null], buffs: Object.fromEntries(off.map((b) => [b, { off: true }])) }, ctx());
+  const row = (ev: ReturnType<typeof run>, n: number) => ev.rows.find((r) => r.id.endsWith(`_s0${n}`))!;
+
+  it("通常攻撃ダメージ% は 1段 にだけ乗り、重傷の行には乗らない", () => {
+    const solo = run("armg", null);
+    const withSup = run("armg", "sup", ["sup_dmg", "sup_fire_only"]);
+    expect(row(withSup, 1).hit!.expected).toBeGreaterThan(row(solo, 1).hit!.expected);
+    expect(row(withSup, 2).hit!.expected).toBeCloseTo(row(solo, 2).hit!.expected);
+    expect(row(solo, 2).grievous).toBe(true);
+    expect(row(solo, 2).tag).toBe("重傷");
+    expect(row(solo, 1).grievous).toBeUndefined();
+  });
+
+  it("重傷ダメージ倍率アップは重傷の行にだけ ×1.3 で乗る", () => {
+    const on = run("armg", null);
+    const off = run("armg", null, ["armg_gr"]);
+    expect(row(on, 2).hit!.expected).toBeCloseTo(row(off, 2).hit!.expected * 1.3);
+    expect(row(on, 1).hit!.expected).toBeCloseTo(row(off, 1).hit!.expected);
+  });
+
+  it("鋭御以外は「重傷」というラベルでも通常の行のまま", () => {
+    const ev = run("atkg", null);
+    expect(row(ev, 2).grievous).toBeUndefined();
+    expect(row(ev, 2).hit!.expected).toBeCloseTo(row(ev, 1).hit!.expected);
   });
 });
