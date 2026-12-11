@@ -88,6 +88,11 @@ export interface DamageOptions {
   includeBuildup?: boolean;
   /** 狂咲のダメージが異常マスタリーに比例するアタッカー(ビビアン)。狂咲モードで AP/100 をもう一度乗じる */
   abloomApScaling?: boolean;
+  /**
+   * 混沌モードの基礎倍率%(下地の状態異常の種類と残秒数で決まる。anomaly.ts の disorderMultPct)。
+   * 「混沌ダメージ倍率 +X%」はこれへの加算として (基礎 + X) / 基礎 を乗じる。未指定は 450(残秒数 0 の値)
+   */
+  disorderBasePct?: number;
 }
 
 export interface DamageParts {
@@ -202,7 +207,10 @@ export function computeDamage(p: AttackerPanel, e: EnemyState, b: BuffTotals, o:
     defMul = defMultiplier(p.level, enemyDef, v(b, "enemy_def_down_pct"), p.penRatio + v(b, "pen_ratio"), p.penFlat + v(b, "pen_flat"));
     extraMul = 1 + pct(v(b, "anomaly_dmg_pct") + v(b, "enemy_anomaly_taken_pct") + e.anomalyTakenPct);
     if (mode === "abloom") extraMul *= 1 + pct(v(b, "abloom_dmg_pct"));
-    if (mode === "disorder") extraMul *= (1 + pct(v(b, "disorder_dmg_pct"))) * ((DISORDER_BASE_MULT + v(b, "disorder_multiplier_pct")) / DISORDER_BASE_MULT);
+    if (mode === "disorder") {
+      const base = o.disorderBasePct ?? DISORDER_BASE_MULT;
+      extraMul *= (1 + pct(v(b, "disorder_dmg_pct"))) * ((base + v(b, "disorder_multiplier_pct")) / base);
+    }
     if ((mode === "anomaly" || mode === "disorder") && (o.includeBuildup ?? true)) {
       const am = p.anomalyMastery > 0 ? (p.anomalyMastery + v(b, "anomaly_mastery")) / p.anomalyMastery : 1;
       buildupMul = am * (1 + pct(v(b, "anomaly_buildup_pct"))) * (1 + pct(v(b, "enemy_anomaly_buildup_res_down_pct")));

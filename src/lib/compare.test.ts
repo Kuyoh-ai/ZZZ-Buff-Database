@@ -198,6 +198,18 @@ describe("compare: バフ合算", () => {
     expect(third.baselineTurbulence).toBe(true);
     expect(third.rows[0].turbulence).toBe(true);
   });
+  it("混沌モード: 「混沌ダメージ倍率 +X%」は下地の種類と残秒数で決まる基礎倍率への加算(近似 (450+X)/450 ではない)", () => {
+    const fire = mk("fireD", { element: "fire", role: "anomaly" });
+    const miyabi = mk("miyabi", { element: "ice", role: "anomaly" }); // 霜烈(600% + 残秒数 × 75%)
+    const yan = mk("yan", { element: "electric", role: "anomaly" });
+    const bo = (id: string): CharacterBuffs | undefined =>
+      id === "yan" ? { characterId: "yan", buffs: [{ id: "yan_dm", name: "混沌倍率", source: { kind: "core" }, stat: "disorder_multiplier_pct", target: "team", values: { base: 125 }, sourceUrl: "https://example.com" }] } : undefined;
+    const run = (atk: Character, remain?: number) =>
+      compareAll({ attacker: atk, third: null, candidates: [yan], buffsOf: bo, settings, panel: buildPanel(atk, stats, DISC_PRESET_BY_ID.anomaly.build), enemy: enemyState(enemy, atk, true, false), fixed: {}, mode: "disorder", attackType: "generic", anomalyCrit: false, includeBuildup: true, disorderRemain: remain }).rows[0].ratio;
+    expect(run(fire)).toBeCloseTo((1450 + 125) / 1450, 9); // 炎 残 10 秒: 450 + 20 × 50 = 1450
+    expect(run(fire, 6)).toBeCloseTo((1050 + 125) / 1050, 9); // 残 6 秒: 450 + 12 × 50 = 1050
+    expect(run(miyabi)).toBeCloseTo((1350 + 125) / 1350, 9); // 霜烈 残 10 秒: 600 + 750 = 1350
+  });
   it("追加能力はチームで条件を満たさないと入らない", () => {
     const t = collectBuffs(providers(third, supp), third, settings, { attackType: "generic", mode: "direct" }).totals;
     expect(t.crit_rate).toBeUndefined();

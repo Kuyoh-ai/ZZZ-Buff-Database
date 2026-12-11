@@ -5,7 +5,7 @@ import { judgeAdditionalAbility } from "./activation";
 import { statAppliesToRole } from "./applicability";
 import { effectiveSetting, round } from "./resolve";
 import { buildRow, type ResolvedBuff } from "./table";
-import { anomalyKeyOf, anomalyTotalPct, turbulenceMultPct } from "../data/anomaly";
+import { anomalyKeyOf, anomalyTotalPct, disorderMultPct, turbulenceMultPct } from "../data/anomaly";
 import { ATTACK_TYPE_STAT, SKILL_TYPE_STATS, combatAtk, computeDamage, type AttackerPanel, type AttackType, type BuffTotals, type DamageMode, type DamageResult, type EnemyState } from "./damage";
 
 /** アタッカーの常時パネルを agent_stats + ディスク + 上書きから作る(式は formula.md §6〜7) */
@@ -271,6 +271,8 @@ export interface CompareInput {
   attackType: AttackType;
   anomalyCrit: boolean;
   includeBuildup: boolean;
+  /** 混沌モード: 下地(アタッカーの状態異常)の残秒数(既定 10。霜烈は 20 まで)。混沌の基礎倍率 = anomaly.ts の disorderMultPct */
+  disorderRemain?: number;
 }
 
 export interface CompareRow {
@@ -330,7 +332,10 @@ export function teamAnomalyExpected(
 
 export function compareAll(input: CompareInput): CompareOutput {
   const { attacker, third, settings, panel, enemy, fixed } = input;
-  const dmgOpts = { mode: input.mode, anomalyCrit: input.anomalyCrit, includeBuildup: input.includeBuildup, abloomApScaling: !!attacker.abloomApScaling };
+  // 混沌: 下地 = アタッカーの状態異常として、種類(霜烈は 600% の式)と残秒数から基礎倍率を決める(風化は下地にならないので既定の 450%)
+  const akey = anomalyKeyOf(attacker);
+  const disorderBasePct = input.mode === "disorder" && akey ? (disorderMultPct(akey, input.disorderRemain ?? 10) ?? undefined) : undefined;
+  const dmgOpts = { mode: input.mode, anomalyCrit: input.anomalyCrit, includeBuildup: input.includeBuildup, abloomApScaling: !!attacker.abloomApScaling, disorderBasePct };
   const collect = (extra: Character | null) => {
     const members = [attacker, third, extra].filter((c): c is Character => !!c);
     const providers = members.map((c) => ({ character: c, buffs: input.buffsOf(c.id) }));
