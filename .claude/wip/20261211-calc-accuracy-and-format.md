@@ -106,8 +106,8 @@
 | T-11 | P2: formula.md §13 / §14.4 の更新、検証、PR | AC-6, AC-19, AC-20 | self | - | done |
 | T-12 | P3: `fetch-agent-skills.py` に既存 id の維持を実装し、64 体を再生成して差分を記録 | AC-11 | self | - | done |
 | T-13 | P3: T-R1 の結果を `enemies.json` / `fixed_presets.ts` に反映 | AC-12 | self | - | done |
-| T-14 | P3: T-R2 (1) の結果で状態異常会心の既定と formula.md を更新 | AC-13 | self | - | in-progress |
-| T-15 | P3: 検証と PR | AC-19, AC-20 | self | - | pending |
+| T-14 | P3: T-R2 (1) の結果で状態異常会心の既定と formula.md を更新 | AC-13 | self | - | done |
+| T-15 | P3: 検証と PR | AC-19, AC-20 | self | - | in-progress |
 | T-16 | P4: T-R2 (2)〜(5) から仕様案を書き、ユーザーの再レビューを受ける | AC-14〜18 | self | - | pending |
 | T-17 | P4: ヴェリナのコアの乱流倍率 | AC-14 | self | - | pending |
 | T-18 | P4: 状態異常の持続延長(stat・データ・計算) | AC-15 | self | - | pending |

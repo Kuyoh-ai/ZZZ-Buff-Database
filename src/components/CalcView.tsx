@@ -202,7 +202,7 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
             <div className="field field--wide checks">
               <label className="check">
                 <input type="checkbox" checked={anomalyCrit} onChange={(e) => setAnomalyCrit(e.target.checked)} data-testid="calc-anomaly-crit" />
-                状態異常に会心を適用(Ver.3.3 以降の仕様の受け口、既定 OFF)
+                通常の会心率・会心ダメージを状態異常にも適用(仮定の検証用、既定 OFF。キャラ固有の状態異常の会心は常に反映済み)
               </label>
               {mode !== "abloom" && (
                 <label className="check">
