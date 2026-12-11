@@ -7,6 +7,13 @@ import type { Element, Role } from "../types";
 import type { FixedBuff } from "../lib/compare";
 import type { AttackerPanel } from "../lib/damage";
 
+/** プリセットを期(group)ごとにまとめる。並びは FIXED_PRESETS の順(新しい期から) */
+const PRESET_GROUPS: [string, typeof FIXED_PRESETS][] = (() => {
+  const m = new Map<string, typeof FIXED_PRESETS>();
+  for (const p of FIXED_PRESETS) m.set(p.group, [...(m.get(p.group) ?? []), p]);
+  return [...m.entries()];
+})();
+
 /** 「ダメージ比較」と「ダメージ計算」で共有する編集欄(常時ステータス / 敵と状況 / 固定バフ)。testid は prefix で切り替える */
 
 export const PANEL_FIELDS: { key: keyof AttackerPanel; label: string; unit: "%" | ""; roles?: Role[]; hint?: string }[] = [
@@ -188,10 +195,14 @@ export function FixedBuffEditor({
           {presets && (
             <select className="select select--mini" value="" onChange={(e) => e.target.value && addPreset(e.target.value)} aria-label="プリセットを追加" data-testid={`${testIdPrefix}-preset`}>
               <option value="">プリセットを追加…</option>
-              {FIXED_PRESETS.map((p) => (
-                <option key={p.id} value={p.id} title={p.note}>
-                  [{p.group}] {p.label}
-                </option>
+              {PRESET_GROUPS.map(([group, list]) => (
+                <optgroup key={group} label={group}>
+                  {list.map((p) => (
+                    <option key={p.id} value={p.id} title={p.note}>
+                      {p.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           )}
