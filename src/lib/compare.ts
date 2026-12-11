@@ -97,9 +97,12 @@ export interface Provider {
   buffs: CharacterBuffs | undefined;
 }
 
+/** バフを集計する計算の種類。DamageMode に加えて turbulence(乱流のダメージ。計算は状態異常と同じ式) */
+export type CollectMode = DamageMode | "turbulence";
+
 export interface CollectOptions {
   attackType: AttackType;
-  mode: DamageMode;
+  mode: CollectMode;
   /** アタッカーのパネル(scale 付きバフの実値計算に使う。未指定なら values の上限値をそのまま使う) */
   panel?: AttackerPanel;
   /** 出し手(アタッカー以外)のパネル。scale の参照先が出し手自身のステータスのため */
@@ -203,6 +206,25 @@ export function collectBuffs(providers: Provider[], attacker: Character, setting
 }
 
 /**
+ * 乱流持ち(ヴェリナ)自身の、乱流のダメージに乗る自己バフの合計。
+ * 乱流は付与側のステータスで計算するが、ダメージは「乱流持ちが発動したもの」として扱われる(wikiwiki ヴェリナ)ので、
+ * 乱流持ちの target: self かつ modes に turbulence を含むバフ(「風化/乱流ダメージ+X%」など)を付与側の乱流の計算に足す
+ */
+export function turbulenceHolderTotals(holder: Character, data: CharacterBuffs | undefined, setting: CharSetting, override?: (buff: Buff) => BuffOverride | undefined): BuffTotals {
+  const row = buildRow(holder, data, setting, holder, false, calcStatApplies);
+  const out: BuffTotals = {};
+  for (const cell of Object.values(row.cells)) {
+    for (const rb of cell.buffs) {
+      if (!rb.applicable || rb.buff.target !== "self" || !rb.buff.modes?.includes("turbulence")) continue;
+      const ov = override?.(rb.buff);
+      if (ov?.off) continue;
+      out[rb.buff.stat] = (out[rb.buff.stat] ?? 0) + round(rb.perStack * effectiveStacks(rb.buff, ov));
+    }
+  }
+  return out;
+}
+
+/**
  * ダメージ比較での役割別の stat 有効判定。一覧の statAppliesToRole と違い、命破には攻撃力バフを通す
  * (透徹力 = 0.3×攻撃力 + 0.1×HP に乗る)。命破に防御枠は無いので敵防御ダウンは落とす
  */
@@ -214,9 +236,15 @@ export function calcStatApplies(stat: string, role: Role): boolean {
   return statAppliesToRole(stat, role);
 }
 
-/** そのバフの stat が計算に入るか(攻撃種別限定は一致時のみ、異常系では種別限定は不算入) */
-export function statCounts(buff: Buff, mode: DamageMode, typeStat: string | null): boolean {
-  if (buff.modes && !buff.modes.includes(mode)) return false;
+/**
+ * そのバフの stat が計算に入るか(攻撃種別限定は一致時のみ、異常系では種別限定は不算入)。
+ * 乱流(turbulence)は状態異常の一種なので、modes に anomaly か turbulence を含むバフを数える。modes が turbulence だけのバフ(乱流限定)は乱流にだけ乗る
+ */
+export function statCounts(buff: Buff, mode: CollectMode, typeStat: string | null): boolean {
+  if (buff.modes) {
+    const ok = mode === "turbulence" ? buff.modes.includes("turbulence") || buff.modes.includes("anomaly") : buff.modes.includes(mode);
+    if (!ok) return false;
+  }
   if (SKILL_TYPE_STATS.has(buff.stat)) return mode === "direct" && typeStat === buff.stat;
   return true;
 }

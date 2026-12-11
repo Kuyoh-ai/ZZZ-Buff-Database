@@ -100,8 +100,8 @@
 | T-5 | P1: 文書の更新(README / CLAUDE.md / AGENTS.md / メモリ) | AC-6 | self | - | done |
 | T-6 | P1: V-1〜V-6, V-9, V-10 の実行と PR | AC-5, AC-19, AC-20 | self | - | done |
 | T-7 | P2: 定数を `anomaly.ts` に一本化 | AC-7 | self | - | done |
-| T-8 | P2: 乱流限定の効果の表現(スキーマ・データ・`party.ts` の名前判定の撤廃) | AC-10 | self | - | in-progress |
-| T-9 | P2: 比較ビューの乱流換算を付与側ステータスに変更 + テスト | AC-8 | self | - | pending |
+| T-8 | P2: 乱流限定の効果の表現(スキーマ・データ・`party.ts` の名前判定の撤廃) | AC-10 | self | - | done |
+| T-9 | P2: 比較ビューの乱流換算を付与側ステータスに変更 + テスト | AC-8 | self | - | in-progress |
 | T-10 | P2: 比較ビューの混沌を実値の倍率式に変更、残秒数の入力 + テスト | AC-9 | self | - | pending |
 | T-11 | P2: formula.md §13 / §14.4 の更新、検証、PR | AC-6, AC-19, AC-20 | self | - | pending |
 | T-12 | P3: `fetch-agent-skills.py` に既存 id の維持を実装し、64 体を再生成して差分を記録 | AC-11 | self | - | pending |

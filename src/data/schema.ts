@@ -68,7 +68,7 @@ export const BuffSchema = z
     stat: z.string().refine((s) => STAT_KEYS.includes(s), { message: "unknown stat key" }),
     element: ElementSchema.optional(),
     target: z.enum(["self", "team", "enemy", "next_swap_in", "active", "bench"]),
-    modes: z.array(z.enum(["direct", "anomaly", "abloom", "disorder", "grievous"])).nonempty().optional(),
+    modes: z.array(z.enum(["direct", "anomaly", "abloom", "disorder", "grievous", "turbulence"])).nonempty().optional(),
     scale: z
       .object({
         stat: z.enum(["anomaly_proficiency", "anomaly_mastery", "crit_rate", "crit_dmg", "atk", "hp", "def"]),

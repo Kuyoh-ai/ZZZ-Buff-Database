@@ -4,7 +4,7 @@ import type { AgentStats, Enemy } from "../data/calcSchema";
 import type { DiscBuild, DiscPresetId } from "../data/disc_presets";
 import type { AgentSkills, SkillKind, SkillRow } from "../data/skillSchema";
 import { ABLOOM_AP_COEF, ANOMALIES, anomalyKeyOf, disorderMaxRemain, type AnomalyKey } from "../data/anomaly";
-import { buildPanel, calcStatApplies, collectBuffs, effectiveStacks, enemyState, fixedTotals, mergeTotals, providerSetting, statCounts, type BuffOverride, type FixedBuff } from "./compare";
+import { buildPanel, calcStatApplies, collectBuffs, effectiveStacks, enemyState, fixedTotals, mergeTotals, providerSetting, statCounts, turbulenceHolderTotals, type BuffOverride, type CollectMode, type FixedBuff } from "./compare";
 import { ATTACK_TYPE_STAT, SKILL_TYPE_STATS, type AttackerPanel, type AttackType, type BuffTotals, type DamageMode } from "./damage";
 import { CUSTOM_PREFIX, customIdOf, customSelfBuffs, customToCharacter, customToPanel, isCustomId, type CustomAgent } from "./customAgent";
 import { effectiveSetting, round } from "./resolve";
@@ -282,7 +282,7 @@ export function partySettings(p: Party, shared: Settings): Settings {
 }
 
 /** 種別限定の stat を、行の攻撃種別とモードに合うものだけ残す(固定バフ / 手入力バフ用。DB のバフは collectBuffs が同じ規則で落とす) */
-export function filterTypeStats(t: BuffTotals, attackType: AttackType, mode: DamageMode): BuffTotals {
+export function filterTypeStats(t: BuffTotals, attackType: AttackType, mode: CollectMode): BuffTotals {
   const keep = mode === "direct" && attackType !== "generic" ? ATTACK_TYPE_STAT[attackType] : null;
   const out: BuffTotals = {};
   for (const [k, val] of Object.entries(t)) if (!SKILL_TYPE_STATS.has(k) || k === keep) out[k] = val;
@@ -341,7 +341,7 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
   const selfFixed = custom ? customSelfBuffs(custom) : [];
   const cache = new Map<string, BuffTotals>();
   /** receiver が受けるバフ合計(DB のバフ + 共通の固定バフ + パーティの手入力バフ + カスタムエージェントの自己バフ) */
-  const totalsFor = (receiver: Character, rpanel: AttackerPanel, attackType: AttackType, mode: DamageMode): BuffTotals => {
+  const totalsFor = (receiver: Character, rpanel: AttackerPanel, attackType: AttackType, mode: CollectMode): BuffTotals => {
     const key = `${receiver.id}|${attackType}|${mode}`;
     const hit = cache.get(key);
     if (hit) return hit;
@@ -494,20 +494,11 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
   // --- 参考行: 乱流(敵が風化中のとき、アタッカーの状態異常が乱流になる。アタッカーのステータスで計算) ---
   if (p.flags.windy && key && key !== "wind") {
     const holder = allies.find((m) => m.turbulence);
-    let extra = 0;
-    if (holder) {
-      // 乱流は「乱流持ちが発動したもの」として扱われるので、乱流持ち自身の乱流ダメージアップ(自己バフ)を状態異常ダメ枠に加える
-      const hrow = buildRow(holder, ctx.buffsOf(holder.id), providerSetting(settings, holder, team), holder, false, calcStatApplies);
-      for (const rb of hrow.cells.anomaly_dmg_pct?.buffs ?? []) {
-        if (!rb.applicable || rb.buff.target !== "self" || !rb.buff.name.includes("乱流")) continue;
-        const ov = p.buffs[rb.buff.id];
-        if (ov?.off) continue;
-        extra += round(rb.perStack * effectiveStacks(rb.buff, ov));
-      }
-    } else {
-      notes.push("パーティに乱流持ち(ヴェリナ)がいないため、乱流の行に乱流ダメージアップは含みません");
-    }
-    const hit = turbulenceHit(panel, enemy, totalsFor(attacker, panel, "generic", "anomaly"), key, extra);
+    const holderTotals = holder ? turbulenceHolderTotals(holder, ctx.buffsOf(holder.id), providerSetting(settings, holder, team), (b) => p.buffs[b.id]) : {};
+    if (!holder) notes.push("パーティに乱流持ち(ヴェリナ)がいないため、乱流の行に乱流ダメージアップは含みません");
+    const extra = holderTotals.anomaly_dmg_pct ?? 0;
+    // 乱流は状態異常の一種としてアタッカーのバフを集計する(乱流限定の効果も含む)。乱流持ち自身の乱流向けの自己バフを足す
+    const hit = turbulenceHit(panel, enemy, mergeTotals(totalsFor(attacker, panel, "generic", "turbulence"), holderTotals), key);
     if (hit) {
       rows.push({
         id: "ref:turbulence",
