@@ -6,6 +6,7 @@ import { STAT_BY_KEY } from "../data/stats";
 import { ELEMENT_LABEL, FACTION_COLOR, FACTION_LABEL, ROLE_LABEL } from "../data/labels";
 import type { Character, Settings } from "../types";
 import { buffLabel } from "../lib/buffLabel";
+import { anomalyKeyOf, disorderMaxRemain, disorderMultPct } from "../data/anomaly";
 import type { AttackerPanel, AttackType, DamageMode, DamageResult } from "../lib/damage";
 import { buildPanel, compareAll, enemyState, fixedTotals, type CompareRow, type FixedBuff } from "../lib/compare";
 import { RarityChip } from "./BuffTable";
@@ -16,7 +17,7 @@ const MODES: { id: DamageMode; label: string; hint: string; armorerOnly?: boolea
   { id: "direct", label: "直接攻撃", hint: "スキルの直接ダメージ(会心あり)" },
   { id: "anomaly", label: "状態異常", hint: "属性異常のダメージ(異常マスタリー基準、会心なし)。蓄積側も発動頻度として乗算。乱流持ち(ヴェリナ)が同席する行は乱流換算" },
   { id: "abloom", label: "狂咲", hint: "状態異常中の敵への命中で発生する追加状態異常ダメージ(狂咲ダメ% が別枠)" },
-  { id: "disorder", label: "混沌", hint: "混沌ダメージ(混沌ダメ% が別枠)。蓄積側も乗算" },
+  { id: "disorder", label: "混沌", hint: "アタッカーの状態異常を下地にした混沌のダメージ(混沌ダメ% が別枠、「混沌ダメージ倍率 +X%」は下地の種類と残秒数で決まる基礎倍率に加算)。蓄積側も乗算" },
   { id: "grievous", label: "重傷", hint: "鋭御の「重傷」(鋭撃ダメージの単発ヒット)。防御力基準、暴傷の 2 段会心、鋭撃ダメ% と重傷倍率が別枠。攻撃種別限定バフは含めない", armorerOnly: true },
 ];
 const ANOMALY_UI_MODES: DamageMode[] = ["anomaly", "abloom", "disorder"];
@@ -58,6 +59,8 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
   const [attackType, setAttackType] = useState<AttackType>("generic");
   const [anomalyCrit, setAnomalyCrit] = useState(false);
   const [includeBuildup, setIncludeBuildup] = useState(true);
+  /** 混沌モード: 下地(アタッカーの状態異常)の残秒数 */
+  const [disorderRemain, setDisorderRemain] = useState(10);
   const [discId, setDiscId] = useState<DiscPresetId | null>(null);
   const [overrides, setOverrides] = useState<Partial<AttackerPanel>>({});
   const [fixed, setFixed] = useState<FixedBuff[]>([]);
@@ -101,8 +104,11 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
       attackType,
       anomalyCrit,
       includeBuildup,
+      disorderRemain,
     });
-  }, [attacker, third, panel, settings, enemy, broken, miasma, stunCapOverride, fixed, mode, attackType, anomalyCrit, includeBuildup]);
+  }, [attacker, third, panel, settings, enemy, broken, miasma, stunCapOverride, fixed, mode, attackType, anomalyCrit, includeBuildup, disorderRemain]);
+  const attackerAnomaly = attacker ? anomalyKeyOf(attacker) : null;
+  const disorderMax = attackerAnomaly ? disorderMaxRemain(attackerAnomaly) : 10;
 
   const rows = useMemo(() => {
     if (!output) return [];
@@ -159,6 +165,27 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
               ))}
             </div>
             <span className="field__hint">{MODES.find((m) => m.id === mode)?.hint}</span>
+            {mode === "disorder" && (
+              <label className="check" title="アタッカーの状態異常を下地に混沌が起きたときの、下地の残り秒数。混沌の基礎倍率(450% + 残秒数の項、霜烈は 600% + 残秒数 × 75%)が変わり、「混沌ダメージ倍率 +X%」の効き方が変わります">
+                下地の残り
+                <input
+                  className="input input--num input--cap"
+                  type="number"
+                  min={0}
+                  max={disorderMax}
+                  step="any"
+                  value={disorderRemain}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    if (e.target.value !== "" && Number.isFinite(n)) setDisorderRemain(Math.min(disorderMax, Math.max(0, n)));
+                  }}
+                  aria-label="混沌の下地の状態異常の残秒数"
+                  data-testid="calc-disorder-remain"
+                />
+                秒
+                {attackerAnomaly && attackerAnomaly !== "wind" && <small>(基礎倍率 {disorderMultPct(attackerAnomaly, disorderRemain)}%)</small>}
+              </label>
+            )}
           </div>
           {mode === "grievous" ? null : mode === "direct" ? (
             <label className="field field--wide">

@@ -62,6 +62,15 @@ export function anomalyHits(a: AnomalyDef): number {
   return a.interval && a.duration ? Math.round(a.duration / a.interval) : 1;
 }
 
+/** 状態異常 1 回分の総倍率%(1 ヒット倍率 × ヒット数。熱傷 50% × 20 = 1000% など) */
+export function anomalyTotalPct(key: AnomalyKey): number {
+  const a = ANOMALIES[key];
+  return a.hitPct * anomalyHits(a);
+}
+
+/** 混沌の基礎倍率%(霜烈以外。霜烈は 600%) */
+export const DISORDER_BASE_PCT = 450;
+
 /** 混沌の残秒数の上限(霜烈は霜寒が 20 秒、他は 10 秒) */
 export function disorderMaxRemain(key: AnomalyKey): number {
   return key === "frost" ? 20 : 10;
@@ -77,15 +86,15 @@ export function disorderMultPct(key: AnomalyKey, remainSec: number): number | nu
   switch (key) {
     case "physical":
     case "ice":
-      return 450 + t * 7.5;
+      return DISORDER_BASE_PCT + t * 7.5;
     case "fire":
-      return 450 + (t / 0.5) * 50;
+      return DISORDER_BASE_PCT + (t / 0.5) * 50;
     case "frost":
       return 600 + t * 75;
     case "electric":
-      return 450 + t * 125;
+      return DISORDER_BASE_PCT + t * 125;
     case "ether":
-      return 450 + (t / 0.5) * 62.5;
+      return DISORDER_BASE_PCT + (t / 0.5) * 62.5;
     case "wind":
       return null;
   }
@@ -93,15 +102,18 @@ export function disorderMultPct(key: AnomalyKey, remainSec: number): number | nu
 
 /**
  * 乱流の倍率%(風化中の敵に、風化以外の状態異常を付与したときに、その状態異常の代わりに発生する。wikiwiki 状態異常の乱流の表)。
- * 物理 875 + 強撃 713、氷 1375 + 砕氷 450、炎 / 電気 / エーテル 1900。霜烈は氷と同じ値を使う(個別の記載なし)
+ * 物理 875 + 強撃 713、氷 1375 + 砕氷 500、霜烈 1500 + 砕氷 500、炎 / 電気 / エーテル 1900。
+ * 氷の砕氷部分は wikiwiki 状態異常の乱流の表では 450% だが、同ページの砕氷の倍率(500%)と wikiwiki ヴェリナの乱流の表(氷 総倍率 1875%、
+ * 霜烈 乱流倍率 1500% / 総倍率 2000%)に合わせて 500% とする(2026-12-11 ユーザー判断。formula.md §14.4)
  */
 export function turbulenceMultPct(key: AnomalyKey): number | null {
   switch (key) {
     case "physical":
       return 875 + 713;
     case "ice":
+      return 1375 + 500;
     case "frost":
-      return 1375 + 450;
+      return 1500 + 500;
     case "fire":
     case "electric":
     case "ether":

@@ -153,10 +153,11 @@ describe("skillDamage: 混沌 / 乱流 / 狂咲", () => {
     expect(disorderHit(panel, enemy, { disorder_dmg_pct: 20 }, "fire", 10)!.expected).toBeCloseTo(base * 1.2, 1);
   });
 
-  it("乱流: 炎 1900% = 471122.45、物理 1588% = 393759.18、氷 1825%、風は対象外", () => {
+  it("乱流: 炎 1900% = 471122.45、物理 1588% = 393759.18、氷 1875%、霜烈 2000%、風は対象外", () => {
     expect(turbulenceHit(panel, enemy, {}, "fire")!.expected).toBeCloseTo(471122.45, 1);
     expect(turbulenceHit(panel, enemy, {}, "physical")!.expected).toBeCloseTo(393759.18, 1);
-    expect(turbulenceMultPct("ice")).toBe(1825);
+    expect(turbulenceMultPct("ice")).toBe(1875);
+    expect(turbulenceMultPct("frost")).toBe(2000);
     expect(turbulenceMultPct("electric")).toBe(1900);
     expect(turbulenceMultPct("ether")).toBe(1900);
     expect(turbulenceHit(panel, enemy, {}, "wind")).toBeNull();

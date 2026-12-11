@@ -1,4 +1,5 @@
 import type { CalcMode, Role } from "../types";
+import { DISORDER_BASE_PCT } from "../data/anomaly";
 
 /**
  * ダメージ計算(純粋関数)。式と根拠は src/data/formula.md。
@@ -9,13 +10,8 @@ import type { CalcMode, Role } from "../types";
 export type DamageMode = CalcMode;
 export const ANOMALY_MODES: ReadonlySet<DamageMode> = new Set(["anomaly", "abloom", "disorder"]);
 
-/** 各属性の状態異常 1 回分の総倍率%(wikiwiki 状態異常: 強撃 713 / 熱傷 50%×0.5s×10s / 砕氷 500 / 感電 125%×1s×10s / 侵蝕 62.5%×0.5s×10s)。乱流換算の分母 */
-export const ANOMALY_TOTAL_MULT: Partial<Record<string, number>> = { physical: 713, fire: 1000, ice: 500, electric: 1250, ether: 1250 };
-/** 乱流の倍率%(wikiwiki 状態異常: 物理 875+713、炎/電気/エーテル 1900、氷 1375+450) */
-export const TURBULENCE_MULT: Partial<Record<string, number>> = { physical: 1588, fire: 1900, ice: 1825, electric: 1900, ether: 1900 };
-
-/** 混沌の基礎ダメージ倍率%(wikiwiki 状態異常: 物理/炎/氷/電気/エーテルは 450% + 残秒数依存)。「混沌ダメージ倍率+X%」はこれへの加算として扱う */
-export const DISORDER_BASE_MULT = 450;
+/** 混沌の基礎ダメージ倍率%(anomaly.ts)。「混沌ダメージ倍率+X%」はこれへの加算として扱う */
+export const DISORDER_BASE_MULT = DISORDER_BASE_PCT;
 /** 攻撃種別(汎用 = 種別限定バフを含めない) */
 export type AttackType = "generic" | "basic" | "dash" | "ex" | "chain" | "ult" | "assist" | "aftershock";
 
@@ -92,6 +88,11 @@ export interface DamageOptions {
   includeBuildup?: boolean;
   /** 狂咲のダメージが異常マスタリーに比例するアタッカー(ビビアン)。狂咲モードで AP/100 をもう一度乗じる */
   abloomApScaling?: boolean;
+  /**
+   * 混沌モードの基礎倍率%(下地の状態異常の種類と残秒数で決まる。anomaly.ts の disorderMultPct)。
+   * 「混沌ダメージ倍率 +X%」はこれへの加算として (基礎 + X) / 基礎 を乗じる。未指定は 450(残秒数 0 の値)
+   */
+  disorderBasePct?: number;
 }
 
 export interface DamageParts {
@@ -206,7 +207,10 @@ export function computeDamage(p: AttackerPanel, e: EnemyState, b: BuffTotals, o:
     defMul = defMultiplier(p.level, enemyDef, v(b, "enemy_def_down_pct"), p.penRatio + v(b, "pen_ratio"), p.penFlat + v(b, "pen_flat"));
     extraMul = 1 + pct(v(b, "anomaly_dmg_pct") + v(b, "enemy_anomaly_taken_pct") + e.anomalyTakenPct);
     if (mode === "abloom") extraMul *= 1 + pct(v(b, "abloom_dmg_pct"));
-    if (mode === "disorder") extraMul *= (1 + pct(v(b, "disorder_dmg_pct"))) * ((DISORDER_BASE_MULT + v(b, "disorder_multiplier_pct")) / DISORDER_BASE_MULT);
+    if (mode === "disorder") {
+      const base = o.disorderBasePct ?? DISORDER_BASE_MULT;
+      extraMul *= (1 + pct(v(b, "disorder_dmg_pct"))) * ((base + v(b, "disorder_multiplier_pct")) / base);
+    }
     if ((mode === "anomaly" || mode === "disorder") && (o.includeBuildup ?? true)) {
       const am = p.anomalyMastery > 0 ? (p.anomalyMastery + v(b, "anomaly_mastery")) / p.anomalyMastery : 1;
       buildupMul = am * (1 + pct(v(b, "anomaly_buildup_pct"))) * (1 + pct(v(b, "enemy_anomaly_buildup_res_down_pct")));

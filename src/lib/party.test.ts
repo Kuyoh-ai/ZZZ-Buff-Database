@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Character, CharacterBuffs, Mindscape, Settings } from "../types";
+import type { Buff, Character, CharacterBuffs, Mindscape, Settings } from "../types";
 import type { AgentStats, Enemy } from "../data/calcSchema";
 import type { DiscBuild } from "../data/disc_presets";
 import type { AgentSkills, SkillRow } from "../data/skillSchema";
@@ -95,7 +95,7 @@ const buffs: Record<string, CharacterBuffs> = {
   },
   wind: {
     characterId: "wind",
-    buffs: [{ id: "wind_turb", name: "追加能力:風化/乱流ダメージ上昇", source: { kind: "additional" }, stat: "anomaly_dmg_pct", target: "self", values: { base: 25 }, sourceUrl: "https://example.com" }],
+    buffs: [{ id: "wind_turb", name: "風化/乱流ダメージ上昇", source: { kind: "additional" }, stat: "anomaly_dmg_pct", target: "self", modes: ["anomaly", "turbulence"], values: { base: 25 }, sourceUrl: "https://example.com" }],
   },
 };
 const skills: Record<string, AgentSkills> = {
@@ -289,6 +289,18 @@ describe("party: 評価", () => {
     expect(none.notes.join()).toContain("乱流持ち");
     const windAtk = evaluateParty(party({ attackerId: "wind", flags }), ctx({ skillsOf: () => skills.ano }));
     expect(windAtk.rows.some((r) => r.kind === "turbulence")).toBe(false);
+  });
+
+  it("乱流限定の効果(modes: turbulence)は乱流の行にだけ乗り、状態異常の行には乗らない", () => {
+    const flags = { disorder: false, disorderRemain: 10, windy: true };
+    const resIgnore: Buff = { id: "wind_turb_res", name: "乱流発動時の全属性耐性無視", source: { kind: "core" }, stat: "enemy_res_ignore_all_pct", target: "enemy", modes: ["turbulence"], values: { base: 20 }, sourceUrl: "https://example.com" };
+    const b2 = { ...buffs, wind: { characterId: "wind", buffs: [...buffs.wind.buffs, resIgnore] } };
+    const withRes = evaluateParty(party({ attackerId: "ano", allyIds: ["wind", null], flags }), ctx({ buffsOf: (id) => b2[id as keyof typeof b2] }));
+    const base = evaluateParty(party({ attackerId: "ano", allyIds: ["wind", null], flags }), ctx());
+    const turb = (e: typeof base) => e.rows.find((r) => r.kind === "turbulence")!.hit!.expected;
+    const anom = (e: typeof base) => e.rows.find((r) => r.kind === "anomaly")!.hit!.expected;
+    expect(turb(withRes)).toBeGreaterThan(turb(base));
+    expect(anom(withRes)).toBeCloseTo(anom(base), 6);
   });
 
   it("流明 / 玄墨のアタッカーは状態異常系の行を出さない", () => {

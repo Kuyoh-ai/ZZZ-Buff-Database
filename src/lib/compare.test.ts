@@ -3,7 +3,8 @@ import type { Character, CharacterBuffs, Settings } from "../types";
 import type { AgentStats, Enemy } from "../data/calcSchema";
 import { DISC_PRESET_BY_ID } from "../data/disc_presets";
 import { buildPanel, collectBuffs, compareAll, enemyState, fixedTotals, judgeInTeam } from "./compare";
-import { computeDamage } from "./damage";
+import type { BuffTotals } from "./damage";
+import { turbulenceHit } from "./skillDamage";
 
 const settings: Settings = { global: { mindscape: 0, wenginePhase: 0, potential: 0, additionalAbility: true }, overrides: {} };
 
@@ -154,22 +155,36 @@ describe("compare: バフ合算", () => {
     expect(t2.dmg_pct).toBeCloseTo(30, 6); // 394 × 0.1 = 39.4 → 上限 30
     expect(t2.atk_flat).toBeCloseTo((394 - 120) * 2, 6);
   });
-  it("乱流換算: 乱流持ちが同席する状態異常モードではヴェリナ側の乱流ダメージ × 元の異常総倍率比で比率が決まる", () => {
+  it("乱流換算: 乱流持ちが同席する状態異常モードでは、アタッカー(付与側)のステータスで乱流を計算し、乱流持ちの乱流向け自己バフと乱流限定の効果を含める", () => {
     const fire = mk("fireA", { element: "fire", role: "anomaly" });
     const vel = mk("vel", { element: "wind", role: "anomaly", turbulence: true });
     const velStats = { ...stats, base: { ...stats.base, atk: 700, anomaly_proficiency: 120 }, core: { atk: 75 } };
     const panelOf = (c: Character) => buildPanel(c, c.id === "vel" ? velStats : stats, DISC_PRESET_BY_ID.anomaly.build);
     const bo = (id: string): CharacterBuffs | undefined =>
-      id === "vel" ? { characterId: "vel", buffs: [{ id: "vel_res", name: "蓄積耐性", source: { kind: "core" }, stat: "enemy_anomaly_buildup_res_down_pct", target: "enemy", values: { base: 14 }, sourceUrl: "https://example.com" }] } : undefined;
+      id === "vel"
+        ? {
+            characterId: "vel",
+            buffs: [
+              { id: "vel_res", name: "蓄積耐性", source: { kind: "core" }, stat: "enemy_anomaly_buildup_res_down_pct", target: "enemy", values: { base: 14 }, sourceUrl: "https://example.com" },
+              { id: "vel_turb", name: "風化/乱流ダメージ", source: { kind: "additional" }, stat: "anomaly_dmg_pct", target: "self", modes: ["anomaly", "turbulence"], values: { base: 25 }, sourceUrl: "https://example.com" },
+              { id: "vel_tres", name: "乱流時の耐性無視", source: { kind: "core" }, stat: "enemy_res_ignore_all_pct", target: "enemy", modes: ["turbulence"], values: { base: 20 }, sourceUrl: "https://example.com" },
+            ],
+          }
+        : undefined;
     const panel = panelOf(fire);
     const en = enemyState(enemy, fire, true, false);
     const out = compareAll({ attacker: fire, third: null, candidates: [vel], buffsOf: bo, panelOf, settings, panel, enemy: en, fixed: {}, mode: "anomaly", attackType: "generic", anomalyCrit: false, includeBuildup: true });
     const row = out.rows[0];
     expect(row.turbulence).toBe(true);
-    // 期待値: ヴェリナの異常ダメージ(蓄積側なし) × 1900 × アタッカーの蓄積倍率(1.14) ÷ (アタッカーの異常ダメージ × 1000)
-    const velRes = computeDamage(panelOf(vel), en, {}, { mode: "anomaly", includeBuildup: false });
-    const expected = (velRes.expected * 19 * 1.14) / (out.baseline.expected * 10);
-    expect(row.ratio).toBeCloseTo(expected, 6);
+    // 「ダメージ計算」の乱流の行(turbulenceHit)と同じ式: アタッカーのパネル + 乱流モードの集計 + ヴェリナの乱流向け自己バフ(+25%)
+    const providers = [fire, vel].map((c) => ({ character: c, buffs: bo(c.id) }));
+    const turbTotals: BuffTotals = { ...collectBuffs(providers, fire, settings, { attackType: "generic", mode: "turbulence", panel, panelOf }).totals, anomaly_dmg_pct: 25 };
+    expect(turbTotals.enemy_res_ignore_all_pct).toBe(20); // 乱流限定の耐性無視が入る
+    const th = turbulenceHit(panel, en, turbTotals, "fire")!;
+    // 比率 = 乱流 1 回(× アタッカーの蓄積倍率 1.14)÷ 基準の熱傷 1 回分(1000%)
+    expect(row.ratio).toBeCloseTo((th.expected * 1.14) / (out.baseline.expected * 10), 6);
+    // 手計算: 炎耐性 +20 → 0.8、耐性無視 20% で 1.0。乱流ダメ +25% で 1.25。1900 / 1000 × 1.14
+    expect(row.ratio).toBeCloseTo((1.0 / 0.8) * 1.25 * 1.9 * 1.14, 6);
     // 直接攻撃モードでは換算しない
     const direct = compareAll({ attacker: fire, third: null, candidates: [vel], buffsOf: bo, panelOf, settings, panel, enemy: en, fixed: {}, mode: "direct", attackType: "generic", anomalyCrit: false, includeBuildup: true });
     expect(direct.rows[0].turbulence).toBe(false);
@@ -182,6 +197,18 @@ describe("compare: バフ合算", () => {
     const third = compareAll({ attacker: fire, third: vel, candidates: [supp], buffsOf: (id) => (id === "supp" ? buffsOf("supp") : bo(id)), panelOf, settings, panel, enemy: en, fixed: {}, mode: "anomaly", attackType: "generic", anomalyCrit: false, includeBuildup: true });
     expect(third.baselineTurbulence).toBe(true);
     expect(third.rows[0].turbulence).toBe(true);
+  });
+  it("混沌モード: 「混沌ダメージ倍率 +X%」は下地の種類と残秒数で決まる基礎倍率への加算(近似 (450+X)/450 ではない)", () => {
+    const fire = mk("fireD", { element: "fire", role: "anomaly" });
+    const miyabi = mk("miyabi", { element: "ice", role: "anomaly" }); // 霜烈(600% + 残秒数 × 75%)
+    const yan = mk("yan", { element: "electric", role: "anomaly" });
+    const bo = (id: string): CharacterBuffs | undefined =>
+      id === "yan" ? { characterId: "yan", buffs: [{ id: "yan_dm", name: "混沌倍率", source: { kind: "core" }, stat: "disorder_multiplier_pct", target: "team", values: { base: 125 }, sourceUrl: "https://example.com" }] } : undefined;
+    const run = (atk: Character, remain?: number) =>
+      compareAll({ attacker: atk, third: null, candidates: [yan], buffsOf: bo, settings, panel: buildPanel(atk, stats, DISC_PRESET_BY_ID.anomaly.build), enemy: enemyState(enemy, atk, true, false), fixed: {}, mode: "disorder", attackType: "generic", anomalyCrit: false, includeBuildup: true, disorderRemain: remain }).rows[0].ratio;
+    expect(run(fire)).toBeCloseTo((1450 + 125) / 1450, 9); // 炎 残 10 秒: 450 + 20 × 50 = 1450
+    expect(run(fire, 6)).toBeCloseTo((1050 + 125) / 1050, 9); // 残 6 秒: 450 + 12 × 50 = 1050
+    expect(run(miyabi)).toBeCloseTo((1350 + 125) / 1350, 9); // 霜烈 残 10 秒: 600 + 750 = 1350
   });
   it("追加能力はチームで条件を満たさないと入らない", () => {
     const t = collectBuffs(providers(third, supp), third, settings, { attackType: "generic", mode: "direct" }).totals;

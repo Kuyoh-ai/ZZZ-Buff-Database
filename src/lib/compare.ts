@@ -5,7 +5,8 @@ import { judgeAdditionalAbility } from "./activation";
 import { statAppliesToRole } from "./applicability";
 import { effectiveSetting, round } from "./resolve";
 import { buildRow, type ResolvedBuff } from "./table";
-import { ANOMALY_TOTAL_MULT, ATTACK_TYPE_STAT, SKILL_TYPE_STATS, TURBULENCE_MULT, combatAtk, computeDamage, type AttackerPanel, type AttackType, type BuffTotals, type DamageMode, type DamageResult, type EnemyState } from "./damage";
+import { anomalyKeyOf, anomalyTotalPct, disorderMultPct, turbulenceMultPct } from "../data/anomaly";
+import { ATTACK_TYPE_STAT, SKILL_TYPE_STATS, combatAtk, computeDamage, type AttackerPanel, type AttackType, type BuffTotals, type DamageMode, type DamageResult, type EnemyState } from "./damage";
 
 /** アタッカーの常時パネルを agent_stats + ディスク + 上書きから作る(式は formula.md §6〜7) */
 export function buildPanel(c: Character, s: AgentStats, disc: DiscBuild, overrides: Partial<AttackerPanel> = {}): AttackerPanel {
@@ -97,9 +98,12 @@ export interface Provider {
   buffs: CharacterBuffs | undefined;
 }
 
+/** バフを集計する計算の種類。DamageMode に加えて turbulence(乱流のダメージ。計算は状態異常と同じ式) */
+export type CollectMode = DamageMode | "turbulence";
+
 export interface CollectOptions {
   attackType: AttackType;
-  mode: DamageMode;
+  mode: CollectMode;
   /** アタッカーのパネル(scale 付きバフの実値計算に使う。未指定なら values の上限値をそのまま使う) */
   panel?: AttackerPanel;
   /** 出し手(アタッカー以外)のパネル。scale の参照先が出し手自身のステータスのため */
@@ -203,6 +207,25 @@ export function collectBuffs(providers: Provider[], attacker: Character, setting
 }
 
 /**
+ * 乱流持ち(ヴェリナ)自身の、乱流のダメージに乗る自己バフの合計。
+ * 乱流は付与側のステータスで計算するが、ダメージは「乱流持ちが発動したもの」として扱われる(wikiwiki ヴェリナ)ので、
+ * 乱流持ちの target: self かつ modes に turbulence を含むバフ(「風化/乱流ダメージ+X%」など)を付与側の乱流の計算に足す
+ */
+export function turbulenceHolderTotals(holder: Character, data: CharacterBuffs | undefined, setting: CharSetting, override?: (buff: Buff) => BuffOverride | undefined): BuffTotals {
+  const row = buildRow(holder, data, setting, holder, false, calcStatApplies);
+  const out: BuffTotals = {};
+  for (const cell of Object.values(row.cells)) {
+    for (const rb of cell.buffs) {
+      if (!rb.applicable || rb.buff.target !== "self" || !rb.buff.modes?.includes("turbulence")) continue;
+      const ov = override?.(rb.buff);
+      if (ov?.off) continue;
+      out[rb.buff.stat] = (out[rb.buff.stat] ?? 0) + round(rb.perStack * effectiveStacks(rb.buff, ov));
+    }
+  }
+  return out;
+}
+
+/**
  * ダメージ比較での役割別の stat 有効判定。一覧の statAppliesToRole と違い、命破には攻撃力バフを通す
  * (透徹力 = 0.3×攻撃力 + 0.1×HP に乗る)。命破に防御枠は無いので敵防御ダウンは落とす
  */
@@ -214,9 +237,15 @@ export function calcStatApplies(stat: string, role: Role): boolean {
   return statAppliesToRole(stat, role);
 }
 
-/** そのバフの stat が計算に入るか(攻撃種別限定は一致時のみ、異常系では種別限定は不算入) */
-export function statCounts(buff: Buff, mode: DamageMode, typeStat: string | null): boolean {
-  if (buff.modes && !buff.modes.includes(mode)) return false;
+/**
+ * そのバフの stat が計算に入るか(攻撃種別限定は一致時のみ、異常系では種別限定は不算入)。
+ * 乱流(turbulence)は状態異常の一種なので、modes に anomaly か turbulence を含むバフを数える。modes が turbulence だけのバフ(乱流限定)は乱流にだけ乗る
+ */
+export function statCounts(buff: Buff, mode: CollectMode, typeStat: string | null): boolean {
+  if (buff.modes) {
+    const ok = mode === "turbulence" ? buff.modes.includes("turbulence") || buff.modes.includes("anomaly") : buff.modes.includes(mode);
+    if (!ok) return false;
+  }
   if (SKILL_TYPE_STATS.has(buff.stat)) return mode === "direct" && typeStat === buff.stat;
   return true;
 }
@@ -242,6 +271,8 @@ export interface CompareInput {
   attackType: AttackType;
   anomalyCrit: boolean;
   includeBuildup: boolean;
+  /** 混沌モード: 下地(アタッカーの状態異常)の残秒数(既定 10。霜烈は 20 まで)。混沌の基礎倍率 = anomaly.ts の disorderMultPct */
+  disorderRemain?: number;
 }
 
 export interface CompareRow {
@@ -270,8 +301,8 @@ export interface CompareOutput {
 }
 
 /**
- * 乱流換算(状態異常モード): チームに乱流持ち(ヴェリナ)がいると、アタッカーの状態異常の継続ダメージは発生せず、
- * 代わりに乱流持ち自身のステータスで乱流ダメージ(炎/電気/エーテル 1900% 等)が発生する。
+ * 乱流換算(状態異常モード): チームに乱流持ち(ヴェリナ)がいると、アタッカーの状態異常は乱流(炎/電気/エーテル 1900% 等)になる。
+ * 乱流は付与側(アタッカー)のステータスと属性で計算し、乱流持ちの乱流向け自己バフと乱流限定の効果(modes: turbulence)を含める(wikiwiki ヴェリナ)。
  * 返り値は「状態異常 1 回あたりのチーム異常ダメージ」の相対値。乱流持ちがいない場合はアタッカーの異常ダメージ × 元の異常の総倍率。
  * 発動頻度(蓄積側)はアタッカーの蓄積倍率を使う。
  */
@@ -281,24 +312,30 @@ export function teamAnomalyExpected(
   attackerResult: DamageResult,
 ): { expected: number; turbulence: boolean } {
   const { attacker } = input;
-  const el = attacker.element;
-  const normal = ANOMALY_TOTAL_MULT[el];
-  const turb = TURBULENCE_MULT[el];
+  const key = anomalyKeyOf(attacker);
+  const normal = key && key !== "wind" ? anomalyTotalPct(key) : undefined;
+  const turb = key ? turbulenceMultPct(key) : null;
   const holder = members.find((m) => m.turbulence && m.id !== attacker.id);
-  const holderPanel = holder ? input.panelOf?.(holder) : undefined;
-  if (!holder || !holderPanel || normal === undefined || turb === undefined) {
+  if (!holder || normal === undefined || turb === null) {
     return { expected: attackerResult.expected * ((normal ?? 100) / 100), turbulence: false };
   }
+  // 乱流は付与側(アタッカー)のステータスで計算し、乱流持ちが発動したものとして乱流持ちの乱流向け自己バフも乗る(formula.md §14.4。「ダメージ計算」の乱流の行と同じ式)
   const providers = members.map((c) => ({ character: c, buffs: input.buffsOf(c.id) }));
-  const holderTotals = mergeTotals(collectBuffs(providers, holder, input.settings, { attackType: "generic", mode: "anomaly", panel: holderPanel, panelOf: input.panelOf }).totals, input.fixed);
-  const holderRes = computeDamage(holderPanel, input.enemy, holderTotals, { mode: "anomaly", anomalyCrit: input.anomalyCrit, includeBuildup: false, abloomApScaling: false });
+  const attackerTurb = collectBuffs(providers, attacker, input.settings, { attackType: "generic", mode: "turbulence", panel: input.panel, panelOf: input.panelOf }).totals;
+  const holderTurb = turbulenceHolderTotals(holder, input.buffsOf(holder.id), providerSetting(input.settings, holder, members));
+  const totals = mergeTotals(mergeTotals(attackerTurb, input.fixed), holderTurb);
+  const res = computeDamage(input.panel, input.enemy, totals, { mode: "anomaly", anomalyCrit: input.anomalyCrit, includeBuildup: false, abloomApScaling: false });
+  // 発生回数(蓄積側)はアタッカーの状態異常の蓄積で決まる
   const freq = input.includeBuildup ? attackerResult.parts.buildupMul : 1;
-  return { expected: holderRes.expected * (turb / 100) * freq, turbulence: true };
+  return { expected: res.expected * (turb / 100) * freq, turbulence: true };
 }
 
 export function compareAll(input: CompareInput): CompareOutput {
   const { attacker, third, settings, panel, enemy, fixed } = input;
-  const dmgOpts = { mode: input.mode, anomalyCrit: input.anomalyCrit, includeBuildup: input.includeBuildup, abloomApScaling: !!attacker.abloomApScaling };
+  // 混沌: 下地 = アタッカーの状態異常として、種類(霜烈は 600% の式)と残秒数から基礎倍率を決める(風化は下地にならないので既定の 450%)
+  const akey = anomalyKeyOf(attacker);
+  const disorderBasePct = input.mode === "disorder" && akey ? (disorderMultPct(akey, input.disorderRemain ?? 10) ?? undefined) : undefined;
+  const dmgOpts = { mode: input.mode, anomalyCrit: input.anomalyCrit, includeBuildup: input.includeBuildup, abloomApScaling: !!attacker.abloomApScaling, disorderBasePct };
   const collect = (extra: Character | null) => {
     const members = [attacker, third, extra].filter((c): c is Character => !!c);
     const providers = members.map((c) => ({ character: c, buffs: input.buffsOf(c.id) }));

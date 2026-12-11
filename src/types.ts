@@ -74,6 +74,12 @@ export type BuffTarget =
 /** ダメージ比較の計算モード(buff.modes で「狂咲のみ」「状態異常のみ」などに限定できる) */
 export type CalcMode = "direct" | "anomaly" | "abloom" | "disorder" | "grievous";
 
+/**
+ * バフが乗る計算の種類(buff.modes)。CalcMode に加えて turbulence(乱流のダメージ)を持つ。
+ * 乱流の計算では modes に anomaly か turbulence を含むバフを数える(未指定のバフは全てに乗る)
+ */
+export type BuffMode = CalcMode | "turbulence";
+
 export interface BuffCondition {
   /** 受け手の属性がいずれかに一致する必要がある */
   elements?: Element[];
@@ -154,7 +160,7 @@ export interface Buff {
   target: BuffTarget;
   condition?: BuffCondition;
   /** この効果が乗る計算モード(未指定 = 全モード)。例: 狂咲ダメージ限定の耐性無視は ["abloom"]、強撃(物理異常)限定は ["anomaly"] */
-  modes?: CalcMode[];
+  modes?: BuffMode[];
   /** 出し手のステータス比例(ダメージ比較では実値を計算し、values は上限値の表示に使う) */
   scale?: BuffScale;
   /** 1スタックあたりの値 */
