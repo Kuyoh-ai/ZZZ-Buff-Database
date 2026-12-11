@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "sigrid_core_crit_rate",
-      "name": "コアパッシブ「天空の騎士」: 会心率アップ(不落の構え)",
+      "name": "会心率アップ(不落の構え / 天空の騎士)",
+      "source": { "kind": "core" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -16,7 +17,8 @@
     },
     {
       "id": "sigrid_core_break_stun_mult",
-      "name": "コアパッシブ「天空の騎士」: ブレイク弱体倍率アップ",
+      "name": "ブレイク弱体倍率アップ(天空の騎士)",
+      "source": { "kind": "core" },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "sigrid_addon_atk_flat",
-      "name": "追加能力「天の彼方の軍勢」: 攻撃力アップ",
+      "name": "攻撃力アップ(天の彼方の軍勢)",
+      "source": { "kind": "additional" },
       "stat": "atk_flat",
       "target": "self",
       "values": {
@@ -38,7 +41,8 @@
     },
     {
       "id": "sigrid_addon_dmg_penetrated",
-      "name": "追加能力「天の彼方の軍勢」: 浸透状態の敵への与ダメージアップ",
+      "name": "浸透状態の敵への与ダメージアップ(天の彼方の軍勢)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -49,7 +53,8 @@
     },
     {
       "id": "sigrid_m1_atk_pct",
-      "name": "心象映画1「むかーし、むかし」: 攻撃力アップ",
+      "name": "攻撃力アップ(むかーし、むかし)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "atk_pct",
       "target": "self",
       "values": {
@@ -61,7 +66,8 @@
     },
     {
       "id": "sigrid_m2_pen_ratio",
-      "name": "心象映画2「伝説の第一幕」: 貫通率アップ",
+      "name": "貫通率アップ(伝説の第一幕)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "pen_ratio",
       "target": "self",
       "values": {
@@ -72,7 +78,8 @@
     },
     {
       "id": "sigrid_m2_decibel_gain",
-      "name": "心象映画2「伝説の第一幕」: デシベル値獲得効率アップ",
+      "name": "デシベル値獲得効率アップ(伝説の第一幕)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "decibel_gain_eff_pct",
       "target": "self",
       "values": {
@@ -84,7 +91,8 @@
     },
     {
       "id": "sigrid_m4_dmg_up",
-      "name": "心象映画4「英雄育成中」: 与ダメージアップ(不落の構え更新時)",
+      "name": "与ダメージアップ(不落の構え更新時 / 英雄育成中)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -97,7 +105,8 @@
     },
     {
       "id": "sigrid_wengine_crit_dmg",
-      "name": "音動機「栄光の騎士道」: 会心ダメージアップ(戦刃)",
+      "name": "会心ダメージアップ(戦刃)",
+      "source": { "kind": "wengine" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -117,7 +126,8 @@
     },
     {
       "id": "sigrid_wengine_ice_res_down",
-      "name": "音動機「栄光の騎士道」: 氷耐性ダウン(徹骨)",
+      "name": "氷耐性ダウン(徹骨)",
+      "source": { "kind": "wengine" },
       "stat": "enemy_res_down_pct",
       "element": "ice",
       "target": "self",

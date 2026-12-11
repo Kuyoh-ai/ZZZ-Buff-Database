@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "grace_core_anomaly_buildup",
-      "name": "コアパッシブ: プリドライバ撃針(電気異常蓄積アップ)",
+      "name": "プリドライバ撃針(電気異常蓄積アップ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "grace_additional_enemy_shock_taken",
-      "name": "追加能力: 技術支援チーム(次の感電ダメージアップ)",
+      "name": "技術支援チーム(次の感電ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "enemy_anomaly_taken_pct",
       "target": "enemy",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "grace_m1_team_energy",
-      "name": "心象映画1: リチャージチャンバー(チームエネルギー回復)",
+      "name": "リチャージチャンバー(チームエネルギー回復)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "energy_gain_flat",
       "target": "team",
       "values": {
@@ -38,7 +41,8 @@
     },
     {
       "id": "grace_m2_enemy_res_down",
-      "name": "心象映画2: 絶縁破壊(敵電気耐性ダウン)",
+      "name": "絶縁破壊(敵電気耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_res_down_pct",
       "element": "electric",
       "target": "enemy",
@@ -52,7 +56,8 @@
     },
     {
       "id": "grace_m2_enemy_anomaly_buildup_res_down",
-      "name": "心象映画2: 絶縁破壊(敵電気異常蓄積耐性ダウン)",
+      "name": "絶縁破壊(敵電気異常蓄積耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_anomaly_buildup_res_down_pct",
       "element": "electric",
       "target": "enemy",
@@ -66,7 +71,8 @@
     },
     {
       "id": "grace_m4_energy_regen_self",
-      "name": "心象映画4: 電爆キャパシタ(エネルギー獲得効率アップ)",
+      "name": "電爆キャパシタ(エネルギー獲得効率アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_gain_eff_pct",
       "target": "self",
       "values": {
@@ -78,7 +84,8 @@
     },
     {
       "id": "grace_pt_dmg_element",
-      "name": "ポテンシャル覚醒: オーバークロックエンジン(電気属性ダメージアップ)",
+      "name": "オーバークロックエンジン(電気属性ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "dmg_pct_element",
       "element": "electric",
       "target": "self",
@@ -98,7 +105,8 @@
     },
     {
       "id": "grace_wengine_fusion_compiler_atk",
-      "name": "音動機 複合コンパイラ: 攻撃力アップ",
+      "name": "攻撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "atk_pct",
       "target": "self",
       "values": {
@@ -115,7 +123,8 @@
     },
     {
       "id": "grace_wengine_fusion_compiler_anomaly_proficiency",
-      "name": "音動機 複合コンパイラ: 異常マスタリー上昇",
+      "name": "異常マスタリー上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {

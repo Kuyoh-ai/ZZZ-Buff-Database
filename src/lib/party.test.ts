@@ -88,14 +88,14 @@ const buffs: Record<string, CharacterBuffs> = {
   sup: {
     characterId: "sup",
     buffs: [
-      { id: "sup_dmg", name: "与ダメ", stat: "dmg_pct", target: "team", values: { base: 10 }, maxStacks: 2, sourceUrl: "https://example.com" },
-      { id: "sup_basic", name: "通常", stat: "basic_dmg_pct", target: "team", values: { base: 30 }, sourceUrl: "https://example.com" },
-      { id: "sup_fire_only", name: "炎限定", stat: "crit_rate", target: "team", condition: { elements: ["fire"] }, values: { base: 10 }, sourceUrl: "https://example.com" },
+      { id: "sup_dmg", name: "与ダメ", source: { kind: "core" }, stat: "dmg_pct", target: "team", values: { base: 10 }, maxStacks: 2, sourceUrl: "https://example.com" },
+      { id: "sup_basic", name: "通常", source: { kind: "core" }, stat: "basic_dmg_pct", target: "team", values: { base: 30 }, sourceUrl: "https://example.com" },
+      { id: "sup_fire_only", name: "炎限定", source: { kind: "core" }, stat: "crit_rate", target: "team", condition: { elements: ["fire"] }, values: { base: 10 }, sourceUrl: "https://example.com" },
     ],
   },
   wind: {
     characterId: "wind",
-    buffs: [{ id: "wind_turb", name: "追加能力:風化/乱流ダメージ上昇", stat: "anomaly_dmg_pct", target: "self", values: { base: 25 }, sourceUrl: "https://example.com" }],
+    buffs: [{ id: "wind_turb", name: "追加能力:風化/乱流ダメージ上昇", source: { kind: "additional" }, stat: "anomaly_dmg_pct", target: "self", values: { base: 25 }, sourceUrl: "https://example.com" }],
   },
 };
 const skills: Record<string, AgentSkills> = {
@@ -359,7 +359,7 @@ describe("party: 比率・編集・保存", () => {
   });
 
   it("混沌の下地の味方だけに乗るバフも一覧に出て、OFF にすると混沌の行だけが変わる", () => {
-    const b2 = { ...buffs, fire: { characterId: "fire", buffs: [{ id: "fire_self_dis", name: "自己:混沌", stat: "disorder_dmg_pct", target: "self" as const, values: { base: 20 }, sourceUrl: "https://example.com" }] } };
+    const b2 = { ...buffs, fire: { characterId: "fire", buffs: [{ id: "fire_self_dis", name: "自己:混沌", source: { kind: "core" as const }, stat: "disorder_dmg_pct", target: "self" as const, values: { base: 20 }, sourceUrl: "https://example.com" }] } };
     const c = ctx({ buffsOf: (id) => b2[id as keyof typeof b2] });
     const flags = { disorder: true, disorderRemain: 10, windy: false };
     const on = evaluateParty(party({ attackerId: "ano", allyIds: ["fire", null], flags }), c);
@@ -554,7 +554,7 @@ describe("鋭御の「重傷」の行は重傷モードで計算する(formula.m
   chars.atkg = mk("atkg", { element: "fire", role: "attack", faction: "ros_khalifa_sunbringer" });
   skills.armg = sks("armg");
   skills.atkg = sks("atkg");
-  buffs.armg = { characterId: "armg", buffs: [{ id: "armg_gr", name: "重傷倍率", stat: "grievous_multiplier_pct", target: "self", modes: ["grievous"], values: { base: 30 }, sourceUrl: "https://example.com" }] };
+  buffs.armg = { characterId: "armg", buffs: [{ id: "armg_gr", name: "重傷倍率", source: { kind: "core" }, stat: "grievous_multiplier_pct", target: "self", modes: ["grievous"], values: { base: 30 }, sourceUrl: "https://example.com" }] };
   const run = (id: string, ally: string | null, off: string[] = []) =>
     evaluateParty({ ...newParty("p"), attackerId: id, allyIds: [ally, null], buffs: Object.fromEntries(off.map((b) => [b, { off: true }])) }, ctx());
   const row = (ev: ReturnType<typeof run>, n: number) => ev.rows.find((r) => r.id.endsWith(`_s0${n}`))!;

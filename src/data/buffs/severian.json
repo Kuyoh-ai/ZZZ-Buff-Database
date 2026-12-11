@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "severian_core_crit_dmg",
-      "name": "コアパッシブ: 風回りて終わりなし(自身会心ダメージアップ)",
+      "name": "風回りて終わりなし(自身会心ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "severian_core_dmg_pct",
-      "name": "コアパッシブ: 風回りて終わりなし(自身与ダメージアップ)",
+      "name": "風回りて終わりなし(自身与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -25,7 +27,8 @@
     },
     {
       "id": "severian_core_dmg_pct_wind_ally",
-      "name": "コアパッシブ: 風回りて終わりなし(他の風属性メンバー編成時の与ダメージアップ)",
+      "name": "風回りて終わりなし(他の風属性メンバー編成時の与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -36,7 +39,8 @@
     },
     {
       "id": "severian_add_ability_atk_flat",
-      "name": "追加能力: 最適采配(会心率比例の攻撃力アップ)",
+      "name": "最適采配(会心率比例の攻撃力アップ)",
+      "source": { "kind": "additional" },
       "stat": "atk_flat",
       "target": "self",
       "scale": {
@@ -52,7 +56,8 @@
     },
     {
       "id": "severian_m1_res_ignore_wind",
-      "name": "心象映画1 エスプレッソ・ダブル: 風属性耐性無視",
+      "name": "風属性耐性無視(エスプレッソ・ダブル)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_down_pct",
       "element": "wind",
       "target": "self",
@@ -65,7 +70,8 @@
     },
     {
       "id": "severian_m2_pen_ratio",
-      "name": "心象映画2 理性の手綱: 自身貫通率アップ",
+      "name": "自身貫通率アップ(理性の手綱)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "pen_ratio",
       "target": "self",
       "values": {
@@ -78,7 +84,8 @@
     },
     {
       "id": "severian_m4_atk_pct",
-      "name": "心象映画4 光と影のはざまに: 自身攻撃力アップ",
+      "name": "自身攻撃力アップ(光と影のはざまに)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "atk_pct",
       "target": "self",
       "values": {
@@ -91,7 +98,8 @@
     },
     {
       "id": "severian_m4_decibel_eff",
-      "name": "心象映画4 光と影のはざまに: デシベル値獲得効率アップ",
+      "name": "デシベル値獲得効率アップ(光と影のはざまに)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "decibel_gain_eff_pct",
       "target": "self",
       "values": {
@@ -104,7 +112,8 @@
     },
     {
       "id": "severian_wengine_crit_rate",
-      "name": "音動機 罪捕らえる牢獄: 会心率アップ",
+      "name": "会心率アップ",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -122,7 +131,8 @@
     },
     {
       "id": "severian_wengine_atk_pct",
-      "name": "音動機 罪捕らえる牢獄: 攻撃力アップ",
+      "name": "攻撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "atk_pct",
       "target": "self",
       "values": {
@@ -141,7 +151,8 @@
     },
     {
       "id": "severian_wengine_res_ignore_wind",
-      "name": "音動機 罪捕らえる牢獄: 風属性耐性無視",
+      "name": "風属性耐性無視",
+      "source": { "kind": "wengine" },
       "stat": "enemy_res_down_pct",
       "element": "wind",
       "target": "self",

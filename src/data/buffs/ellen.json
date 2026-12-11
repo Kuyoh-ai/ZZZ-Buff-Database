@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "ellen_core_crit_dmg",
-      "name": "コアパッシブ: 口がおジョーズ(会心ダメージアップ)",
+      "name": "口がおジョーズ(会心ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "ellen_additional_ice_dmg_stack",
-      "name": "追加能力: ライジングストーム(自身氷属性ダメージ蓄積アップ)",
+      "name": "ライジングストーム(自身氷属性ダメージ蓄積アップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "ice",
       "target": "self",
@@ -28,7 +30,8 @@
     },
     {
       "id": "ellen_m1_crit_rate_stack",
-      "name": "心象映画1: 寒冬の先触れ(会心率アップ)",
+      "name": "寒冬の先触れ(会心率アップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -42,7 +45,8 @@
     },
     {
       "id": "ellen_m2_crit_dmg_per_power",
-      "name": "心象映画2: 極海の捕食者(会心ダメージアップ)",
+      "name": "極海の捕食者(会心ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -55,7 +59,8 @@
     },
     {
       "id": "ellen_m4_energy_gain",
-      "name": "心象映画4: 休みなき寒潮(エネルギー回復)",
+      "name": "休みなき寒潮(エネルギー回復)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -67,7 +72,8 @@
     },
     {
       "id": "ellen_m6_pen_ratio",
-      "name": "心象映画6: 盛宴の時(貫通率アップ)",
+      "name": "盛宴の時(貫通率アップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "pen_ratio",
       "target": "self",
       "values": {
@@ -80,7 +86,8 @@
     },
     {
       "id": "ellen_wengine_deep_sea_visitor_ice_dmg",
-      "name": "音動機 ディープシー・ビジター: 氷属性ダメージアップ",
+      "name": "氷属性ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "ice",
       "target": "self",
@@ -98,7 +105,8 @@
     },
     {
       "id": "ellen_wengine_deep_sea_visitor_crit_rate_normal",
-      "name": "音動機 ディープシー・ビジター: 会心率アップ(通常攻撃)",
+      "name": "会心率アップ(通常攻撃)",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -117,7 +125,8 @@
     },
     {
       "id": "ellen_wengine_deep_sea_visitor_crit_rate_dash",
-      "name": "音動機 ディープシー・ビジター: 会心率アップ(ダッシュ攻撃)",
+      "name": "会心率アップ(ダッシュ攻撃)",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -136,7 +145,8 @@
     },
     {
       "id": "ellen_pt_crit_dmg_stack",
-      "name": "ポテンシャル覚醒: フロストゾーン(会心ダメージアップ、1重あたり)",
+      "name": "フロストゾーン(会心ダメージアップ、1重あたり)",
+      "source": { "kind": "potential" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -156,7 +166,8 @@
     },
     {
       "id": "ellen_pt_ice_res_ignore",
-      "name": "ポテンシャル覚醒: フロストゾーン(氷属性耐性無視)",
+      "name": "フロストゾーン(氷属性耐性無視)",
+      "source": { "kind": "potential" },
       "stat": "enemy_res_down_pct",
       "element": "ice",
       "target": "self",
@@ -175,7 +186,8 @@
     },
     {
       "id": "ellen_m6_dash_charge_dmg",
-      "name": "心象映画6: チャージ鋏撃の与ダメージアップ",
+      "name": "チャージ鋏撃の与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dash_dmg_pct",
       "values": {
         "base": 0,

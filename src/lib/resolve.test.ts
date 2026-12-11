@@ -4,7 +4,7 @@ import { effectiveSetting, hasOverride, resolveBuffTotal, resolveBuffValue, reso
 
 const buff: Buff = {
   id: "t",
-  name: "t",
+  name: "t", source: { kind: "core" },
   stat: "atk_pct",
   target: "team",
   values: { base: 10, m2: 15, m6: 30 },

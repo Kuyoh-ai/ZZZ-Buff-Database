@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "soldier_0_anby_crit_rate_support",
-      "name": "追加能力: 会心率アップ",
+      "name": "会心率アップ",
+      "source": { "kind": "additional" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "soldier_0_anby_aftershock_dmg_silver_star",
-      "name": "追加能力: 追加攻撃ダメージアップ(銀星対象)",
+      "name": "追加攻撃ダメージアップ(銀星対象)",
+      "source": { "kind": "additional" },
       "stat": "aftershock_dmg_pct",
       "target": "team",
       "values": {
@@ -32,7 +34,8 @@
     },
     {
       "id": "soldier_0_anby_m2_crit_rate",
-      "name": "心象映画2: 会心率アップ",
+      "name": "会心率アップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -44,7 +47,8 @@
     },
     {
       "id": "soldier_0_anby_m4_electric_res_down",
-      "name": "心象映画4: 電気耐性ダウン",
+      "name": "電気耐性ダウン",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "enemy_res_down_pct",
       "element": "electric",
       "target": "self",
@@ -57,7 +61,8 @@
     },
     {
       "id": "soldier_0_anby_wengine_crit_dmg",
-      "name": "音動機: 会心ダメージアップ",
+      "name": "会心ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -75,7 +80,8 @@
     },
     {
       "id": "soldier_0_anby_wengine_crit_dmg_stack",
-      "name": "音動機: 会心ダメージアップ(重複)",
+      "name": "会心ダメージアップ(重複)",
+      "source": { "kind": "wengine" },
       "stat": "crit_dmg",
       "target": "self",
       "maxStacks": 3,
@@ -94,7 +100,8 @@
     },
     {
       "id": "soldier_0_anby_wengine_electric_dmg",
-      "name": "音動機: 電気属性ダメージアップ(3重時)",
+      "name": "電気属性ダメージアップ(3重時)",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "electric",
       "target": "self",

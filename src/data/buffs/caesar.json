@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "caesar_core_shield_atk_flat_team",
-      "name": "コアパッシブ: 堅固な壁(「栄光の盾」所持者の攻撃力アップ)",
+      "name": "堅固な壁(「栄光の盾」所持者の攻撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "caesar_additional_team_dmg_pct",
-      "name": "追加能力: ほとばしる闘志(デバフ付与敵への与ダメージアップ)",
+      "name": "ほとばしる闘志(デバフ付与敵への与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "enemy",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "caesar_m1_enemy_res_down_all",
-      "name": "心象映画1: 楔形陣形(盾所持者周囲の敵の全属性耐性ダウン)",
+      "name": "楔形陣形(盾所持者周囲の敵の全属性耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -40,7 +43,8 @@
     },
     {
       "id": "caesar_m2_shield_atk_flat_team",
-      "name": "心象映画2: 異境からの伝承(盾所持者の攻撃力アップ拡大)",
+      "name": "異境からの伝承(盾所持者の攻撃力アップ拡大)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "atk_flat",
       "target": "team",
       "values": {
@@ -53,7 +57,8 @@
     },
     {
       "id": "caesar_m6_crit_rate_self",
-      "name": "心象映画6: 覇者の志(自身の会心率アップ)",
+      "name": "覇者の志(自身の会心率アップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -66,7 +71,8 @@
     },
     {
       "id": "caesar_m6_crit_dmg_self",
-      "name": "心象映画6: 覇者の志(自身の会心ダメージアップ)",
+      "name": "覇者の志(自身の会心ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -79,7 +85,8 @@
     },
     {
       "id": "caesar_m6_ex_dmg",
-      "name": "心象映画6: 覇者の志(強化特殊スキルの与ダメージアップ)",
+      "name": "覇者の志(強化特殊スキルの与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "ex_dmg_pct",
       "values": {
         "base": 0,
@@ -91,7 +98,8 @@
     },
     {
       "id": "caesar_m6_assist_dmg",
-      "name": "心象映画6: 覇者の志(支援突撃の与ダメージアップ)",
+      "name": "覇者の志(支援突撃の与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "assist_dmg_pct",
       "values": {
         "base": 0,
@@ -103,7 +111,8 @@
     },
     {
       "id": "caesar_wengine_team_dmg",
-      "name": "専用音動機「猛進するキバ」: チーム与ダメージアップ",
+      "name": "チーム与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -122,7 +131,8 @@
     },
     {
       "id": "caesar_wengine_team_daze",
-      "name": "専用音動機「猛進するキバ」: チーム与ブレイク値アップ",
+      "name": "チーム与ブレイク値アップ",
+      "source": { "kind": "wengine" },
       "stat": "daze_pct",
       "target": "team",
       "values": {

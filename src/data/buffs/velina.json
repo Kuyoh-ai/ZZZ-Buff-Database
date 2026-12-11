@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "velina_core_dmg_pct",
-      "name": "コアパッシブ:エネルギー自動回復超過分の与ダメージ上昇",
+      "name": "エネルギー自動回復超過分の与ダメージ上昇",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "velina_core_anomaly_mastery",
-      "name": "コアパッシブ:エネルギー自動回復超過分の異常掌握上昇",
+      "name": "エネルギー自動回復超過分の異常掌握上昇",
+      "source": { "kind": "core" },
       "stat": "anomaly_mastery",
       "target": "self",
       "values": {
@@ -25,7 +27,8 @@
     },
     {
       "id": "velina_core_permeation_direct_dmg",
-      "name": "コアパッシブ: 「浸透」(直接攻撃の被ダメージ増加)",
+      "name": "「浸透」(直接攻撃の被ダメージ増加)",
+      "source": { "kind": "core" },
       "stat": "enemy_dmg_taken_pct",
       "target": "enemy",
       "modes": [
@@ -40,7 +43,8 @@
     },
     {
       "id": "velina_core_tornado_daze",
-      "name": "追加能力:竜巻のブレイク値上昇",
+      "name": "竜巻のブレイク値上昇",
+      "source": { "kind": "additional" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -52,7 +56,8 @@
     },
     {
       "id": "velina_core_tornado_buildup",
-      "name": "追加能力:竜巻の状態異常蓄積値上昇",
+      "name": "竜巻の状態異常蓄積値上昇",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -63,7 +68,8 @@
     },
     {
       "id": "velina_extra_anomaly_dmg",
-      "name": "追加能力:風化/乱流ダメージ上昇",
+      "name": "風化/乱流ダメージ上昇",
+      "source": { "kind": "additional" },
       "stat": "anomaly_dmg_pct",
       "target": "self",
       "values": {
@@ -75,7 +81,8 @@
     },
     {
       "id": "velina_m1_enemy_res_ignore",
-      "name": "心象映画1:乱流発動時の全属性耐性無視",
+      "name": "乱流発動時の全属性耐性無視",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -87,7 +94,8 @@
     },
     {
       "id": "velina_m1_team_wind_res_down",
-      "name": "心象映画1:チーム風化ダメージの風属性耐性ダウン",
+      "name": "チーム風化ダメージの風属性耐性ダウン",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_down_pct",
       "element": "wind",
       "target": "team",
@@ -100,7 +108,8 @@
     },
     {
       "id": "velina_m6_wind_erosion_dmg",
-      "name": "心象映画6:風化再付与時のダメージ上昇",
+      "name": "風化再付与時のダメージ上昇",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "anomaly_dmg_pct",
       "target": "self",
       "values": {
@@ -112,7 +121,8 @@
     },
     {
       "id": "velina_core_tornado_anomaly_buildup_res_down",
-      "name": "コアパッシブ: 竜巻の敵状態異常蓄積耐性ダウン",
+      "name": "竜巻の敵状態異常蓄積耐性ダウン",
+      "source": { "kind": "core" },
       "stat": "enemy_anomaly_buildup_res_down_pct",
       "target": "enemy",
       "values": {
@@ -124,7 +134,8 @@
     },
     {
       "id": "velina_additional_tornado_anomaly_buildup_res_down",
-      "name": "追加能力: お茶会の礼節(竜巻の蓄積耐性ダウン倍率アップ)",
+      "name": "お茶会の礼節(竜巻の蓄積耐性ダウン倍率アップ)",
+      "source": { "kind": "additional" },
       "stat": "enemy_anomaly_buildup_res_down_pct",
       "target": "enemy",
       "values": {
@@ -136,7 +147,8 @@
     },
     {
       "id": "velina_m4_atk_pct",
-      "name": "M4:強化特殊スキル発動時の攻撃力上昇",
+      "name": "強化特殊スキル発動時の攻撃力上昇",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "atk_pct",
       "target": "self",
       "values": {
@@ -149,7 +161,8 @@
     },
     {
       "id": "velina_m6_wind_anomaly_buildup",
-      "name": "M6:風属性状態異常の敵への状態異常蓄積値上昇",
+      "name": "風属性状態異常の敵への状態異常蓄積値上昇",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -161,7 +174,8 @@
     },
     {
       "id": "velina_wengine_anomaly_proficiency",
-      "name": "音動機:異常マスタリー上昇",
+      "name": "異常マスタリー上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -179,7 +193,8 @@
     },
     {
       "id": "velina_wengine_anomaly_dmg_stack",
-      "name": "音動機:乱流/風化ダメージ上昇",
+      "name": "乱流/風化ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_dmg_pct",
       "target": "self",
       "values": {
@@ -199,7 +214,8 @@
     },
     {
       "id": "velina_wengine_team_anomaly_proficiency",
-      "name": "音動機:メンバー全員の異常マスタリー上昇",
+      "name": "メンバー全員の異常マスタリー上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "team",
       "values": {

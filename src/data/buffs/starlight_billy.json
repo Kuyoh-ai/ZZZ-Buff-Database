@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "starlight_billy_core_crit_dmg",
-      "name": "コアパッシブ: ナイトの決意(会心ダメージアップ)",
+      "name": "ナイトの決意(会心ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "starlight_billy_core_adrenaline",
-      "name": "コアパッシブ: ナイトの決意(入場時アドレナリン回復)",
+      "name": "ナイトの決意(入場時アドレナリン回復)",
+      "source": { "kind": "core" },
       "stat": "adrenaline",
       "target": "self",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "starlight_billy_add_ability_chain_dmg",
-      "name": "追加能力: バーニング・スターライト(連携スキルの与ダメージアップ)",
+      "name": "バーニング・スターライト(連携スキルの与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "chain_dmg_pct",
       "target": "self",
       "values": {
@@ -40,7 +43,8 @@
     },
     {
       "id": "starlight_billy_add_ability_ult_dmg",
-      "name": "追加能力: バーニング・スターライト(終結スキルの与ダメージアップ)",
+      "name": "バーニング・スターライト(終結スキルの与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "ult_dmg_pct",
       "target": "self",
       "values": {
@@ -53,7 +57,8 @@
     },
     {
       "id": "starlight_billy_add_ability_ex_dmg",
-      "name": "追加能力: バーニング・スターライト(強化特殊スキルの与ダメージアップ)",
+      "name": "バーニング・スターライト(強化特殊スキルの与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "ex_dmg_pct",
       "target": "self",
       "values": {
@@ -66,7 +71,8 @@
     },
     {
       "id": "starlight_billy_add_ability_basic_dmg",
-      "name": "追加能力: バーニング・スターライト(通常攻撃：スターライト、フルスロットル！の与ダメージアップ)",
+      "name": "バーニング・スターライト(通常攻撃：スターライト、フルスロットル！の与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -79,7 +85,8 @@
     },
     {
       "id": "starlight_billy_m1_res_ignore_physical",
-      "name": "心象映画1: ヒーローの始まり(物理耐性無視)",
+      "name": "ヒーローの始まり(物理耐性無視)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_down_pct",
       "element": "physical",
       "target": "self",
@@ -93,7 +100,8 @@
     },
     {
       "id": "starlight_billy_m2_basic_dmg",
-      "name": "心象映画2: 荒野構造体(フルスロットルの与ダメージアップ)",
+      "name": "荒野構造体(フルスロットルの与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -105,7 +113,8 @@
     },
     {
       "id": "starlight_billy_m2_ex_dmg",
-      "name": "心象映画2: 荒野構造体(ウィリー・ビリー・アッパーの与ダメージアップ)",
+      "name": "荒野構造体(ウィリー・ビリー・アッパーの与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "ex_dmg_pct",
       "target": "self",
       "values": {
@@ -117,7 +126,8 @@
     },
     {
       "id": "starlight_billy_m2_ult_dmg",
-      "name": "心象映画2: 荒野構造体(スターライトキック！の与ダメージアップ)",
+      "name": "荒野構造体(スターライトキック！の与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "ult_dmg_pct",
       "target": "self",
       "values": {
@@ -129,7 +139,8 @@
     },
     {
       "id": "starlight_billy_m2_turbo_crit_dmg",
-      "name": "心象映画2: 荒野構造体(ターボ消費時のウィリー・ビリー・アッパー会心ダメージアップ)",
+      "name": "荒野構造体(ターボ消費時のウィリー・ビリー・アッパー会心ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -141,7 +152,8 @@
     },
     {
       "id": "starlight_billy_m4_crit_dmg",
-      "name": "心象映画4: 裁きの雷管(会心ダメージアップ)",
+      "name": "裁きの雷管(会心ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -155,7 +167,8 @@
     },
     {
       "id": "starlight_billy_m6_sheer_dmg",
-      "name": "心象映画6: スターライトナイト(終結スキル/フルスロットルの透徹ダメージアップ)",
+      "name": "スターライトナイト(終結スキル/フルスロットルの透徹ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "sheer_dmg_pct",
       "target": "self",
       "values": {
@@ -167,7 +180,8 @@
     },
     {
       "id": "starlight_billy_wengine_crit_rate",
-      "name": "専用音動機「スターライトバイザー」: 会心率アップ",
+      "name": "会心率アップ",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -185,7 +199,8 @@
     },
     {
       "id": "starlight_billy_wengine_sheer_dmg",
-      "name": "専用音動機「スターライトバイザー」: 物理透徹ダメージアップ",
+      "name": "物理透徹ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "sheer_dmg_pct",
       "target": "self",
       "values": {

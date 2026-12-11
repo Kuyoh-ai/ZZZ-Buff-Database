@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "manato_core_crit_rate",
-      "name": "コアスキル: 焔刃状態の会心率アップ",
+      "name": "焔刃状態の会心率アップ",
+      "source": { "kind": "core" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "manato_core_fire_dmg",
-      "name": "コアスキル: 焔刃状態の炎ダメージアップ",
+      "name": "焔刃状態の炎ダメージアップ",
+      "source": { "kind": "core" },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -26,7 +28,8 @@
     },
     {
       "id": "manato_core_critdmg",
-      "name": "コアスキル: 会心ダメージアップ(HP消費時)",
+      "name": "会心ダメージアップ(HP消費時)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -37,7 +40,8 @@
     },
     {
       "id": "manato_m1_fire_dmg",
-      "name": "心象映画1: 炎ダメージアップ(HP喪失量依存)",
+      "name": "炎ダメージアップ(HP喪失量依存)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -50,7 +54,8 @@
     },
     {
       "id": "manato_m2_res_ignore",
-      "name": "心象映画2: 炎耐性無視",
+      "name": "炎耐性無視",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_res_down_pct",
       "element": "fire",
       "target": "self",
@@ -63,7 +68,8 @@
     },
     {
       "id": "manato_m6_fire_dmg",
-      "name": "心象映画6: 支援突撃の炎ダメージアップ",
+      "name": "支援突撃の炎ダメージアップ",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -78,7 +84,8 @@
     },
     {
       "id": "manato_m4_hp_pct",
-      "name": "心象映画4: 最大HP上昇",
+      "name": "最大HP上昇",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "hp_pct",
       "target": "self",
       "values": {
@@ -90,7 +97,8 @@
     },
     {
       "id": "manato_wengine_fire_dmg",
-      "name": "音動機「燔火の朧夜」: 炎属性ダメージ",
+      "name": "炎属性ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -109,7 +117,8 @@
     },
     {
       "id": "manato_wengine_crit_rate",
-      "name": "音動機「燔火の朧夜」: 会心率(HP ダウン時)",
+      "name": "会心率(HP ダウン時)",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "wengine": {

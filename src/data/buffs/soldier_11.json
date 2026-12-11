@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "soldier_11_core_skill_dmg",
-      "name": "コアパッシブ: 熱波(与ダメージアップ)",
+      "name": "熱波(与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "soldier_11_ex_fire_dmg",
-      "name": "追加能力: 燎原(炎属性ダメージアップ)",
+      "name": "燎原(炎属性ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -26,7 +28,8 @@
     },
     {
       "id": "soldier_11_core_potential_crit_dmg",
-      "name": "ポテンシャル覚醒: 絶焔(会心ダメージアップ)",
+      "name": "絶焔(会心ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -44,7 +47,8 @@
     },
     {
       "id": "soldier_11_m2_dmg",
-      "name": "心象映画2: 高温凝縮(与ダメージアップ)",
+      "name": "高温凝縮(与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -57,7 +61,8 @@
     },
     {
       "id": "soldier_11_m6_fire_res_ignore_self",
-      "name": "心象映画6: 灼熱のゾーン(炎属性耐性無視)",
+      "name": "灼熱のゾーン(炎属性耐性無視)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "enemy_res_down_pct",
       "element": "fire",
       "target": "self",
@@ -70,7 +75,8 @@
     },
     {
       "id": "soldier_11_wengine_brimstone_atk",
-      "name": "音動機 ブリムストーン: 攻撃力アップ",
+      "name": "攻撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "atk_pct",
       "target": "self",
       "values": {

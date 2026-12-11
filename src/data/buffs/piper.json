@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "piper_core_anomaly_buildup_self",
-      "name": "コアパッシブ: パワーチャージ(自身の物理属性状態異常蓄積効率アップ)",
+      "name": "パワーチャージ(自身の物理属性状態異常蓄積効率アップ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -16,7 +17,8 @@
     },
     {
       "id": "piper_additional_team_dmg",
-      "name": "追加能力: 一緒に飛ばそうぜい(チーム与ダメージアップ)",
+      "name": "一緒に飛ばそうぜい(チーム与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "piper_m4_energy_self",
-      "name": "心象映画4: 熟練のドラテク(自身のエネルギー回復)",
+      "name": "熟練のドラテク(自身のエネルギー回復)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -39,7 +42,8 @@
     },
     {
       "id": "piper_m2_fall_physical_dmg",
-      "name": "心象映画2: 落下攻撃の物理ダメージアップ",
+      "name": "落下攻撃の物理ダメージアップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "dmg_pct_element",
       "values": {
         "base": 0,
@@ -52,7 +56,8 @@
     },
     {
       "id": "piper_wengine_atk",
-      "name": "音動機「グロウル・マイ・カー」: 攻撃力アップ",
+      "name": "攻撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "atk_pct",
       "target": "self",
       "wengine": {
@@ -71,7 +76,8 @@
     },
     {
       "id": "piper_wengine_anomaly_proficiency",
-      "name": "音動機「グロウル・マイ・カー」: 異常マスタリー",
+      "name": "異常マスタリー",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "wengine": {
@@ -90,7 +96,8 @@
     },
     {
       "id": "piper_wengine_anomaly_buildup",
-      "name": "音動機「グロウル・マイ・カー」: 状態異常蓄積効率",
+      "name": "状態異常蓄積効率",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "wengine": {

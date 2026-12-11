@@ -23,7 +23,7 @@ const miyabi = mk("miyabi", { element: "ice", subElement: "fire", faction: "holl
 
 const b = (p: Partial<Buff>): Buff => ({
   id: "b",
-  name: "b",
+  name: "b", source: { kind: "core" },
   stat: "atk_pct",
   target: "team",
   values: { base: 1 },

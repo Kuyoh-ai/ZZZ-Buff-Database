@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "lighter_core_impact_self",
-      "name": "コアパッシブ: アクセレラント(自身の衝撃力アップ)",
+      "name": "アクセレラント(自身の衝撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "impact_pct",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "lighter_core_res_down_fire",
-      "name": "コアパッシブ: アクセレラント(炎属性耐性ダウン)",
+      "name": "アクセレラント(炎属性耐性ダウン)",
+      "source": { "kind": "core" },
       "stat": "enemy_res_down_pct",
       "element": "fire",
       "target": "enemy",
@@ -29,7 +31,8 @@
     },
     {
       "id": "lighter_core_res_down_ice",
-      "name": "コアパッシブ: アクセレラント(氷属性耐性ダウン)",
+      "name": "アクセレラント(氷属性耐性ダウン)",
+      "source": { "kind": "core" },
       "stat": "enemy_res_down_pct",
       "element": "ice",
       "target": "enemy",
@@ -43,7 +46,8 @@
     },
     {
       "id": "lighter_m2_enemy_stun_multiplier",
-      "name": "心象映画2: 赤いマフラー(ブレイク弱体倍率アップ)",
+      "name": "赤いマフラー(ブレイク弱体倍率アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -55,7 +59,8 @@
     },
     {
       "id": "lighter_elation_dmg_fire",
-      "name": "追加能力: 燃える闘志(「高揚」による炎ダメージアップ)",
+      "name": "燃える闘志(「高揚」による炎ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "team",
@@ -70,7 +75,8 @@
     },
     {
       "id": "lighter_elation_dmg_ice",
-      "name": "追加能力: 燃える闘志(「高揚」による氷ダメージアップ)",
+      "name": "燃える闘志(「高揚」による氷ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "ice",
       "target": "team",
@@ -85,7 +91,8 @@
     },
     {
       "id": "lighter_m4_energy_regen",
-      "name": "心象映画4: グラサン(出場メンバーのエネルギー自動回復アップ)",
+      "name": "グラサン(出場メンバーのエネルギー自動回復アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_regen_pct",
       "target": "active",
       "values": {
@@ -97,7 +104,8 @@
     },
     {
       "id": "lighter_m4_bench_energy",
-      "name": "心象映画4: グラサン(控えメンバーのエネルギー回復)",
+      "name": "グラサン(控えメンバーのエネルギー回復)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_gain_flat",
       "target": "bench",
       "values": {
@@ -109,7 +117,8 @@
     },
     {
       "id": "lighter_wengine_impact",
-      "name": "専用音動機「炎心の桂冠」: 衝撃力アップ",
+      "name": "衝撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "impact_pct",
       "target": "self",
       "values": {
@@ -128,7 +137,8 @@
     },
     {
       "id": "lighter_wengine_crit_dmg",
-      "name": "専用音動機「炎心の桂冠」: 会心ダメージアップ",
+      "name": "会心ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "crit_dmg",
       "target": "team",
       "condition": {

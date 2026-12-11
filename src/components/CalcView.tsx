@@ -5,6 +5,7 @@ import { DISC_PRESETS, DISC_PRESET_BY_ID, defaultDiscPresetFor, type DiscPresetI
 import { STAT_BY_KEY } from "../data/stats";
 import { ELEMENT_LABEL, FACTION_COLOR, FACTION_LABEL, ROLE_LABEL } from "../data/labels";
 import type { Character, Settings } from "../types";
+import { buffLabel } from "../lib/buffLabel";
 import type { AttackerPanel, AttackType, DamageMode, DamageResult } from "../lib/damage";
 import { buildPanel, compareAll, enemyState, fixedTotals, type CompareRow, type FixedBuff } from "../lib/compare";
 import { RarityChip } from "./BuffTable";
@@ -388,7 +389,7 @@ function ResultRow({ row, open, onToggle }: { row: CompareRow; open: boolean; on
                       {(b.buff.maxStacks ?? 1) > 1 && <small> ({b.perStack} × {b.buff.maxStacks})</small>}
                     </span>
                   </div>
-                  <div className="bufffx__name">{b.buff.name}</div>
+                  <div className="bufffx__name">{buffLabel(b.buff, row.character)}</div>
                   {b.buff.note && <div className="bufffx__note">{b.buff.note}</div>}
                   <a className="bufffx__src" href={b.buff.sourceUrl} target="_blank" rel="noreferrer">
                     出典

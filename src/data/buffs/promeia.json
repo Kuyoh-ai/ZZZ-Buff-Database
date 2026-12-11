@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "promeia_core_anomaly_mastery_self",
-      "name": "コアパッシブ: 異常掌握超過による異常マスタリー上昇",
+      "name": "異常掌握超過による異常マスタリー上昇",
+      "source": { "kind": "core" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -19,7 +20,8 @@
     },
     {
       "id": "promeia_core_team_abloom_dmg",
-      "name": "コアパッシブ: 異常掌握超過によるチーム狂咲ダメージ上昇",
+      "name": "異常掌握超過によるチーム狂咲ダメージ上昇",
+      "source": { "kind": "core" },
       "stat": "abloom_dmg_pct",
       "target": "team",
       "values": {
@@ -35,7 +37,8 @@
     },
     {
       "id": "promeia_extra_ice_anomaly_buildup",
-      "name": "追加能力: 氷属性異常蓄積効率上昇",
+      "name": "氷属性異常蓄積効率上昇",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "condition": {
@@ -52,7 +55,8 @@
     },
     {
       "id": "promeia_extra_enemy_def_down",
-      "name": "追加能力: 咎は凍てつく状態の敵への防御無視",
+      "name": "咎は凍てつく状態の敵への防御無視",
+      "source": { "kind": "additional" },
       "stat": "enemy_def_down_pct",
       "target": "enemy",
       "values": {
@@ -67,7 +71,8 @@
     },
     {
       "id": "promeia_m2_anomaly_mastery",
-      "name": "心象映画2: 異常マスタリー上昇",
+      "name": "異常マスタリー上昇",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -79,7 +84,8 @@
     },
     {
       "id": "promeia_m6_enemy_res_down",
-      "name": "心象映画6: 全属性耐性無視",
+      "name": "全属性耐性無視",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "self",
       "values": {
@@ -91,7 +97,8 @@
     },
     {
       "id": "promeia_wengine_frost_crescent_ice_dmg",
-      "name": "専用音動機フロスト・クレセント: 氷属性ダメージ上昇",
+      "name": "氷属性ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "ice",
       "target": "self",
@@ -112,7 +119,8 @@
     },
     {
       "id": "promeia_wengine_frost_crescent_abloom_dmg",
-      "name": "専用音動機フロスト・クレセント: 狂咲ダメージ上昇(2重時)",
+      "name": "狂咲ダメージ上昇(2重時)",
+      "source": { "kind": "wengine" },
       "stat": "abloom_dmg_pct",
       "target": "self",
       "values": {

@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "nicole_core_enemy_def_down",
-      "name": "コアパッシブ: からくり箱(敵防御力ダウン)",
+      "name": "からくり箱(敵防御力ダウン)",
+      "source": { "kind": "core" },
       "stat": "enemy_def_down_pct",
       "target": "enemy",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "nicole_additional_team_ether_dmg",
-      "name": "追加能力: 狡兎三窟(チームのエーテル属性ダメージアップ)",
+      "name": "狡兎三窟(チームのエーテル属性ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "ether",
       "target": "team",
@@ -28,7 +30,8 @@
     },
     {
       "id": "nicole_m1_ex_dmg_self",
-      "name": "心象映画1: 加圧式強装弾(強化特殊スキルダメージアップ)",
+      "name": "加圧式強装弾(強化特殊スキルダメージアップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "ex_dmg_pct",
       "target": "self",
       "values": {
@@ -39,7 +42,8 @@
     },
     {
       "id": "nicole_m1_anomaly_buildup_self",
-      "name": "心象映画1: 加圧式強装弾(強化特殊スキル異常蓄積値アップ)",
+      "name": "加圧式強装弾(強化特殊スキル異常蓄積値アップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -50,7 +54,8 @@
     },
     {
       "id": "nicole_m2_energy_self",
-      "name": "心象映画2: エネルギー収集装置(自身エネルギー回復)",
+      "name": "エネルギー収集装置(自身エネルギー回復)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -62,7 +67,8 @@
     },
     {
       "id": "nicole_m6_team_crit_rate",
-      "name": "心象映画6: 侵蝕力場(チーム会心率アップ)",
+      "name": "侵蝕力場(チーム会心率アップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_rate",
       "target": "team",
       "values": {
@@ -76,7 +82,8 @@
     },
     {
       "id": "nicole_wengine_team_dmg",
-      "name": "音動機「ザ・ボールト」: 対象への全ユニット与ダメージ",
+      "name": "対象への全ユニット与ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "wengine": {
@@ -95,7 +102,8 @@
     },
     {
       "id": "nicole_wengine_energy_regen",
-      "name": "音動機「ザ・ボールト」: エネルギー自動回復",
+      "name": "エネルギー自動回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "wengine": {

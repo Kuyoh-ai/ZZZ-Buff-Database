@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "billy_core_dmg_self",
-      "name": "コアパッシブ: 射撃姿勢(しゃがみ撃ち時の与ダメージアップ)",
+      "name": "射撃姿勢(しゃがみ撃ち時の与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "billy_additional_ult_dmg_self",
-      "name": "追加能力: スターライト戦隊(終結スキルダメージアップ)",
+      "name": "スターライト戦隊(終結スキルダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "ult_dmg_pct",
       "target": "self",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "billy_m1_energy_self",
-      "name": "心象映画1: 堂々登場(エネルギー回復)",
+      "name": "堂々登場(エネルギー回復)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -38,7 +41,8 @@
     },
     {
       "id": "billy_m4_crit_rate_self",
-      "name": "心象映画4: スターライト・バリスティクス(強化特殊スキル会心率アップ)",
+      "name": "スターライト・バリスティクス(強化特殊スキル会心率アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -50,7 +54,8 @@
     },
     {
       "id": "billy_m6_dmg_self",
-      "name": "心象映画6: スターライト・英雄的瞬間(与ダメージアップ)",
+      "name": "スターライト・英雄的瞬間(与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -63,7 +68,8 @@
     },
     {
       "id": "billy_wengine_physical_dmg",
-      "name": "音動機「なんちゃってスターライトエンジン」: 物理属性ダメージ(遠距離)",
+      "name": "物理属性ダメージ(遠距離)",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "physical",
       "target": "self",

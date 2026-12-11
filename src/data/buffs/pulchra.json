@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "pulchra_additional_team_aftershock_dmg",
-      "name": "追加能力: 味方追加攻撃ダメージアップ(ビジネスパートナー)",
+      "name": "味方追加攻撃ダメージアップ(ビジネスパートナー)",
+      "source": { "kind": "additional" },
       "stat": "aftershock_dmg_pct",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "pulchra_m1_crit_rate",
-      "name": "心象映画1: 会心率アップ(エゴイスト)",
+      "name": "会心率アップ(エゴイスト)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "pulchra_m2_atk_self",
-      "name": "心象映画2: 攻撃力アップ(機を見るに敏)",
+      "name": "攻撃力アップ(機を見るに敏)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "atk_pct",
       "target": "self",
       "values": {
@@ -39,7 +42,8 @@
     },
     {
       "id": "pulchra_wengine_physical_dmg",
-      "name": "音動機「ペーパーカッター」: 物理属性ダメージ",
+      "name": "物理属性ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "physical",
       "target": "self",
@@ -59,7 +63,8 @@
     },
     {
       "id": "pulchra_wengine_daze",
-      "name": "音動機「ペーパーカッター」: 与ブレイク値",
+      "name": "与ブレイク値",
+      "source": { "kind": "wengine" },
       "stat": "daze_pct",
       "target": "self",
       "wengine": {

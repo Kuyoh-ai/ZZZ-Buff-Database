@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "sunna_enhanced_special_team_atk",
-      "name": "強化特殊スキル: スペシャル・パシャリ(チーム攻撃力)",
+      "name": "スペシャル・パシャリ(チーム攻撃力 / 強化特殊スキル)",
+      "source": { "kind": "skill" },
       "stat": "atk_flat",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "sunna_core_angel_harmony_atk",
-      "name": "コアパッシブ: カワイイは正義(エンジェルハーモニー中の攻撃力)",
+      "name": "カワイイは正義(エンジェルハーモニー中の攻撃力)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "team",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "sunna_additional_enemy_stun_dmg",
-      "name": "追加能力: 白昼夢の対位法(敵ブレイク弱体倍率)",
+      "name": "白昼夢の対位法(敵ブレイク弱体倍率)",
+      "source": { "kind": "additional" },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -38,7 +41,8 @@
     },
     {
       "id": "sunna_additional_energy_gain",
-      "name": "追加能力: 白昼夢の対位法(入場時エネルギー回復)",
+      "name": "白昼夢の対位法(入場時エネルギー回復)",
+      "source": { "kind": "additional" },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -49,7 +53,8 @@
     },
     {
       "id": "sunna_m1_def_down",
-      "name": "心象映画1: 敵防御力ダウン",
+      "name": "敵防御力ダウン",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_def_down_pct",
       "target": "enemy",
       "values": {
@@ -62,7 +67,8 @@
     },
     {
       "id": "sunna_m2_team_atk",
-      "name": "心象映画2: エーテルベール中チーム攻撃力",
+      "name": "エーテルベール中チーム攻撃力",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "atk_pct",
       "target": "team",
       "values": {
@@ -74,7 +80,8 @@
     },
     {
       "id": "sunna_m4_team_dmg",
-      "name": "心象映画4: 終結スキル発動時チーム与ダメージ",
+      "name": "終結スキル発動時チーム与ダメージ",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -86,7 +93,8 @@
     },
     {
       "id": "sunna_wengine_team_dmg",
-      "name": "音動機 想いが織りなす歌: チーム与ダメージ",
+      "name": "チーム与ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -106,7 +114,8 @@
     },
     {
       "id": "sunna_wengine_team_atk_2stack",
-      "name": "音動機 想いが織りなす歌: チーム攻撃力(2重時)",
+      "name": "チーム攻撃力(2重時)",
+      "source": { "kind": "wengine" },
       "stat": "atk_pct",
       "target": "team",
       "values": {
@@ -124,7 +133,8 @@
     },
     {
       "id": "sunna_wengine_energy_regen",
-      "name": "音動機 想いが織りなす歌: エネルギー自動回復",
+      "name": "エネルギー自動回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "values": {

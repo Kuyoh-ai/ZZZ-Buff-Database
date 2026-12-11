@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "miyabi_core_buildup_rate",
-      "name": "コアパッシブ: 寒炎(霜烈蓄積効率)",
+      "name": "寒炎(霜烈蓄積効率)",
+      "source": { "kind": "core" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "miyabi_core_chaos_buildup_team",
-      "name": "コアパッシブ: 寒炎(「霜灼」状態の敵への蓄積アップ)",
+      "name": "寒炎(「霜灼」状態の敵への蓄積アップ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_buildup_pct",
       "target": "team",
       "values": {
@@ -25,7 +27,8 @@
     },
     {
       "id": "miyabi_ex_basic_dmg",
-      "name": "追加能力: 霜雪を共に沐し(通常攻撃「霜月」与ダメージアップ)",
+      "name": "霜雪を共に沐し(通常攻撃「霜月」与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -36,7 +39,8 @@
     },
     {
       "id": "miyabi_additional_res_ignore_ice",
-      "name": "追加能力: 霜雪を共に沐し(氷耐性無視)",
+      "name": "霜雪を共に沐し(氷耐性無視)",
+      "source": { "kind": "additional" },
       "stat": "enemy_res_down_pct",
       "element": "ice",
       "target": "self",
@@ -48,7 +52,8 @@
     },
     {
       "id": "miyabi_m1_team_anomaly_buildup",
-      "name": "心象映画1: 雪上に霜を加う(チーム状態異常蓄積効率アップ)",
+      "name": "雪上に霜を加う(チーム状態異常蓄積効率アップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "anomaly_buildup_pct",
       "target": "team",
       "values": {
@@ -61,7 +66,8 @@
     },
     {
       "id": "miyabi_m1_def_down_self",
-      "name": "心象映画1: 雪上に霜を加う(敵防御力無視)",
+      "name": "雪上に霜を加う(敵防御力無視)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_def_down_pct",
       "target": "self",
       "values": {
@@ -74,7 +80,8 @@
     },
     {
       "id": "miyabi_m2_crit_rate",
-      "name": "心象映画2: 吐納法(会心率アップ)",
+      "name": "吐納法(会心率アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -86,7 +93,8 @@
     },
     {
       "id": "miyabi_m2_basic_dmg",
-      "name": "心象映画2: 吐納法(通常攻撃「風花」与ダメージアップ)",
+      "name": "吐納法(通常攻撃「風花」与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -98,7 +106,8 @@
     },
     {
       "id": "miyabi_m6_basic_dmg",
-      "name": "心象映画6: 天賦の才(通常攻撃「霜月」与ダメージアップ)",
+      "name": "天賦の才(通常攻撃「霜月」与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -110,7 +119,8 @@
     },
     {
       "id": "miyabi_wengine_crit_dmg",
-      "name": "専用音動機「あられ落つ星殿」: 会心ダメージ",
+      "name": "会心ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -128,7 +138,8 @@
     },
     {
       "id": "miyabi_wengine_ice_dmg",
-      "name": "専用音動機「あられ落つ星殿」: 氷ダメージ",
+      "name": "氷ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "ice",
       "target": "self",
@@ -149,7 +160,8 @@
     },
     {
       "id": "miyabi_m4_frostburn_break_dmg",
-      "name": "心象映画4: 「霜灼・破」の与ダメージアップ",
+      "name": "「霜灼・破」の与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "basic_dmg_pct",
       "values": {
         "base": 0,

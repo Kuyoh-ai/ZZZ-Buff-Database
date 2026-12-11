@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "pan_yinhu_sheer_force_assist",
-      "name": "コアパッシブ: 気脈乾坤(透徹力付与)",
+      "name": "気脈乾坤(透徹力付与)",
+      "source": { "kind": "core" },
       "stat": "sheer_force_flat",
       "target": "next_swap_in",
       "values": {
@@ -16,7 +17,8 @@
     },
     {
       "id": "pan_yinhu_team_dmg_vs_marked",
-      "name": "追加能力: パンダの胃袋(与ダメージ増加)",
+      "name": "パンダの胃袋(与ダメージ増加)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "enemy",
       "values": {
@@ -29,7 +31,8 @@
     },
     {
       "id": "pan_yinhu_wengine_ex_dmg",
-      "name": "音動機「雷鳴が如き八卦」: 強化特殊スキルの与ダメージ",
+      "name": "強化特殊スキルの与ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "ex_dmg_pct",
       "target": "self",
       "wengine": {
@@ -47,7 +50,8 @@
     },
     {
       "id": "pan_yinhu_wengine_ult_dmg",
-      "name": "音動機「雷鳴が如き八卦」: 終結スキルの与ダメージ",
+      "name": "終結スキルの与ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "ult_dmg_pct",
       "target": "self",
       "wengine": {
@@ -65,7 +69,8 @@
     },
     {
       "id": "pan_yinhu_wengine_energy",
-      "name": "音動機「雷鳴が如き八卦」: エネルギー回復",
+      "name": "エネルギー回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_gain_flat",
       "target": "self",
       "wengine": {
