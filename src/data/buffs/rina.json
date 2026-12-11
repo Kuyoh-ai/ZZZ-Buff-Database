@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "rina_core_team_pen_ratio",
-      "name": "コアパッシブ: ちょっとした壊滅のオトモ(チーム貫通率アップ)",
+      "name": "ちょっとした壊滅のオトモ(チーム貫通率アップ)",
+      "source": { "kind": "core" },
       "stat": "pen_ratio",
       "target": "team",
       "condition": {
@@ -18,7 +19,8 @@
     },
     {
       "id": "rina_additional_electric_dmg_shock_present",
-      "name": "追加能力: 完美なる舞踏会(感電時チーム電気ダメージアップ)",
+      "name": "完美なる舞踏会(感電時チーム電気ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "electric",
       "target": "team",
@@ -31,7 +33,8 @@
     },
     {
       "id": "rina_m6_electric_dmg_on_skill_hit",
-      "name": "心象映画6: ストーミーナイト・スケアリー(電気ダメージアップ)",
+      "name": "ストーミーナイト・スケアリー(電気ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dmg_pct_element",
       "element": "electric",
       "target": "team",
@@ -45,7 +48,8 @@
     },
     {
       "id": "rina_m2_self_dmg",
-      "name": "心象映画2: 主人の模範(自身与ダメージアップ)",
+      "name": "主人の模範(自身与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -58,7 +62,8 @@
     },
     {
       "id": "rina_m4_energy_regen",
-      "name": "心象映画4: 紡錘と槌(エネルギー自動回復アップ)",
+      "name": "紡錘と槌(エネルギー自動回復アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_regen",
       "target": "self",
       "values": {
@@ -70,7 +75,8 @@
     },
     {
       "id": "rina_wengine_weeping_cradle_team_dmg",
-      "name": "音動機 啜り泣くゆりかご: チーム与ダメージアップ",
+      "name": "チーム与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -89,7 +95,8 @@
     },
     {
       "id": "rina_wengine_weeping_cradle_energy_regen",
-      "name": "音動機 啜り泣くゆりかご: エネルギー自動回復アップ(控え時)",
+      "name": "エネルギー自動回復アップ(控え時)",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "values": {
@@ -107,7 +114,8 @@
     },
     {
       "id": "rina_potential_pen_ratio_self",
-      "name": "ポテンシャル覚醒: 完璧なご奉仕(貫通率アップ)",
+      "name": "完璧なご奉仕(貫通率アップ)",
+      "source": { "kind": "potential" },
       "stat": "pen_ratio",
       "target": "self",
       "values": {
@@ -121,7 +129,8 @@
     },
     {
       "id": "rina_potential_team_atk_flat",
-      "name": "ポテンシャル覚醒: 完璧なご奉仕(チーム攻撃力アップ)",
+      "name": "完璧なご奉仕(チーム攻撃力アップ)",
+      "source": { "kind": "potential" },
       "stat": "atk_flat",
       "target": "team",
       "condition": {
@@ -142,7 +151,8 @@
     },
     {
       "id": "rina_potential_team_def_flat",
-      "name": "ポテンシャル覚醒: 完璧なご奉仕(チーム防御力アップ)",
+      "name": "完璧なご奉仕(チーム防御力アップ)",
+      "source": { "kind": "potential" },
       "stat": "def_flat",
       "target": "team",
       "condition": {

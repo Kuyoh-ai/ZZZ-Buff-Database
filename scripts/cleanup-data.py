@@ -44,7 +44,7 @@ for f in sorted(glob.glob('src/data/buffs/*.json')):
         if b['id'].startswith('norma_m1_enemy_res_down'):
             if seen_all: continue
             seen_all=b; b['id']='norma_m1_res_down_all'; b['stat']='enemy_res_ignore_all_pct'; b.pop('element',None)
-            b['name']='M1: 全属性耐性ダウン'; log.append('norma: merged 6 elemental res-down entries')
+            b['name']='全属性耐性ダウン'; b['source']={'kind':'mindscape','level':1}; log.append('norma: merged 6 elemental res-down entries')
         out.append(b)
     if log:
         d['buffs']=out

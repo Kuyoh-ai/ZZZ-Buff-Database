@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "corin_additional_dmg_vs_stunned",
-      "name": "追加能力: お掃除ヘルパー(ブレイク中の敵への与ダメージアップ)",
+      "name": "お掃除ヘルパー(ブレイク中の敵への与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "corin_m1_dmg_on_hit",
-      "name": "心象映画1: 開放性損傷(与ダメージアップ)",
+      "name": "開放性損傷(与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "corin_m2_enemy_physical_res_down",
-      "name": "心象映画2: 裂傷反応(敵物理耐性ダウン)",
+      "name": "裂傷反応(敵物理耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_res_down_pct",
       "element": "physical",
       "target": "enemy",
@@ -42,7 +45,8 @@
     },
     {
       "id": "corin_m4_energy_gain",
-      "name": "心象映画4: 戦場ではお傍に(エネルギー回復)",
+      "name": "戦場ではお傍に(エネルギー回復)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -54,7 +58,8 @@
     },
     {
       "id": "corin_wengine_energy_regen",
-      "name": "音動機「ハウスキーパー」: 控え時のエネルギー自動回復",
+      "name": "控え時のエネルギー自動回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "wengine": {
@@ -72,7 +77,8 @@
     },
     {
       "id": "corin_wengine_physical_dmg",
-      "name": "音動機「ハウスキーパー」: 物理属性ダメージ(重ね掛け)",
+      "name": "物理属性ダメージ(重ね掛け)",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "physical",
       "target": "self",

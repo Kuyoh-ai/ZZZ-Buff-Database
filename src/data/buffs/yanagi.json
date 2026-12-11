@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "yanagi_core_disorder_dmg",
-      "name": "コアパッシブ: 月蝕(混沌ダメージ倍率アップ)",
+      "name": "月蝕(混沌ダメージ倍率アップ)",
+      "source": { "kind": "core" },
       "stat": "disorder_multiplier_pct",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "yanagi_core_electric_dmg",
-      "name": "コアパッシブ: 月蝕(電気ダメージ)",
+      "name": "月蝕(電気ダメージ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct_element",
       "element": "electric",
       "target": "self",
@@ -28,7 +30,8 @@
     },
     {
       "id": "yanagi_moonphase_buildup",
-      "name": "追加能力: 月相(電気異常蓄積)",
+      "name": "月相(電気異常蓄積)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -39,7 +42,8 @@
     },
     {
       "id": "yanagi_m1_anomaly_mastery",
-      "name": "心象映画1: 敵を知り、己を知る(異常マスタリーアップ)",
+      "name": "敵を知り、己を知る(異常マスタリーアップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -52,7 +56,8 @@
     },
     {
       "id": "yanagi_m2_ex_anomaly_buildup",
-      "name": "心象映画2: 卓越した適性(強化特殊スキルの電気異常蓄積値アップ)",
+      "name": "卓越した適性(強化特殊スキルの電気異常蓄積値アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -64,7 +69,8 @@
     },
     {
       "id": "yanagi_m4_team_pen_ratio",
-      "name": "心象映画4: 盤上の支配者(貫通率アップ)",
+      "name": "盤上の支配者(貫通率アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "pen_ratio",
       "target": "team",
       "values": {
@@ -77,7 +83,8 @@
     },
     {
       "id": "yanagi_m6_ex_dmg",
-      "name": "心象映画6: 人ならざる血(強化特殊スキル与ダメージアップ)",
+      "name": "人ならざる血(強化特殊スキル与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "ex_dmg_pct",
       "target": "self",
       "values": {
@@ -89,7 +96,8 @@
     },
     {
       "id": "yanagi_wengine_buildup",
-      "name": "専用音動機「刻流の賢者」: 電気異常蓄積効率",
+      "name": "電気異常蓄積効率",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -107,7 +115,8 @@
     },
     {
       "id": "yanagi_wengine_anomaly_mastery",
-      "name": "専用音動機「刻流の賢者」: 異常マスタリー",
+      "name": "異常マスタリー",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -126,7 +135,8 @@
     },
     {
       "id": "yanagi_wengine_disorder_dmg",
-      "name": "専用音動機「刻流の賢者」: 混沌ダメージ",
+      "name": "混沌ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "disorder_dmg_pct",
       "target": "self",
       "values": {

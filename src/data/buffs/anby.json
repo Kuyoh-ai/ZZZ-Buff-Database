@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "anby_core_daze_self",
-      "name": "コアパッシブ: 波動電圧(自身ブレイク値アップ)",
+      "name": "波動電圧(自身ブレイク値アップ)",
+      "source": { "kind": "core" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "anby_additional_energy_self",
-      "name": "追加能力: 並列回路(自身エネルギー回復)",
+      "name": "並列回路(自身エネルギー回復)",
+      "source": { "kind": "additional" },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -25,7 +27,8 @@
     },
     {
       "id": "anby_m1_energy_regen_self",
-      "name": "心象映画1: 急速充電モード(エネルギー獲得効率アップ)",
+      "name": "急速充電モード(エネルギー獲得効率アップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "energy_gain_eff_pct",
       "target": "self",
       "values": {
@@ -38,7 +41,8 @@
     },
     {
       "id": "anby_m2_basic_dmg_self",
-      "name": "心象映画2: 精密放電(ブレイク状態敵への通常攻撃ダメージアップ)",
+      "name": "精密放電(ブレイク状態敵への通常攻撃ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -50,7 +54,8 @@
     },
     {
       "id": "anby_m2_daze_self",
-      "name": "心象映画2: 精密放電(非ブレイク敵への強化特殊スキルのブレイク値アップ)",
+      "name": "精密放電(非ブレイク敵への強化特殊スキルのブレイク値アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -62,7 +67,8 @@
     },
     {
       "id": "anby_m4_team_electric_energy",
-      "name": "心象映画4: 電荷伝導(控え電気属性メンバーのエネルギー回復)",
+      "name": "電荷伝導(控え電気属性メンバーのエネルギー回復)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_gain_flat",
       "target": "bench",
       "condition": {
@@ -79,7 +85,8 @@
     },
     {
       "id": "anby_m6_dmg_self",
-      "name": "心象映画6: フィールドチャージ(パワー消費時の与ダメージアップ)",
+      "name": "フィールドチャージ(パワー消費時の与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -91,7 +98,8 @@
     },
     {
       "id": "anby_wengine_electric_dmg",
-      "name": "音動機「デマラ式電池Ⅱ型」: 電気属性ダメージ",
+      "name": "電気属性ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "electric",
       "target": "self",
@@ -110,7 +118,8 @@
     },
     {
       "id": "anby_wengine_energy_gain_eff",
-      "name": "音動機「デマラ式電池Ⅱ型」: エネルギー獲得効率",
+      "name": "エネルギー獲得効率",
+      "source": { "kind": "wengine" },
       "stat": "energy_gain_eff_pct",
       "target": "self",
       "wengine": {

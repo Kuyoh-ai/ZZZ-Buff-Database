@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "yixuan_core_dmg_pct",
-      "name": "コアパッシブ: 与ダメージアップ(術法の第一人者)",
+      "name": "与ダメージアップ(術法の第一人者)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "yixuan_crit_dmg_self_ult",
-      "name": "追加能力: 終結スキル後の会心ダメージ",
+      "name": "終結スキル後の会心ダメージ",
+      "source": { "kind": "additional" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "yixuan_crit_rate_self_m1",
-      "name": "心象映画M1: 入場時会心率アップ",
+      "name": "入場時会心率アップ",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -38,7 +41,8 @@
     },
     {
       "id": "yixuan_enemy_ether_res_down_m2",
-      "name": "心象映画M2: エーテル耐性無視",
+      "name": "エーテル耐性無視",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_res_down_pct",
       "element": "ether",
       "target": "self",
@@ -51,7 +55,8 @@
     },
     {
       "id": "yixuan_m4_ex_dmg",
-      "name": "心象映画M4: 強化特殊スキルダメージアップ(道術一如)",
+      "name": "強化特殊スキルダメージアップ(道術一如)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "ex_dmg_pct",
       "target": "self",
       "maxStacks": 2,
@@ -64,7 +69,8 @@
     },
     {
       "id": "yixuan_m6_sheer_dmg",
-      "name": "心象映画M6: 凝神状態の透徹ダメージ上昇",
+      "name": "凝神状態の透徹ダメージ上昇",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "sheer_dmg_pct",
       "target": "self",
       "values": {
@@ -76,7 +82,8 @@
     },
     {
       "id": "yixuan_wengine_crit_rate",
-      "name": "音動機「青溟の鳥籠」: 会心率",
+      "name": "会心率",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -93,7 +100,8 @@
     },
     {
       "id": "yixuan_wengine_ether_dmg",
-      "name": "音動機「青溟の鳥籠」: エーテルダメージ",
+      "name": "エーテルダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "ether",
       "target": "self",
@@ -114,7 +122,8 @@
     },
     {
       "id": "yixuan_wengine_sheer_dmg",
-      "name": "音動機「青溟の鳥籠」: 透徹ダメージ",
+      "name": "透徹ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "sheer_dmg_pct",
       "target": "self",
       "values": {
@@ -134,7 +143,8 @@
     },
     {
       "id": "yixuan_additional_ex_dmg_broken",
-      "name": "追加能力: ブレイク中の敵への強化特殊スキル与ダメージアップ",
+      "name": "ブレイク中の敵への強化特殊スキル与ダメージアップ",
+      "source": { "kind": "additional" },
       "stat": "ex_dmg_pct",
       "values": {
         "base": 30

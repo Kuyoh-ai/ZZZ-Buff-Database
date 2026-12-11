@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "koleda_core_daze_self",
-      "name": "コアパッシブ: 爆砕槌(自身ブレイク値アップ)",
+      "name": "爆砕槌(自身ブレイク値アップ)",
+      "source": { "kind": "core" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "koleda_additional_team_chain_dmg",
-      "name": "追加能力: 白祇式経営学(チーム連携スキルダメージアップ)",
+      "name": "白祇式経営学(チーム連携スキルダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "chain_dmg_pct",
       "target": "team",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "koleda_m1_daze_self",
-      "name": "心象映画1: ハンマリングリズム(自身ブレイク値アップ)",
+      "name": "ハンマリングリズム(自身ブレイク値アップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -37,7 +40,8 @@
     },
     {
       "id": "koleda_m2_energy_self",
-      "name": "心象映画2: 運動エネルギー回生(エネルギー回復)",
+      "name": "運動エネルギー回生(エネルギー回復)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -49,7 +53,8 @@
     },
     {
       "id": "koleda_m4_dmg_self",
-      "name": "心象映画4: 溶炉の余熱(連携/終結スキルダメージアップ)",
+      "name": "溶炉の余熱(連携/終結スキルダメージアップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -62,7 +67,8 @@
     },
     {
       "id": "koleda_wengine_hellfire_gears_impact",
-      "name": "音動機 燃獄ギア: 衝撃力アップ",
+      "name": "衝撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "impact_pct",
       "target": "self",
       "values": {
@@ -82,7 +88,8 @@
     },
     {
       "id": "koleda_wengine_hellfire_gears_energy_regen",
-      "name": "音動機 燃獄ギア: 控え時エネルギー自動回復アップ",
+      "name": "控え時エネルギー自動回復アップ",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "values": {
@@ -100,7 +107,8 @@
     },
     {
       "id": "koleda_potential_team_dmg",
-      "name": "ポテンシャル覚醒: 溶炉昇温(チーム与ダメージアップ)",
+      "name": "溶炉昇温(チーム与ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -115,7 +123,8 @@
     },
     {
       "id": "koleda_potential_team_crit_dmg",
-      "name": "ポテンシャル覚醒: 発破作業(チーム会心ダメージアップ)",
+      "name": "発破作業(チーム会心ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "crit_dmg",
       "target": "team",
       "values": {
@@ -133,7 +142,8 @@
     },
     {
       "id": "koleda_potential_armorer_sharp_crit_dmg",
-      "name": "ポテンシャル覚醒: 発破作業(鋭御メンバー暴傷ダメージアップ)",
+      "name": "発破作業(鋭御メンバー暴傷ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "sharp_crit_dmg",
       "target": "team",
       "condition": {
@@ -156,7 +166,8 @@
     },
     {
       "id": "koleda_potential_basic2_dmg_self",
-      "name": "ポテンシャル覚醒: 溶炉昇温(強化通常攻撃2段目の与ダメージアップ)",
+      "name": "溶炉昇温(強化通常攻撃2段目の与ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -171,7 +182,8 @@
     },
     {
       "id": "koleda_potential_basic2_daze_self",
-      "name": "ポテンシャル覚醒: 溶炉昇温(強化通常攻撃2段目のブレイク値アップ)",
+      "name": "溶炉昇温(強化通常攻撃2段目のブレイク値アップ)",
+      "source": { "kind": "potential" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -186,7 +198,8 @@
     },
     {
       "id": "koleda_potential_ex_quick_daze_self",
-      "name": "ポテンシャル覚醒: 沸騰溶炉(高速発動時のブレイク値アップ)",
+      "name": "沸騰溶炉(高速発動時のブレイク値アップ)",
+      "source": { "kind": "potential" },
       "stat": "daze_pct",
       "target": "self",
       "values": {

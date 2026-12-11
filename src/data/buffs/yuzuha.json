@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "yuzuha_core_team_dmg",
-      "name": "コアパッシブ(ビビッド・カラフル): 与ダメージアップ",
+      "name": "与ダメージアップ(ビビッド・カラフル)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "yuzuha_core_atk_flat",
-      "name": "コアパッシブ(ビビッド・カラフル): 攻撃力アップ",
+      "name": "攻撃力アップ(ビビッド・カラフル)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "team",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "yuzuha_core_anomaly_buildup",
-      "name": "追加能力: 状態異常蓄積効率アップ(みんなで大騒ぎ！)",
+      "name": "状態異常蓄積効率アップ(みんなで大騒ぎ！)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "team",
       "values": {
@@ -44,7 +47,8 @@
     },
     {
       "id": "yuzuha_core_anomaly_dmg",
-      "name": "追加能力: 属性異常ダメージアップ(みんなで大騒ぎ！)",
+      "name": "属性異常ダメージアップ(みんなで大騒ぎ！)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_dmg_pct",
       "target": "team",
       "values": {
@@ -56,7 +60,8 @@
     },
     {
       "id": "yuzuha_core_disorder_dmg",
-      "name": "追加能力: 混沌ダメージアップ(みんなで大騒ぎ！)",
+      "name": "混沌ダメージアップ(みんなで大騒ぎ！)",
+      "source": { "kind": "additional" },
       "stat": "disorder_dmg_pct",
       "target": "team",
       "values": {
@@ -68,7 +73,8 @@
     },
     {
       "id": "yuzuha_m1_energy_gain",
-      "name": "心象映画1: エネルギー獲得",
+      "name": "エネルギー獲得",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -80,7 +86,8 @@
     },
     {
       "id": "yuzuha_m1_res_ignore",
-      "name": "心象映画1: 全属性耐性ダウン",
+      "name": "全属性耐性ダウン",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -92,7 +99,8 @@
     },
     {
       "id": "yuzuha_m2_team_dmg",
-      "name": "心象映画2: 与ダメージアップ",
+      "name": "与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -105,7 +113,8 @@
     },
     {
       "id": "yuzuha_m2_anomaly_buildup",
-      "name": "心象映画2: 状態異常蓄積効率アップ",
+      "name": "状態異常蓄積効率アップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "anomaly_buildup_pct",
       "target": "team",
       "values": {
@@ -118,7 +127,8 @@
     },
     {
       "id": "yuzuha_m4_assist_dmg",
-      "name": "心象映画4: 支援攻撃ダメージアップ",
+      "name": "支援攻撃ダメージアップ",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "assist_dmg_pct",
       "target": "self",
       "values": {
@@ -130,7 +140,8 @@
     },
     {
       "id": "yuzuha_m4_anomaly_buildup",
-      "name": "心象映画4: 状態異常蓄積効率アップ",
+      "name": "状態異常蓄積効率アップ",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -142,7 +153,8 @@
     },
     {
       "id": "yuzuha_m6_disorder_dmg",
-      "name": "心象映画6: 混沌ダメージアップ",
+      "name": "混沌ダメージアップ",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "disorder_multiplier_pct",
       "target": "team",
       "values": {
@@ -156,7 +168,8 @@
     },
     {
       "id": "yuzuha_wengine_anomaly_mastery",
-      "name": "音動機「狸の七変化」: 異常掌握アップ",
+      "name": "異常掌握アップ",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_mastery",
       "target": "self",
       "values": {
@@ -175,7 +188,8 @@
     },
     {
       "id": "yuzuha_wengine_anomaly_proficiency",
-      "name": "音動機「狸の七変化」: 異常マスタリーアップ",
+      "name": "異常マスタリーアップ",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "team",
       "values": {

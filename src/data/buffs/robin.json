@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "robin_core_team_dmg",
-      "name": "コアパッシブ: 共鳴のポリフォニー(「激情のアリア」チーム与ダメージアップ)",
+      "name": "共鳴のポリフォニー(「激情のアリア」チーム与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "robin_skill_team_def_flat",
-      "name": "特殊スキル 万象とコーラスを: 「守護のアリア」チーム防御力アップ",
+      "name": "「守護のアリア」チーム防御力アップ(特殊スキル 万象とコーラスを)",
+      "source": { "kind": "skill" },
       "stat": "def_flat",
       "target": "team",
       "values": {
@@ -29,7 +31,8 @@
     },
     {
       "id": "robin_core_energy",
-      "name": "コアパッシブ: 共鳴のポリフォニー(重傷発生時エネルギー回復)",
+      "name": "共鳴のポリフォニー(重傷発生時エネルギー回復)",
+      "source": { "kind": "core" },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -40,7 +43,8 @@
     },
     {
       "id": "robin_add_ability_stun_atk",
-      "name": "追加能力: 共振のスフォルツァンド(撃破メンバー攻撃力アップ)",
+      "name": "共振のスフォルツァンド(撃破メンバー攻撃力アップ)",
+      "source": { "kind": "additional" },
       "stat": "atk_flat",
       "target": "team",
       "condition": {
@@ -56,7 +60,8 @@
     },
     {
       "id": "robin_m1_team_def_ignore",
-      "name": "心象映画1 人生は歌のよう: チーム防御力無視",
+      "name": "チーム防御力無視(人生は歌のよう)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_def_down_pct",
       "target": "team",
       "values": {
@@ -69,7 +74,8 @@
     },
     {
       "id": "robin_m2_team_res_ignore",
-      "name": "心象映画2 才能と努力: チーム全属性耐性無視",
+      "name": "チーム全属性耐性無視(才能と努力)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "team",
       "values": {
@@ -82,7 +88,8 @@
     },
     {
       "id": "robin_m4_dmg_pct",
-      "name": "心象映画4 舞台の表と裏: 自身与ダメージアップ",
+      "name": "自身与ダメージアップ(舞台の表と裏)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -94,7 +101,8 @@
     },
     {
       "id": "robin_m6_team_sharp_dmg",
-      "name": "心象映画6 空は鳥の還る場所: チーム鋭撃ダメージアップ",
+      "name": "チーム鋭撃ダメージアップ(空は鳥の還る場所)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "sharp_dmg_pct",
       "target": "team",
       "condition": {
@@ -111,7 +119,8 @@
     },
     {
       "id": "robin_wengine_team_sharp_crit_dmg",
-      "name": "音動機 流麗なる星々の歌: チーム暴傷ダメージアップ",
+      "name": "チーム暴傷ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "sharp_crit_dmg",
       "target": "team",
       "condition": {
@@ -135,7 +144,8 @@
     },
     {
       "id": "robin_wengine_team_dmg",
-      "name": "音動機 流麗なる星々の歌: チーム与ダメージアップ",
+      "name": "チーム与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {

@@ -5,6 +5,7 @@ import { STAT_BY_KEY } from "../data/stats";
 import { ANOMALIES } from "../data/anomaly";
 import type { AgentSkills } from "../data/skillSchema";
 import type { Character, CharSetting, Mindscape, Potential, Settings, WenginePhase } from "../types";
+import { buffLabel } from "../lib/buffLabel";
 import type { AttackType } from "../lib/damage";
 import { CUSTOM_PREFIX, type CustomAgent } from "../lib/customAgent";
 import { MAX_PARTIES, SKILL_KIND_LABEL, attackTypeOfKind, defaultRows, ratioPct, skillHeading, uniqueRowId, withAttacker, type EvalRow, type Party, type PartyEval, type PartyRow } from "../lib/party";
@@ -343,7 +344,7 @@ export function PartyCard({
                           type="checkbox"
                           checked={!b.off}
                           onChange={(e) => set({ buffs: { ...party.buffs, [b.buff.id]: { ...party.buffs[b.buff.id], off: !e.target.checked } } })}
-                          aria-label={`${b.buff.name} を適用`}
+                          aria-label={`${buffLabel(b.buff, b.provider)} を適用`}
                           data-testid={`dmg-buff-${i}-${b.buff.id}`}
                         />
                         <span className="tag tag--xs">{b.provider.nameJa}</span>
@@ -376,7 +377,7 @@ export function PartyCard({
                               const n = Number(e.target.value);
                               if (e.target.value !== "" && Number.isFinite(n)) set({ buffs: { ...party.buffs, [b.buff.id]: { ...party.buffs[b.buff.id], stacks: Math.min(b.maxStacks, Math.max(0, Math.round(n))) } } });
                             }}
-                            aria-label={`${b.buff.name} のスタック数`}
+                            aria-label={`${buffLabel(b.buff, b.provider)} のスタック数`}
                             data-testid={`dmg-stacks-${i}-${b.buff.id}`}
                           />
                           <small>/ {b.maxStacks} 重</small>
@@ -385,7 +386,7 @@ export function PartyCard({
                         <span />
                       )}
                       <span className="bufflist__name" title={b.buff.note}>
-                        {b.buff.name}
+                        {buffLabel(b.buff, b.provider)}
                       </span>
                     </div>
                   );

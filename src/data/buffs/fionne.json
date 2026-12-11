@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "fionne_core_anomaly_proficiency",
-      "name": "コアパッシブ: リンネ(自身異常マスタリーアップ)",
+      "name": "リンネ(自身異常マスタリーアップ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "fionne_core_anomaly_crit_rate",
-      "name": "コアパッシブ: リンネ(炎蝕状態の敵への状態異常会心率)",
+      "name": "リンネ(炎蝕状態の敵への状態異常会心率)",
+      "source": { "kind": "core" },
       "stat": "anomaly_crit_rate",
       "target": "team",
       "modes": ["anomaly", "abloom", "disorder"],
@@ -27,7 +29,8 @@
     },
     {
       "id": "fionne_core_anomaly_crit_dmg",
-      "name": "コアパッシブ: リンネ(炎蝕状態の敵への状態異常会心ダメージ)",
+      "name": "リンネ(炎蝕状態の敵への状態異常会心ダメージ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_crit_dmg",
       "target": "team",
       "modes": ["anomaly", "abloom", "disorder"],
@@ -40,7 +43,8 @@
     },
     {
       "id": "fionne_skill_abloom_crit_dmg",
-      "name": "通常攻撃 炎で処す / 魂狩る燼火: 狂咲の会心ダメージアップ",
+      "name": "狂咲の会心ダメージアップ(通常攻撃 炎で処す / 魂狩る燼火)",
+      "source": { "kind": "skill" },
       "stat": "anomaly_crit_dmg",
       "target": "self",
       "modes": ["abloom"],
@@ -52,7 +56,8 @@
     },
     {
       "id": "fionne_add_ability_anomaly_crit_dmg",
-      "name": "追加能力: 黒枝の「切り札」(炎蝕状態の敵への状態異常会心ダメージアップ)",
+      "name": "黒枝の「切り札」(炎蝕状態の敵への状態異常会心ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_crit_dmg",
       "target": "team",
       "modes": ["anomaly", "abloom", "disorder"],
@@ -65,7 +70,8 @@
     },
     {
       "id": "fionne_m1_anomaly_crit_dmg",
-      "name": "心象映画1 残留痛覚と刺激のパレード: 炎蝕状態の敵への状態異常会心ダメージアップ",
+      "name": "炎蝕状態の敵への状態異常会心ダメージアップ(残留痛覚と刺激のパレード)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "anomaly_crit_dmg",
       "target": "team",
       "modes": ["anomaly", "abloom", "disorder"],
@@ -79,7 +85,8 @@
     },
     {
       "id": "fionne_m2_dmg_pct",
-      "name": "心象映画2 好奇心は猫をも殺…さない: 炎蝕状態の敵への与ダメージアップ",
+      "name": "炎蝕状態の敵への与ダメージアップ(好奇心は猫をも殺…さない)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -91,7 +98,8 @@
     },
     {
       "id": "fionne_m6_res_ignore_all",
-      "name": "心象映画6 懲罰室の手記: 全属性ダメージ耐性無視",
+      "name": "全属性ダメージ耐性無視(懲罰室の手記)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "self",
       "values": {
@@ -103,7 +111,8 @@
     },
     {
       "id": "fionne_m6_abloom_def_ignore",
-      "name": "心象映画6 懲罰室の手記: 狂咲の敵防御力無視",
+      "name": "狂咲の敵防御力無視(懲罰室の手記)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "enemy_def_down_pct",
       "target": "self",
       "modes": ["abloom"],
@@ -116,7 +125,8 @@
     },
     {
       "id": "fionne_wengine_anomaly_proficiency",
-      "name": "音動機 転生の炎翼: 異常マスタリーアップ",
+      "name": "異常マスタリーアップ",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -134,7 +144,8 @@
     },
     {
       "id": "fionne_wengine_fire_dmg",
-      "name": "音動機 転生の炎翼: 炎属性ダメージアップ",
+      "name": "炎属性ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",

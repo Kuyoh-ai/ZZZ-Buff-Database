@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "banyue_core_wrath_sheer_force",
-      "name": "怒髪天バフ:透徹力上昇",
+      "name": "透徹力上昇(怒髪天バフ)",
+      "source": { "kind": "core" },
       "stat": "sheer_force_flat",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "banyue_core_wrath_fire_dmg",
-      "name": "怒髪天バフ:炎属性ダメージ上昇",
+      "name": "炎属性ダメージ上昇(怒髪天バフ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -28,7 +30,8 @@
     },
     {
       "id": "banyue_core_wrath_crit_dmg",
-      "name": "怒髪天バフ:会心ダメージ上昇",
+      "name": "会心ダメージ上昇(怒髪天バフ)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -40,7 +43,8 @@
     },
     {
       "id": "banyue_additional_vidyaraja_fire_dmg",
-      "name": "追加能力「天頂」:明王の炎属性ダメージ上昇",
+      "name": "明王の炎属性ダメージ上昇(天頂)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -55,7 +59,8 @@
     },
     {
       "id": "banyue_m1_enemy_fire_res_down",
-      "name": "M1:戦慄状態の敵の炎耐性低下",
+      "name": "戦慄状態の敵の炎耐性低下",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_down_pct",
       "element": "fire",
       "target": "enemy",
@@ -69,7 +74,8 @@
     },
     {
       "id": "banyue_m1_skill_dmg_vs_terrified",
-      "name": "心象映画1: 「戦慄」状態の敵への与ダメージアップ",
+      "name": "「戦慄」状態の敵への与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -81,7 +87,8 @@
     },
     {
       "id": "banyue_m2_crit_dmg",
-      "name": "M2:会心ダメージ追加上昇",
+      "name": "会心ダメージ追加上昇",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -93,7 +100,8 @@
     },
     {
       "id": "banyue_m2_fire_dmg",
-      "name": "M2:炎属性ダメージ追加上昇",
+      "name": "炎属性ダメージ追加上昇",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "dmg_pct_element",
       "element": "fire",
       "target": "self",
@@ -106,7 +114,8 @@
     },
     {
       "id": "banyue_wengine_crit_rate",
-      "name": "音動機:会心率上昇",
+      "name": "会心率上昇",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -124,7 +133,8 @@
     },
     {
       "id": "banyue_wengine_sheer_fire_dmg",
-      "name": "音動機:炎属性透徹ダメージ上昇",
+      "name": "炎属性透徹ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "sheer_dmg_pct",
       "element": "fire",
       "target": "self",
@@ -145,7 +155,8 @@
     },
     {
       "id": "banyue_m4_ex_dmg",
-      "name": "心象映画4: 強化特殊スキルの与ダメージアップ",
+      "name": "強化特殊スキルの与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "ex_dmg_pct",
       "values": {
         "base": 0,
@@ -157,7 +168,8 @@
     },
     {
       "id": "banyue_m4_basic_dmg",
-      "name": "心象映画4: 通常攻撃(山嵐 等)の与ダメージアップ",
+      "name": "通常攻撃(山嵐 等)の与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "basic_dmg_pct",
       "values": {
         "base": 0,

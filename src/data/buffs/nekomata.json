@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "nekomata_core_dmg_self",
-      "name": "コアパッシブ: 猫の忍び足(自身与ダメージアップ)",
+      "name": "猫の忍び足(自身与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "nekomata_additional_ex_dmg_self",
-      "name": "追加能力: キャットウォーク・ショー(強化特殊スキルダメージアップ)",
+      "name": "キャットウォーク・ショー(強化特殊スキルダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "ex_dmg_pct",
       "target": "self",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "nekomata_potential_crit_dmg_self",
-      "name": "ポテンシャル覚醒: 夜行性(肉球ラッシュ中の会心ダメージアップ)",
+      "name": "夜行性(肉球ラッシュ中の会心ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -45,7 +48,8 @@
     },
     {
       "id": "nekomata_m1_enemy_res_down",
-      "name": "心象映画1: 鳥絶技巧(敵の物理耐性ダウン)",
+      "name": "鳥絶技巧(敵の物理耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_down_pct",
       "element": "physical",
       "target": "self",
@@ -58,7 +62,8 @@
     },
     {
       "id": "nekomata_m2_energy_regen_self",
-      "name": "心象映画2: ねことねずみ(エネルギー獲得効率アップ)",
+      "name": "ねことねずみ(エネルギー獲得効率アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "energy_gain_eff_pct",
       "target": "self",
       "values": {
@@ -70,7 +75,8 @@
     },
     {
       "id": "nekomata_m4_crit_rate_self",
-      "name": "心象映画4: 爪研ぎ(会心率アップ)",
+      "name": "爪研ぎ(会心率アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -84,7 +90,8 @@
     },
     {
       "id": "nekomata_m6_crit_dmg_self",
-      "name": "心象映画6: 捕食者の血(会心ダメージアップ)",
+      "name": "捕食者の血(会心ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -97,7 +104,8 @@
     },
     {
       "id": "nekomata_wengine_steel_cushion_dmg_element",
-      "name": "音動機 鋼の肉球: 物理属性ダメージアップ",
+      "name": "物理属性ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "physical",
       "target": "self",
@@ -115,7 +123,8 @@
     },
     {
       "id": "nekomata_wengine_steel_cushion_dmg_behind",
-      "name": "音動機 鋼の肉球: 背後攻撃時の与ダメージアップ",
+      "name": "背後攻撃時の与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {

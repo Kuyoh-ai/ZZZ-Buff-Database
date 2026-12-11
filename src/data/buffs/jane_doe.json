@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "janedoe_core_crit_rate",
-      "name": "コアパッシブ: 洞察(強撃会心率)",
+      "name": "洞察(強撃会心率)",
+      "source": { "kind": "core" },
       "stat": "anomaly_crit_rate",
       "target": "self",
       "values": {
@@ -22,7 +23,8 @@
     },
     {
       "id": "janedoe_core_crit_dmg",
-      "name": "コアパッシブ: 洞察(強撃会心ダメージ)",
+      "name": "洞察(強撃会心ダメージ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_crit_dmg",
       "target": "self",
       "values": {
@@ -41,7 +43,8 @@
     },
     {
       "id": "janedoe_core_crit_rate_from_mastery",
-      "name": "コアパッシブ: 洞察(異常マスタリーによる強撃会心率上乗せ)",
+      "name": "洞察(異常マスタリーによる強撃会心率上乗せ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_crit_rate",
       "target": "self",
       "modes": [
@@ -64,7 +67,8 @@
     },
     {
       "id": "janedoe_core_atk_from_mastery",
-      "name": "コアパッシブ: 洞察(異常マスタリーによる攻撃力アップ)",
+      "name": "洞察(異常マスタリーによる攻撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "self",
       "scale": {
@@ -81,7 +85,8 @@
     },
     {
       "id": "janedoe_ex_anomaly_buildup",
-      "name": "追加能力: 痛点(物理属性異常蓄積効率アップ)",
+      "name": "痛点(物理属性異常蓄積効率アップ)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -92,7 +97,8 @@
     },
     {
       "id": "janedoe_ex_anomaly_buildup_afflicted",
-      "name": "追加能力: 痛点(状態異常の敵への蓄積値アップ)",
+      "name": "痛点(状態異常の敵への蓄積値アップ)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -103,7 +109,8 @@
     },
     {
       "id": "janedoe_m1_anomaly_buildup",
-      "name": "心象映画1: 犯罪のプロ(物理属性異常蓄積効率上昇)",
+      "name": "犯罪のプロ(物理属性異常蓄積効率上昇)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -115,7 +122,8 @@
     },
     {
       "id": "janedoe_m1_dmg_from_mastery",
-      "name": "心象映画1: 犯罪のプロ(異常マスタリーによる与ダメージ上昇)",
+      "name": "犯罪のプロ(異常マスタリーによる与ダメージ上昇)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -132,7 +140,8 @@
     },
     {
       "id": "janedoe_m2_def_ignore",
-      "name": "心象映画2: 朱に交われば赤くなる(敵防御力無視)",
+      "name": "朱に交われば赤くなる(敵防御力無視)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_def_down_pct",
       "target": "enemy",
       "values": {
@@ -152,7 +161,8 @@
     },
     {
       "id": "janedoe_m2_crit_dmg_bonus",
-      "name": "心象映画2: 朱に交われば赤くなる(強撃会心ダメージ上昇)",
+      "name": "朱に交われば赤くなる(強撃会心ダメージ上昇)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "anomaly_crit_dmg",
       "target": "self",
       "values": {
@@ -172,7 +182,8 @@
     },
     {
       "id": "janedoe_m4_team_anomaly_dmg",
-      "name": "心象映画4: 秤の傾くほう(チーム属性異常ダメージ上昇)",
+      "name": "秤の傾くほう(チーム属性異常ダメージ上昇)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "anomaly_dmg_pct",
       "target": "team",
       "values": {
@@ -185,7 +196,8 @@
     },
     {
       "id": "janedoe_m6_crit_rate",
-      "name": "心象映画6: 「汚い」やり方(会心率上昇)",
+      "name": "「汚い」やり方(会心率上昇)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -197,7 +209,8 @@
     },
     {
       "id": "janedoe_m6_crit_dmg",
-      "name": "心象映画6: 「汚い」やり方(会心ダメージ上昇)",
+      "name": "「汚い」やり方(会心ダメージ上昇)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -209,7 +222,8 @@
     },
     {
       "id": "janedoe_wengine_physical_dmg",
-      "name": "専用音動機「磨き抜かれた切っ先」: 物理属性ダメージ上昇",
+      "name": "物理属性ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "physical",
       "target": "self",
@@ -230,7 +244,8 @@
     },
     {
       "id": "janedoe_wengine_anomaly_buildup",
-      "name": "専用音動機「磨き抜かれた切っ先」: 状態異常蓄積効率上昇",
+      "name": "状態異常蓄積効率上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -248,7 +263,8 @@
     },
     {
       "id": "janedoe_potential_assault_crit_dmg",
-      "name": "ポテンシャル覚醒: デッドリーダンス(強撃の会心ダメージアップ)",
+      "name": "デッドリーダンス(強撃の会心ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {

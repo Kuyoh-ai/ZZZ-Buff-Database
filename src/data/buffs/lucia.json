@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "lucia_core_dream_lullaby_dmg",
-      "name": "コアパッシブ: 夢巡りの童謡(全体与ダメージ上昇)",
+      "name": "夢巡りの童謡(全体与ダメージ上昇)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "lucia_core_team_hp_pct",
-      "name": "コアパッシブ: メンバー全員の最大HP上昇",
+      "name": "メンバー全員の最大HP上昇",
+      "source": { "kind": "core" },
       "stat": "hp_pct",
       "target": "team",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "lucia_ex_sheer_force",
-      "name": "強化特殊スキル: 破暗状態の透徹力上昇",
+      "name": "破暗状態の透徹力上昇(強化特殊スキル)",
+      "source": { "kind": "skill" },
       "stat": "sheer_force_flat",
       "target": "team",
       "values": {
@@ -39,7 +42,8 @@
     },
     {
       "id": "lucia_additional_critdmg",
-      "name": "追加能力: 会心ダメージ上昇(長夜の詩篇)",
+      "name": "会心ダメージ上昇(長夜の詩篇)",
+      "source": { "kind": "additional" },
       "stat": "crit_dmg",
       "target": "team",
       "values": {
@@ -50,7 +54,8 @@
     },
     {
       "id": "lucia_m1_res_ignore",
-      "name": "心象映画1: 全属性耐性無視",
+      "name": "全属性耐性無視",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -62,7 +67,8 @@
     },
     {
       "id": "lucia_m1_decibel_gain",
-      "name": "心象映画1: デシベル値獲得効率上昇",
+      "name": "デシベル値獲得効率上昇",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "decibel_gain_eff_pct",
       "target": "self",
       "values": {
@@ -74,7 +80,8 @@
     },
     {
       "id": "lucia_m2_sheer_dmg",
-      "name": "心象映画2: 破暗状態メンバーの透徹ダメージ上昇",
+      "name": "破暗状態メンバーの透徹ダメージ上昇",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "sheer_dmg_pct",
       "target": "team",
       "condition": {
@@ -91,7 +98,8 @@
     },
     {
       "id": "lucia_m4_decibel_gain_team",
-      "name": "心象映画4: デシベル値獲得",
+      "name": "デシベル値獲得",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "decibel_gain",
       "target": "team",
       "values": {
@@ -103,7 +111,8 @@
     },
     {
       "id": "lucia_m6_crit_dmg",
-      "name": "心象映画6: 会心ダメージアップ",
+      "name": "会心ダメージアップ",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -115,7 +124,8 @@
     },
     {
       "id": "lucia_wengine_dmg",
-      "name": "音動機「炉で歌い上げられる夢」: エーテルベール発動時ダメージ上昇",
+      "name": "エーテルベール発動時ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -134,7 +144,8 @@
     },
     {
       "id": "lucia_wengine_hp_pct",
-      "name": "音動機「炉で歌い上げられる夢」: エーテルベール発動時HP上限上昇",
+      "name": "エーテルベール発動時HP上限上昇",
+      "source": { "kind": "wengine" },
       "stat": "hp_pct",
       "target": "team",
       "values": {
@@ -153,7 +164,8 @@
     },
     {
       "id": "lucia_m2_ex_dmg",
-      "name": "心象映画2: 『合唱』の与ダメージアップ",
+      "name": "『合唱』の与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "ex_dmg_pct",
       "values": {
         "base": 0,

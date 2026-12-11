@@ -85,6 +85,22 @@ export interface BuffCondition {
   excludeSelf?: boolean;
 }
 
+/** バフの出所の種類 */
+export type BuffSourceKind =
+  | "core" // コアパッシブ(コアスキル)
+  | "additional" // 追加能力
+  | "mindscape" // 心象映画(level = 1〜6)
+  | "wengine" // モチーフ音動機
+  | "potential" // ポテンシャル覚醒
+  | "skill"; // スキル(特殊スキル・強化特殊スキルなどの効果)
+
+/** バフの出所。表示名の接頭辞(「心象映画 M2」など)と追加能力の判定はこれから決める */
+export interface BuffSource {
+  kind: BuffSourceKind;
+  /** kind = mindscape のときの段階(1〜6)。values で最初に値を持つ段階と一致する */
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+}
+
 /** 心象映画段階ごとの実効値。null/未定義は「前段階から変化なし」 */
 export interface MindscapeValues {
   base: number;
@@ -129,7 +145,9 @@ export interface BuffScale {
 
 export interface Buff {
   id: string;
+  /** 効果の説明(出所の接頭辞は含めない。表示時に source から付ける) */
   name: string;
+  source: BuffSource;
   stat: string;
   /** dmg_pct_element / enemy_res_down_pct など属性付きstatの対象属性 */
   element?: Element;
@@ -167,7 +185,7 @@ export interface CharSetting {
   wenginePhase: WenginePhase;
   /** ポテンシャル解放段階(未実装キャラでは無視) */
   potential: Potential;
-  /** 追加能力由来のバフを含めるか(既定 true。name に「追加能力」を含むバフが対象) */
+  /** 追加能力由来のバフ(source.kind = additional)を含めるか(既定 true) */
   additionalAbility?: boolean;
 }
 

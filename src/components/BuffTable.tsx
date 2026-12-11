@@ -3,6 +3,7 @@ import { ELEMENT_LABEL, FACTION_COLOR, FACTION_LABEL, ROLE_LABEL, factionLabelOf
 import type { StatDef } from "../data/stats";
 import type { SortKey } from "../lib/sort";
 import { cellDisplay, effectCount, type CellData, type Row } from "../lib/table";
+import { buffLabel } from "../lib/buffLabel";
 import { effectiveSetting, hasOverride } from "../lib/resolve";
 import { judgeAdditionalAbility } from "../lib/activation";
 import type { Character, CharSetting, Mindscape, Potential, Settings, WenginePhase } from "../types";
@@ -414,7 +415,7 @@ function DetailPanel({
                     )}
                   </span>
                 </div>
-                <div className="bufffx__name">{b.name}</div>
+                <div className="bufffx__name">{buffLabel(b, c)}</div>
                 <div className="bufffx__tags">
                   <span className="tag tag--xs">{TARGET_LABEL[b.target]}</span>
                   {b.condition?.elements?.map((e) => (

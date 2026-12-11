@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "vivian_additional_disorder_dmg",
-      "name": "追加能力: 混沌ダメージアップ(予見の涙)",
+      "name": "混沌ダメージアップ(予見の涙)",
+      "source": { "kind": "additional" },
       "stat": "disorder_dmg_pct",
       "target": "team",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "vivian_m1_enemy_anomaly_taken",
-      "name": "心象映画1: 敵被異常ダメージ増加(『春の果樹園へおいでよ！』)",
+      "name": "敵被異常ダメージ増加(『春の果樹園へおいでよ！』)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_anomaly_taken_pct",
       "target": "enemy",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "vivian_m2_ether_buildup",
-      "name": "心象映画2: エーテル状態異常蓄積効率アップ",
+      "name": "エーテル状態異常蓄積効率アップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "anomaly_buildup_pct",
       "element": "ether",
       "target": "self",
@@ -39,7 +42,8 @@
     },
     {
       "id": "vivian_m2_res_ignore",
-      "name": "心象映画2: 全属性耐性無視(『あらしの夜よ、あらしの夜よ』)",
+      "name": "全属性耐性無視(『あらしの夜よ、あらしの夜よ』)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -54,7 +58,8 @@
     },
     {
       "id": "vivian_m4_atk_pct",
-      "name": "心象映画4: 攻撃力アップ(『葦間の風』)",
+      "name": "攻撃力アップ(『葦間の風』)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "atk_pct",
       "target": "self",
       "values": {
@@ -67,7 +72,8 @@
     },
     {
       "id": "vivian_m6_ether_dmg",
-      "name": "心象映画6: エーテルダメージアップ(『ビビアン』)",
+      "name": "エーテルダメージアップ(『ビビアン』)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dmg_pct_element",
       "element": "ether",
       "target": "self",
@@ -79,7 +85,8 @@
     },
     {
       "id": "vivian_wengine_anomaly_buildup",
-      "name": "音動機「鳥は夢へと羽ばたいて」: 状態異常蓄積効率アップ",
+      "name": "状態異常蓄積効率アップ",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -96,7 +103,8 @@
     },
     {
       "id": "vivian_wengine_anomaly_mastery",
-      "name": "音動機「鳥は夢へと羽ばたいて」: 異常マスタリーアップ",
+      "name": "異常マスタリーアップ",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {

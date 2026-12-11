@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "nangong_yu_core_anomaly_proficiency",
-      "name": "コアスキル: 天才アイドル(異常マスタリー上昇)",
+      "name": "天才アイドル(異常マスタリー上昇)",
+      "source": { "kind": "core" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "nangong_yu_core_team_dmg",
-      "name": "コアスキル: 天才アイドル(チーム与ダメージアップ)",
+      "name": "天才アイドル(チーム与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "nangong_yu_core_anomaly_buildup",
-      "name": "コアスキル: 天才アイドル(状態異常蓄積効率アップ)",
+      "name": "天才アイドル(状態異常蓄積効率アップ)",
+      "source": { "kind": "core" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -40,7 +43,8 @@
     },
     {
       "id": "nangong_yu_core_daze",
-      "name": "コアスキル: 天才アイドル(自身ブレイク値アップ)",
+      "name": "天才アイドル(自身ブレイク値アップ)",
+      "source": { "kind": "core" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -53,7 +57,8 @@
     },
     {
       "id": "nangong_yu_additional_stun_dmg_mult",
-      "name": "追加能力: エンジェルのリーダー(ブレイク弱体倍率アップ)",
+      "name": "エンジェルのリーダー(ブレイク弱体倍率アップ)",
+      "source": { "kind": "additional" },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -65,7 +70,8 @@
     },
     {
       "id": "nangong_yu_m1_enemy_res_down",
-      "name": "心象映画1: 全属性ダメージ耐性ダウン",
+      "name": "全属性ダメージ耐性ダウン",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -78,7 +84,8 @@
     },
     {
       "id": "nangong_yu_m4_anomaly_proficiency",
-      "name": "心象映画4: 異常マスタリー上昇",
+      "name": "異常マスタリー上昇",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -89,7 +96,8 @@
     },
     {
       "id": "nangong_yu_m6_daze",
-      "name": "心象映画6: 自身ブレイク値アップ",
+      "name": "自身ブレイク値アップ",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -100,7 +108,8 @@
     },
     {
       "id": "nangong_yu_wengine_anomaly_proficiency",
-      "name": "音動機「妄想ディスコテック」: 異常マスタリー上昇",
+      "name": "異常マスタリー上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -118,7 +127,8 @@
     },
     {
       "id": "nangong_yu_wengine_anomaly_proficiency_2stack",
-      "name": "音動機「妄想ディスコテック」: 異常マスタリー追加上昇(2重時)",
+      "name": "異常マスタリー追加上昇(2重時)",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -136,7 +146,8 @@
     },
     {
       "id": "nangong_yu_wengine_team_dmg",
-      "name": "音動機「妄想ディスコテック」: チーム与ダメージアップ",
+      "name": "チーム与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {

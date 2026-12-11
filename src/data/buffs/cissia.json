@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "cissia_core_def_ignore_electric",
-      "name": "コアパッシブ:デッドリー・ムーンシャイン(電気属性防御力無視)",
+      "name": "デッドリー・ムーンシャイン(電気属性防御力無視)",
+      "source": { "kind": "core" },
       "stat": "enemy_def_down_pct",
       "target": "team",
       "values": {
@@ -22,7 +23,8 @@
     },
     {
       "id": "cissia_core_crit_dmg_team",
-      "name": "追加能力:ドキドキトキシック(会心ダメージ上昇/全員)",
+      "name": "ドキドキトキシック(会心ダメージ上昇/全員)",
+      "source": { "kind": "additional" },
       "stat": "crit_dmg",
       "target": "team",
       "values": {
@@ -35,7 +37,8 @@
     },
     {
       "id": "cissia_core_crit_dmg_self",
-      "name": "追加能力:ドキドキトキシック(会心ダメージ上昇/自身追加分)",
+      "name": "ドキドキトキシック(会心ダメージ上昇/自身追加分)",
+      "source": { "kind": "additional" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -48,7 +51,8 @@
     },
     {
       "id": "cissia_m1_electric_res_ignore",
-      "name": "心象映画M1:電気属性耐性無視",
+      "name": "電気属性耐性無視",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_down_pct",
       "element": "electric",
       "target": "team",
@@ -62,7 +66,8 @@
     },
     {
       "id": "cissia_wengine_crit_rate",
-      "name": "専用音動機:影を追う白き牙(会心率)",
+      "name": "影を追う白き牙(会心率)",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -81,7 +86,8 @@
     },
     {
       "id": "cissia_wengine_def_ignore",
-      "name": "専用音動機:影を追う白き牙(防御力無視)",
+      "name": "影を追う白き牙(防御力無視)",
+      "source": { "kind": "wengine" },
       "stat": "enemy_def_down_pct",
       "target": "self",
       "values": {
@@ -101,7 +107,8 @@
     },
     {
       "id": "cissia_m2_basic_dmg",
-      "name": "心象映画2: 通常攻撃『ヘビのキッス』の与ダメージアップ",
+      "name": "通常攻撃『ヘビのキッス』の与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "basic_dmg_pct",
       "values": {
         "base": 0,

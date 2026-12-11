@@ -10,7 +10,8 @@
     "test": "vitest run",
     "validate-data": "tsx scripts/validate-data.ts",
     "check-anim": "node scripts/check-anim.mjs",
-    "lint": "eslint src scripts"
+    "lint": "eslint src scripts",
+    "snapshot": "tsx scripts/calc-snapshot.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

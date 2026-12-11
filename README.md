@@ -27,6 +27,7 @@ npm run preview    # ビルド結果の確認
 npm test               # 計算ロジックのユニットテスト
 npm run validate-data  # データJSONのスキーマ検証
 npm run check-anim     # CSSアニメーションが0.5s以内か検証(ロード演出は除外)
+npm run snapshot -- <出力.json> [--compare <基準.json>]   # 実データに対する一覧・比較・計算の結果を出力し、基準との差分を表示(データ形式や式の変更の回帰確認)
 python scripts/e2e.py e2e-out   # 画面の操作検証(npm run dev を起動した状態で)
 python scripts/fetch-agent-stats.py   # HoYoWiki API から agent_stats.json を再生成
 ```
@@ -55,22 +56,25 @@ python scripts/fetch-agent-stats.py   # HoYoWiki API から agent_stats.json を
 
 ```json
 {
-  "characterId": "nicole",
+  "characterId": "astra",
   "buffs": [
     {
-      "id": "nicole_ex_def_down",
-      "name": "強化特殊スキル: 防御力ダウン(エーテル領域)",
-      "stat": "enemy_def_down_pct",
+      "id": "astra_m1_enemy_res_down",
+      "name": "十二平均律(全属性耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 1 },
+      "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
-      "values": { "base": 25, "m6": 40 },
-      "wengine": { "p1": 0, "p2": 0, "p3": 0, "p4": 0, "p5": 0 },
-      "duration": "3.5s",
-      "note": "強化特殊スキル/連携スキル/終結スキルのエーテル領域内の敵",
-      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/..."
+      "values": { "base": 0, "m1": 6 },
+      "maxStacks": 3,
+      "duration": "30s",
+      "note": "アストラの攻撃命中時、敵の全属性ダメージ耐性ダウン(最大3重)",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/588"
     }
   ]
 }
 ```
+
+画面には `source` から作った出所を付けて「心象映画 M1: 十二平均律(全属性耐性ダウン)」と表示します。
 
 フィールドの意味:
 
@@ -86,7 +90,8 @@ python scripts/fetch-agent-stats.py   # HoYoWiki API から agent_stats.json を
 - `potential`: ポテンシャル解放(T1〜T6)で値が変わる/追加される場合の段階別実効値(心象映画の解決後に上書き)。対象キャラは `characters.json` で `hasPotential: true`
 - `maxStacks`: 最大スタック数(既定1)。`values` は1スタックあたりの値。テーブルには最大スタック時の合計を表示
 - `sourceUrl`: 必須。数値を確認したページのURL
-- `name`: 追加能力由来のバフは名前に「追加能力」を含める(例「追加能力: 〜(〜)」)。UI の追加能力トグル(一括/個別)はこの文字列で対象を識別する。発動条件は `characters.json` の `additionalAbility` に記載
+- `name`: 効果の説明だけを書く(例「十二平均律(全属性耐性ダウン)」)。「コアパッシブ:」「心象映画1:」「音動機「〜」:」などの出所の接頭辞は書かない(validate-data がエラーにする)。画面の表示名は `source` から接頭辞を付けて作る(`src/lib/buffLabel.ts`)
+- `source`: 必須。バフの出所。`kind` = `core`(コアパッシブ) / `additional`(追加能力) / `mindscape`(心象映画。`level` に 1〜6) / `wengine`(モチーフ音動機) / `potential`(ポテンシャル覚醒) / `skill`(スキルの効果)。validate-data が次の整合を検証する: `mindscape` は `values.base` が 0 で、最初に値を持つ段階が `m<level>`。`potential` は `potential` を持つ。`wengine` と `wengine` フィールドの有無が一致する。UI の追加能力トグル(一括/個別)は `kind: "additional"` で対象を識別し、発動条件は `characters.json` の `additionalAbility` に記載
 - `additionalAbility.activation`(`characters.json`): 発動条件の構造化(`sameElement` / `sameFaction`(大区分で判定) / `roles` / `parrySupport` / `potentialRoles`(ポテンシャル解放 T1 以降で追加される役割)、OR 条件)。アタッカー選択時に「出し手 + アタッカーの2人編成」で条件を満たすかを自動判定し、各行の追加能力チェックを切り替えるのに使う(3人目は未考慮。手動で変更可、解除で元に戻る)。`conditionShort` の項目数と一致させる(validate-data が検証)
 - `assist`(`characters.json`): 支援スキルの種類 `parry`(パリィ支援)/ `evasive`(回避支援)。HoYoWiki の支援スキル名から取る。シーザーの「パリィ支援可能な他メンバー」条件の判定に使う
 

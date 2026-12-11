@@ -33,19 +33,19 @@ const supp = mk("supp", {
 const stunner = mk("stun", { element: "electric", role: "stun", faction: "cunning_hares" });
 
 const buffs: Record<string, CharacterBuffs> = {
-  atk: { characterId: "atk", buffs: [{ id: "atk_self_cd", name: "コア", stat: "crit_dmg", target: "self", values: { base: 20 }, sourceUrl: "https://example.com" }] },
-  third: { characterId: "third", buffs: [{ id: "third_atk", name: "コア", stat: "atk_pct", target: "team", values: { base: 10 }, sourceUrl: "https://example.com" }] },
+  atk: { characterId: "atk", buffs: [{ id: "atk_self_cd", name: "コア", source: { kind: "core" }, stat: "crit_dmg", target: "self", values: { base: 20 }, sourceUrl: "https://example.com" }] },
+  third: { characterId: "third", buffs: [{ id: "third_atk", name: "コア", source: { kind: "core" }, stat: "atk_pct", target: "team", values: { base: 10 }, sourceUrl: "https://example.com" }] },
   supp: {
     characterId: "supp",
     buffs: [
-      { id: "supp_dmg", name: "コア", stat: "dmg_pct", target: "team", values: { base: 20 }, sourceUrl: "https://example.com" },
-      { id: "supp_aa", name: "追加能力: 会心", stat: "crit_rate", target: "team", values: { base: 10 }, sourceUrl: "https://example.com" },
-      { id: "supp_basic", name: "通常", stat: "basic_dmg_pct", target: "team", values: { base: 30 }, sourceUrl: "https://example.com" },
-      { id: "supp_res_fire", name: "炎耐性", stat: "enemy_res_down_pct", element: "fire", target: "enemy", values: { base: 25 }, sourceUrl: "https://example.com" },
-      { id: "supp_res_ice", name: "氷耐性", stat: "enemy_res_down_pct", element: "ice", target: "enemy", values: { base: 15 }, sourceUrl: "https://example.com" },
+      { id: "supp_dmg", name: "コア", source: { kind: "core" }, stat: "dmg_pct", target: "team", values: { base: 20 }, sourceUrl: "https://example.com" },
+      { id: "supp_aa", name: "追加能力: 会心", source: { kind: "additional" }, stat: "crit_rate", target: "team", values: { base: 10 }, sourceUrl: "https://example.com" },
+      { id: "supp_basic", name: "通常", source: { kind: "core" }, stat: "basic_dmg_pct", target: "team", values: { base: 30 }, sourceUrl: "https://example.com" },
+      { id: "supp_res_fire", name: "炎耐性", source: { kind: "core" }, stat: "enemy_res_down_pct", element: "fire", target: "enemy", values: { base: 25 }, sourceUrl: "https://example.com" },
+      { id: "supp_res_ice", name: "氷耐性", source: { kind: "core" }, stat: "enemy_res_down_pct", element: "ice", target: "enemy", values: { base: 15 }, sourceUrl: "https://example.com" },
     ],
   },
-  stun: { characterId: "stun", buffs: [{ id: "stun_mult", name: "弱体", stat: "enemy_stun_dmg_multiplier", target: "enemy", values: { base: 35 }, sourceUrl: "https://example.com" }] },
+  stun: { characterId: "stun", buffs: [{ id: "stun_mult", name: "弱体", source: { kind: "core" }, stat: "enemy_stun_dmg_multiplier", target: "enemy", values: { base: 35 }, sourceUrl: "https://example.com" }] },
 };
 const buffsOf = (id: string) => buffs[id];
 
@@ -116,7 +116,7 @@ describe("compare: バフ合算", () => {
   it("modes 付きのバフは該当モードでのみ入る(狂咲限定の耐性無視など)", () => {
     const ab = mk("ab", { element: "ice", role: "anomaly" });
     const bo = (id: string): CharacterBuffs | undefined =>
-      id === "ab" ? { characterId: "ab", buffs: [{ id: "ab_res", name: "狂咲限定", stat: "enemy_res_ignore_all_pct", target: "enemy", modes: ["abloom"], values: { base: 15 }, sourceUrl: "https://example.com" }] } : undefined;
+      id === "ab" ? { characterId: "ab", buffs: [{ id: "ab_res", name: "狂咲限定", source: { kind: "core" }, stat: "enemy_res_ignore_all_pct", target: "enemy", modes: ["abloom"], values: { base: 15 }, sourceUrl: "https://example.com" }] } : undefined;
     const prov = [{ character: ab, buffs: bo("ab") }];
     expect(collectBuffs(prov, attacker, settings, { attackType: "generic", mode: "direct" }).totals.enemy_res_ignore_all_pct).toBeUndefined();
     expect(collectBuffs(prov, attacker, settings, { attackType: "generic", mode: "anomaly" }).totals.enemy_res_ignore_all_pct).toBeUndefined();
@@ -133,8 +133,8 @@ describe("compare: バフ合算", () => {
         ? {
             characterId: "jane",
             buffs: [
-              { id: "j_dmg", name: "与ダメ", stat: "dmg_pct", target: "self", scale: { stat: "anomaly_proficiency", per: 0.1, cap: 30 }, values: { base: 30 }, sourceUrl: "https://example.com" },
-              { id: "j_atk", name: "攻撃", stat: "atk_flat", target: "self", scale: { stat: "anomaly_proficiency", per: 2, from: 120, cap: 600 }, values: { base: 600 }, sourceUrl: "https://example.com" },
+              { id: "j_dmg", name: "与ダメ", source: { kind: "core" }, stat: "dmg_pct", target: "self", scale: { stat: "anomaly_proficiency", per: 0.1, cap: 30 }, values: { base: 30 }, sourceUrl: "https://example.com" },
+              { id: "j_atk", name: "攻撃", source: { kind: "core" }, stat: "atk_flat", target: "self", scale: { stat: "anomaly_proficiency", per: 2, from: 120, cap: 600 }, values: { base: 600 }, sourceUrl: "https://example.com" },
             ],
           }
         : undefined;
@@ -149,7 +149,7 @@ describe("compare: バフ合算", () => {
     // 他メンバーの異常マスタリーバフで実値が伸びる(scale の参照先に固定バフを含む)
     const ap = mk("ap", { element: "fire", role: "support" });
     const bo2 = (id: string): CharacterBuffs | undefined =>
-      id === "ap" ? { characterId: "ap", buffs: [{ id: "ap_b", name: "AP", stat: "anomaly_proficiency", target: "team", values: { base: 100 }, sourceUrl: "https://example.com" }] } : bo(id);
+      id === "ap" ? { characterId: "ap", buffs: [{ id: "ap_b", name: "AP", source: { kind: "core" }, stat: "anomaly_proficiency", target: "team", values: { base: 100 }, sourceUrl: "https://example.com" }] } : bo(id);
     const t2 = collectBuffs([{ character: jane, buffs: bo2("jane") }, { character: ap, buffs: bo2("ap") }], jane, settings, { attackType: "generic", mode: "anomaly", panel: pnl }).totals;
     expect(t2.dmg_pct).toBeCloseTo(30, 6); // 394 × 0.1 = 39.4 → 上限 30
     expect(t2.atk_flat).toBeCloseTo((394 - 120) * 2, 6);
@@ -160,7 +160,7 @@ describe("compare: バフ合算", () => {
     const velStats = { ...stats, base: { ...stats.base, atk: 700, anomaly_proficiency: 120 }, core: { atk: 75 } };
     const panelOf = (c: Character) => buildPanel(c, c.id === "vel" ? velStats : stats, DISC_PRESET_BY_ID.anomaly.build);
     const bo = (id: string): CharacterBuffs | undefined =>
-      id === "vel" ? { characterId: "vel", buffs: [{ id: "vel_res", name: "蓄積耐性", stat: "enemy_anomaly_buildup_res_down_pct", target: "enemy", values: { base: 14 }, sourceUrl: "https://example.com" }] } : undefined;
+      id === "vel" ? { characterId: "vel", buffs: [{ id: "vel_res", name: "蓄積耐性", source: { kind: "core" }, stat: "enemy_anomaly_buildup_res_down_pct", target: "enemy", values: { base: 14 }, sourceUrl: "https://example.com" }] } : undefined;
     const panel = panelOf(fire);
     const en = enemyState(enemy, fire, true, false);
     const out = compareAll({ attacker: fire, third: null, candidates: [vel], buffsOf: bo, panelOf, settings, panel, enemy: en, fixed: {}, mode: "anomaly", attackType: "generic", anomalyCrit: false, includeBuildup: true });
@@ -236,7 +236,7 @@ describe("compare: 全候補の比率", () => {
       additionalAbility: { name: "AA", condition: "", conditionShort: "[支援]", activation: { roles: ["support"] }, sourceUrl: "https://example.com/a" },
     });
     const bo = (id: string): CharacterBuffs | undefined =>
-      id === "atkaa" ? { characterId: "atkaa", buffs: [{ id: "atkaa_aa", name: "追加能力: 与ダメ", stat: "dmg_pct", target: "self", values: { base: 50 }, sourceUrl: "https://example.com" }] } : buffsOf(id);
+      id === "atkaa" ? { characterId: "atkaa", buffs: [{ id: "atkaa_aa", name: "追加能力: 与ダメ", source: { kind: "additional" }, stat: "dmg_pct", target: "self", values: { base: 50 }, sourceUrl: "https://example.com" }] } : buffsOf(id);
     const run = (t: Character | null) =>
       compareAll({ attacker: atkAa, third: t, candidates: [supp, stunner], buffsOf: bo, settings, panel, enemy: enemyState(enemy, atkAa, true, false), fixed: {}, mode: "direct", attackType: "generic", anomalyCrit: false, includeBuildup: true });
     const solo = run(null);
@@ -261,7 +261,7 @@ describe("compare: 全候補の比率", () => {
   it("弱体倍率の上限は 3 枠目の分を含めた合計でカットされる(残り枠だけが候補の効果になる)", () => {
     const stun2 = mk("stun2", { element: "ice", role: "stun" });
     const bo = (id: string): CharacterBuffs | undefined =>
-      id === "stun2" ? { characterId: "stun2", buffs: [{ id: "stun2_mult", name: "弱体", stat: "enemy_stun_dmg_multiplier", target: "enemy", values: { base: 40 }, sourceUrl: "https://example.com" }] } : buffsOf(id);
+      id === "stun2" ? { characterId: "stun2", buffs: [{ id: "stun2_mult", name: "弱体", source: { kind: "core" }, stat: "enemy_stun_dmg_multiplier", target: "enemy", values: { base: 40 }, sourceUrl: "https://example.com" }] } : buffsOf(id);
     const run = (t: Character | null, cap?: number) =>
       compareAll({ attacker, third: t, candidates: [stunner], buffsOf: bo, settings, panel, enemy: enemyState({ ...enemy, stunMultiplierMax: cap }, attacker, true, false), fixed: {}, mode: "direct", attackType: "generic", anomalyCrit: false, includeBuildup: true });
     // 上限なし: 150 → 185
@@ -285,7 +285,7 @@ describe("compare: 全候補の比率", () => {
     const rup = mk("rup", { role: "rupture", element: "ice" });
     const pen = mk("pen", { element: "ice", role: "support" });
     const bo = (id: string): CharacterBuffs | undefined =>
-      id === "pen" ? { characterId: "pen", buffs: [{ id: "pen_def", name: "防御", stat: "enemy_def_down_pct", target: "enemy", values: { base: 30 }, sourceUrl: "https://example.com" }] } : undefined;
+      id === "pen" ? { characterId: "pen", buffs: [{ id: "pen_def", name: "防御", source: { kind: "core" }, stat: "enemy_def_down_pct", target: "enemy", values: { base: 30 }, sourceUrl: "https://example.com" }] } : undefined;
     const out = compareAll({
       attacker: rup,
       third: null,
@@ -308,9 +308,9 @@ describe("compare: 全候補の比率", () => {
     const defBuffer = mk("defb", { element: "fire", role: "support" });
     const bo = (id: string): CharacterBuffs | undefined =>
       id === "atkb"
-        ? { characterId: "atkb", buffs: [{ id: "atkb_flat", name: "攻撃", stat: "atk_flat", target: "team", values: { base: 1200 }, sourceUrl: "https://example.com" }] }
+        ? { characterId: "atkb", buffs: [{ id: "atkb_flat", name: "攻撃", source: { kind: "core" }, stat: "atk_flat", target: "team", values: { base: 1200 }, sourceUrl: "https://example.com" }] }
         : id === "defb"
-          ? { characterId: "defb", buffs: [{ id: "defb_def", name: "防御", stat: "enemy_def_down_pct", target: "enemy", values: { base: 30 }, sourceUrl: "https://example.com" }] }
+          ? { characterId: "defb", buffs: [{ id: "defb_def", name: "防御", source: { kind: "core" }, stat: "enemy_def_down_pct", target: "enemy", values: { base: 30 }, sourceUrl: "https://example.com" }] }
           : undefined;
     const out = compareAll({
       attacker: rup,

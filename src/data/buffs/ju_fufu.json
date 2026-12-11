@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "ju_fufu_crit_dmg_team",
-      "name": "コアパッシブ: 虎の咆哮(会心ダメージ)",
+      "name": "虎の咆哮(会心ダメージ)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "ju_fufu_chain_dmg_team",
-      "name": "コアパッシブ: 虎の咆哮(連携スキルダメージ)",
+      "name": "虎の咆哮(連携スキルダメージ)",
+      "source": { "kind": "core" },
       "stat": "chain_dmg_pct",
       "target": "team",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "ju_fufu_ult_dmg_team",
-      "name": "コアパッシブ: 虎の咆哮(終結スキルダメージ)",
+      "name": "虎の咆哮(終結スキルダメージ)",
+      "source": { "kind": "core" },
       "stat": "ult_dmg_pct",
       "target": "team",
       "values": {
@@ -39,7 +42,8 @@
     },
     {
       "id": "ju_fufu_core_impact",
-      "name": "コアパッシブ: 虎の咆哮(衝撃力)",
+      "name": "虎の咆哮(衝撃力)",
+      "source": { "kind": "core" },
       "stat": "impact_flat",
       "target": "self",
       "values": {
@@ -51,7 +55,8 @@
     },
     {
       "id": "ju_fufu_crit_rate_self_m1",
-      "name": "心象映画M1: 会心率アップ",
+      "name": "会心率アップ",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -63,7 +68,8 @@
     },
     {
       "id": "ju_fufu_crit_dmg_team_m2",
-      "name": "心象映画M2: 虎の咆哮会心ダメージ追加",
+      "name": "虎の咆哮会心ダメージ追加",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "crit_dmg",
       "target": "team",
       "values": {
@@ -75,7 +81,8 @@
     },
     {
       "id": "ju_fufu_crit_dmg_self_m4",
-      "name": "心象映画M4: 自身会心ダメージ",
+      "name": "自身会心ダメージ",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -87,7 +94,8 @@
     },
     {
       "id": "ju_fufu_chain_dmg_team_m6",
-      "name": "心象映画M6: 連携スキルダメージ追加",
+      "name": "連携スキルダメージ追加",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "chain_dmg_pct",
       "target": "self",
       "values": {
@@ -99,7 +107,8 @@
     },
     {
       "id": "ju_fufu_enemy_stun_dmg_mult",
-      "name": "心象映画1: ブレイク弱体倍率アップ",
+      "name": "ブレイク弱体倍率アップ",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -112,7 +121,8 @@
     },
     {
       "id": "ju_fufu_wengine_daze",
-      "name": "音動機「招福の虎炉」: 与ブレイク値",
+      "name": "与ブレイク値",
+      "source": { "kind": "wengine" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -130,7 +140,8 @@
     },
     {
       "id": "ju_fufu_wengine_fire_dmg_team",
-      "name": "音動機「招福の虎炉」: チーム与ダメージ",
+      "name": "チーム与ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {

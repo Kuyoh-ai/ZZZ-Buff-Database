@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "ben_additional_team_crit_rate",
-      "name": "追加能力: 契約合意(チーム会心率アップ)",
+      "name": "契約合意(チーム会心率アップ)",
+      "source": { "kind": "additional" },
       "stat": "crit_rate",
       "target": "team",
       "values": { "base": 16 },
@@ -12,7 +13,8 @@
     },
     {
       "id": "ben_m4_dmg_self",
-      "name": "心象映画4: 臨機応変(反撃ダメージアップ)",
+      "name": "臨機応変(反撃ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "dmg_pct",
       "target": "self",
       "values": { "base": 0, "m4": 30 },
@@ -21,7 +23,8 @@
     },
     {
       "id": "ben_m6_daze_self",
-      "name": "心象映画6: 野性の闘志(ブレイク値アップ)",
+      "name": "野性の闘志(ブレイク値アップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "daze_pct",
       "target": "self",
       "values": { "base": 0, "m6": 20 },

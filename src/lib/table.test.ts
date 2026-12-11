@@ -9,17 +9,17 @@ const ch: Character = {
 const data: CharacterBuffs = {
   characterId: "a",
   buffs: [
-    { id: "self", name: "s", stat: "crit_rate", target: "self", values: { base: 10 }, sourceUrl: "x" },
-    { id: "team", name: "t", stat: "crit_rate", target: "team", values: { base: 5, m2: 8 }, maxStacks: 2, sourceUrl: "x" },
-    { id: "enemy", name: "e", stat: "enemy_def_down_pct", target: "enemy", values: { base: 20 }, sourceUrl: "x" },
+    { id: "self", name: "s", source: { kind: "core" }, stat: "crit_rate", target: "self", values: { base: 10 }, sourceUrl: "x" },
+    { id: "team", name: "t", source: { kind: "core" }, stat: "crit_rate", target: "team", values: { base: 5, m2: 8 }, maxStacks: 2, sourceUrl: "x" },
+    { id: "enemy", name: "e", source: { kind: "core" }, stat: "enemy_def_down_pct", target: "enemy", values: { base: 20 }, sourceUrl: "x" },
   ],
 };
 const aaData: CharacterBuffs = {
   characterId: "a",
   buffs: [
     ...data.buffs,
-    { id: "aa", name: "追加能力: 契約合意(チーム会心率アップ)", stat: "crit_rate", target: "team", values: { base: 7 }, sourceUrl: "x" },
-    { id: "aa2", name: "完全なる物語(追加能力)-会心ダメージ上昇", stat: "crit_dmg", target: "self", values: { base: 30 }, sourceUrl: "x" },
+    { id: "aa", name: "追加能力: 契約合意(チーム会心率アップ)", source: { kind: "additional" }, stat: "crit_rate", target: "team", values: { base: 7 }, sourceUrl: "x" },
+    { id: "aa2", name: "完全なる物語(追加能力)-会心ダメージ上昇", source: { kind: "additional" }, stat: "crit_dmg", target: "self", values: { base: 30 }, sourceUrl: "x" },
   ],
 };
 
@@ -51,10 +51,15 @@ describe("buildRow", () => {
 });
 
 describe("additionalAbility toggle", () => {
-  it("isAdditionalAbility matches by name anywhere", () => {
+  it("isAdditionalAbility は source.kind で判定する", () => {
     expect(isAdditionalAbility(aaData.buffs[3])).toBe(true);
     expect(isAdditionalAbility(aaData.buffs[4])).toBe(true);
     expect(isAdditionalAbility(aaData.buffs[1])).toBe(false);
+  });
+  it("isAdditionalAbility は name の文字列に依存しない", () => {
+    const base = aaData.buffs[1];
+    expect(isAdditionalAbility({ ...base, name: "会心率アップ", source: { kind: "additional" } })).toBe(true);
+    expect(isAdditionalAbility({ ...base, name: "追加能力: 名前だけ", source: { kind: "core" } })).toBe(false);
   });
   it("included by default and when true", () => {
     for (const setting of [
@@ -87,12 +92,12 @@ describe("属性違いのバフは合算しない", () => {
   const dual: CharacterBuffs = {
     characterId: "a",
     buffs: [
-      { id: "rf", name: "炎耐性", stat: "enemy_res_down_pct", element: "fire", target: "enemy", values: { base: 15 }, sourceUrl: "x" },
-      { id: "ri", name: "氷耐性", stat: "enemy_res_down_pct", element: "ice", target: "enemy", values: { base: 15 }, sourceUrl: "x" },
-      { id: "be", name: "エーテル蓄積", stat: "anomaly_buildup_pct", element: "ether", target: "team", values: { base: 25 }, sourceUrl: "x" },
-      { id: "bn", name: "蓄積", stat: "anomaly_buildup_pct", target: "team", values: { base: 10 }, sourceUrl: "x" },
-      { id: "sf", name: "自炎", stat: "dmg_pct_element", element: "fire", target: "self", values: { base: 20 }, sourceUrl: "x" },
-      { id: "si", name: "自氷", stat: "dmg_pct_element", element: "ice", target: "self", values: { base: 30 }, sourceUrl: "x" },
+      { id: "rf", name: "炎耐性", source: { kind: "core" }, stat: "enemy_res_down_pct", element: "fire", target: "enemy", values: { base: 15 }, sourceUrl: "x" },
+      { id: "ri", name: "氷耐性", source: { kind: "core" }, stat: "enemy_res_down_pct", element: "ice", target: "enemy", values: { base: 15 }, sourceUrl: "x" },
+      { id: "be", name: "エーテル蓄積", source: { kind: "core" }, stat: "anomaly_buildup_pct", element: "ether", target: "team", values: { base: 25 }, sourceUrl: "x" },
+      { id: "bn", name: "蓄積", source: { kind: "core" }, stat: "anomaly_buildup_pct", target: "team", values: { base: 10 }, sourceUrl: "x" },
+      { id: "sf", name: "自炎", source: { kind: "core" }, stat: "dmg_pct_element", element: "fire", target: "self", values: { base: 20 }, sourceUrl: "x" },
+      { id: "si", name: "自氷", source: { kind: "core" }, stat: "dmg_pct_element", element: "ice", target: "self", values: { base: 30 }, sourceUrl: "x" },
     ],
   };
   it("アタッカー未指定: 炎 15 + 氷 15 は 15(ソート値・表示値とも)。効果数は 1", () => {

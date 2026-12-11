@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "lycaon_core_daze_charged",
-      "name": "コアパッシブ: フルメタル・レッグ(ブレイク値アップ)",
+      "name": "フルメタル・レッグ(ブレイク値アップ)",
+      "source": { "kind": "core" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "lycaon_core_ice_res_down",
-      "name": "コアパッシブ: フルメタル・レッグ(氷属性耐性ダウン)",
+      "name": "フルメタル・レッグ(氷属性耐性ダウン)",
+      "source": { "kind": "core" },
       "stat": "enemy_res_down_pct",
       "element": "ice",
       "target": "enemy",
@@ -27,7 +29,8 @@
     },
     {
       "id": "lycaon_core_other_element_dmg_taken",
-      "name": "コアパッシブ: フルメタル・レッグ(氷属性以外の被ダメージ増加)",
+      "name": "フルメタル・レッグ(氷属性以外の被ダメージ増加)",
+      "source": { "kind": "core" },
       "stat": "enemy_dmg_taken_pct",
       "target": "enemy",
       "values": {
@@ -53,7 +56,8 @@
     },
     {
       "id": "lycaon_ex_stun_dmg_multiplier",
-      "name": "追加能力: 優雅なる狩人(ブレイク弱体倍率アップ)",
+      "name": "優雅なる狩人(ブレイク弱体倍率アップ)",
+      "source": { "kind": "additional" },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -64,7 +68,8 @@
     },
     {
       "id": "lycaon_pt_impact_self",
-      "name": "ポテンシャル覚醒: 氷迅(衝撃力アップ)",
+      "name": "氷迅(衝撃力アップ)",
+      "source": { "kind": "potential" },
       "stat": "impact_pct",
       "target": "self",
       "values": {
@@ -82,7 +87,8 @@
     },
     {
       "id": "lycaon_m1_daze",
-      "name": "心象映画1: 満月に備えよ(ブレイク値アップ)",
+      "name": "満月に備えよ(ブレイク値アップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -94,7 +100,8 @@
     },
     {
       "id": "lycaon_m2_energy",
-      "name": "心象映画2: エネルギー還元",
+      "name": "エネルギー還元",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -106,7 +113,8 @@
     },
     {
       "id": "lycaon_m6_self_dmg",
-      "name": "心象映画6: 冷酷な猟人(与ダメージアップ)",
+      "name": "冷酷な猟人(与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -120,7 +128,8 @@
     },
     {
       "id": "lycaon_wengine_restrained_dmg",
-      "name": "音動機 拘縛されし者: 通常攻撃与ダメージアップ",
+      "name": "通常攻撃与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "basic_dmg_pct",
       "target": "self",
       "values": {
@@ -139,7 +148,8 @@
     },
     {
       "id": "lycaon_wengine_restrained_daze",
-      "name": "音動機 拘縛されし者: 通常攻撃ブレイク値アップ",
+      "name": "通常攻撃ブレイク値アップ",
+      "source": { "kind": "wengine" },
       "stat": "daze_pct",
       "target": "self",
       "values": {

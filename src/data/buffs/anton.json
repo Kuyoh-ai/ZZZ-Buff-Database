@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "anton_m1_drill_energy",
-      "name": "心象映画1: ウォーミングアップ(ドリル攻撃時エネルギー回復)",
+      "name": "ウォーミングアップ(ドリル攻撃時エネルギー回復)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "anton_m4_team_crit_rate",
-      "name": "心象映画4: 共に燃えようか!(チーム会心率アップ)",
+      "name": "共に燃えようか!(チーム会心率アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "crit_rate",
       "target": "team",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "anton_m6_crit_dmg_stack",
-      "name": "心象映画6: 極限突破(会心発生時ダメージ上昇)",
+      "name": "極限突破(会心発生時ダメージ上昇)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -41,7 +44,8 @@
     },
     {
       "id": "anton_core_pile_dmg",
-      "name": "コアパッシブ: 兄弟と一つに!(杭打ち攻撃の与ダメージアップ)",
+      "name": "兄弟と一つに!(杭打ち攻撃の与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "basic_dmg_pct",
       "values": {
         "base": 24
@@ -52,7 +56,8 @@
     },
     {
       "id": "anton_core_drill_dmg",
-      "name": "コアパッシブ: 兄弟と一つに!(ドリル攻撃の与ダメージアップ)",
+      "name": "兄弟と一つに!(ドリル攻撃の与ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "dash_dmg_pct",
       "values": {
         "base": 40
@@ -63,7 +68,8 @@
     },
     {
       "id": "anton_wengine_electric_dmg",
-      "name": "音動機「ドリルリグ-レッドシャフト」: 通常/ダッシュ攻撃の電気属性ダメージ",
+      "name": "通常/ダッシュ攻撃の電気属性ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "electric",
       "target": "self",

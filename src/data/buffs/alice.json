@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "alice_core_anomaly_buildup",
-      "name": "コアパッシブ: 物理異常蓄積効率アップ(双虹の剣心)",
+      "name": "物理異常蓄積効率アップ(双虹の剣心)",
+      "source": { "kind": "core" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "alice_core_disorder_dmg_self",
-      "name": "コアパッシブ: 混沌ダメージ倍率アップ(双虹の剣心)",
+      "name": "混沌ダメージ倍率アップ(双虹の剣心)",
+      "source": { "kind": "core" },
       "stat": "disorder_multiplier_pct",
       "target": "self",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "alice_m1_def_down",
-      "name": "心象映画1: 対象防御力ダウン(掌で咲くコエンドロ)",
+      "name": "対象防御力ダウン(掌で咲くコエンドロ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_def_down_pct",
       "target": "enemy",
       "values": {
@@ -39,7 +42,8 @@
     },
     {
       "id": "alice_m2_disorder_dmg",
-      "name": "心象映画2: 物理異常敵への混沌ダメージアップ(剣先のセージ)",
+      "name": "物理異常敵への混沌ダメージアップ(剣先のセージ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "disorder_dmg_pct",
       "target": "self",
       "values": {
@@ -51,7 +55,8 @@
     },
     {
       "id": "alice_m4_res_ignore",
-      "name": "心象映画4: 物理耐性無視(唇に残るローズマリー)",
+      "name": "物理耐性無視(唇に残るローズマリー)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "enemy_res_down_pct",
       "element": "physical",
       "target": "self",
@@ -64,7 +69,8 @@
     },
     {
       "id": "alice_wengine_anomaly_mastery",
-      "name": "音動機「十面百錬の星」: 異常掌握アップ",
+      "name": "異常掌握アップ",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_mastery",
       "target": "self",
       "values": {
@@ -81,7 +87,8 @@
     },
     {
       "id": "alice_wengine_physical_dmg",
-      "name": "音動機「十面百錬の星」: 物理ダメージアップ",
+      "name": "物理ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "physical",
       "target": "self",

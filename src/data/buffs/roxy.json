@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "roxy_core_atk_flat",
-      "name": "コアパッシブ: 熱夜のエンブレイス(自身攻撃力アップ)",
+      "name": "熱夜のエンブレイス(自身攻撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "roxy_core_impact_flat",
-      "name": "コアパッシブ: 熱夜のエンブレイス(自身衝撃力アップ)",
+      "name": "熱夜のエンブレイス(自身衝撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "impact_flat",
       "target": "self",
       "values": {
@@ -25,7 +27,8 @@
     },
     {
       "id": "roxy_core_team_crit_dmg",
-      "name": "コアパッシブ: 熱夜のエンブレイス(チーム会心ダメージアップ)",
+      "name": "熱夜のエンブレイス(チーム会心ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "team",
       "values": {
@@ -37,7 +40,8 @@
     },
     {
       "id": "roxy_core_armorer_sharp_crit_dmg",
-      "name": "コアパッシブ: 熱夜のエンブレイス(鋭御メンバー暴傷ダメージアップ)",
+      "name": "熱夜のエンブレイス(鋭御メンバー暴傷ダメージアップ)",
+      "source": { "kind": "core" },
       "stat": "sharp_crit_dmg",
       "target": "team",
       "condition": {
@@ -54,7 +58,8 @@
     },
     {
       "id": "roxy_add_ability_dmg_self",
-      "name": "追加能力: 合金の心臓(自身与ダメージアップ)",
+      "name": "合金の心臓(自身与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -65,7 +70,8 @@
     },
     {
       "id": "roxy_add_ability_stun_multiplier",
-      "name": "追加能力: 合金の心臓(敵ブレイク弱体倍率アップ)",
+      "name": "合金の心臓(敵ブレイク弱体倍率アップ)",
+      "source": { "kind": "additional" },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -76,7 +82,8 @@
     },
     {
       "id": "roxy_add_ability_enemy_dmg_taken",
-      "name": "追加能力: 合金の心臓(風化中の敵被ダメージ増加)",
+      "name": "合金の心臓(風化中の敵被ダメージ増加)",
+      "source": { "kind": "additional" },
       "stat": "enemy_dmg_taken_pct",
       "target": "enemy",
       "values": {
@@ -87,7 +94,8 @@
     },
     {
       "id": "roxy_add_ability_energy",
-      "name": "追加能力: 合金の心臓(入場時エネルギー回復)",
+      "name": "合金の心臓(入場時エネルギー回復)",
+      "source": { "kind": "additional" },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -98,7 +106,8 @@
     },
     {
       "id": "roxy_add_ability_anomaly_buildup",
-      "name": "追加能力: 合金の心臓(自身状態異常蓄積効率アップ)",
+      "name": "合金の心臓(自身状態異常蓄積効率アップ)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -110,7 +119,8 @@
     },
     {
       "id": "roxy_wengine_crit_rate",
-      "name": "音動機 緋月の銀棺: 会心率アップ",
+      "name": "会心率アップ",
+      "source": { "kind": "wengine" },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -128,7 +138,8 @@
     },
     {
       "id": "roxy_wengine_wind_res_ignore",
-      "name": "音動機 緋月の銀棺: 風属性耐性無視",
+      "name": "風属性耐性無視",
+      "source": { "kind": "wengine" },
       "stat": "enemy_res_down_pct",
       "element": "wind",
       "target": "self",
@@ -147,7 +158,8 @@
     },
     {
       "id": "roxy_wengine_ex_daze",
-      "name": "音動機 緋月の銀棺: 強化特殊スキルのブレイク値アップ",
+      "name": "強化特殊スキルのブレイク値アップ",
+      "source": { "kind": "wengine" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -165,7 +177,8 @@
     },
     {
       "id": "roxy_wengine_team_dmg",
-      "name": "音動機 緋月の銀棺: 他メンバー与ダメージアップ",
+      "name": "他メンバー与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "condition": {
@@ -187,7 +200,8 @@
     },
     {
       "id": "roxy_m1_enemy_res_ignore_all",
-      "name": "心象映画1: 万能使用人(全属性ダメージ耐性ダウン)",
+      "name": "万能使用人(全属性ダメージ耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -200,7 +214,8 @@
     },
     {
       "id": "roxy_m1_crit_dmg",
-      "name": "心象映画1: 万能使用人(自身会心ダメージアップ)",
+      "name": "万能使用人(自身会心ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -212,7 +227,8 @@
     },
     {
       "id": "roxy_m2_ex_daze",
-      "name": "心象映画2: 定時は神話(強化特殊スキルのブレイク値アップ)",
+      "name": "定時は神話(強化特殊スキルのブレイク値アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -224,7 +240,8 @@
     },
     {
       "id": "roxy_m2_stun_multiplier",
-      "name": "心象映画2: 定時は神話(敵ブレイク弱体倍率アップ)",
+      "name": "定時は神話(敵ブレイク弱体倍率アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -236,7 +253,8 @@
     },
     {
       "id": "roxy_m4_ult_dmg",
-      "name": "心象映画4: R.I.P.(終結スキルの与ダメージアップ)",
+      "name": "R.I.P.(終結スキルの与ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "ult_dmg_pct",
       "target": "self",
       "values": {
@@ -248,7 +266,8 @@
     },
     {
       "id": "roxy_m4_ult_daze",
-      "name": "心象映画4: R.I.P.(終結スキルのブレイク値アップ)",
+      "name": "R.I.P.(終結スキルのブレイク値アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -260,7 +279,8 @@
     },
     {
       "id": "roxy_m6_wind_res_ignore",
-      "name": "心象映画6: 永遠と自動絡繰人形(風属性耐性無視)",
+      "name": "永遠と自動絡繰人形(風属性耐性無視)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "enemy_res_down_pct",
       "element": "wind",
       "target": "self",

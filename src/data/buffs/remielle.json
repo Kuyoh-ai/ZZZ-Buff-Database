@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "remielle_additional_team_atk",
-      "name": "追加能力:異常メンバー数に応じたチーム攻撃力上昇",
+      "name": "異常メンバー数に応じたチーム攻撃力上昇",
+      "source": { "kind": "additional" },
       "stat": "atk_flat",
       "target": "team",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "remielle_m1_enemy_res_ignore",
-      "name": "M1:耀変ダメージの全属性耐性無視",
+      "name": "耀変ダメージの全属性耐性無視",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "self",
       "values": {
@@ -26,7 +28,8 @@
     },
     {
       "id": "remielle_m2_anomaly_member_def_down",
-      "name": "M2:幻色状態の敵への異常メンバー防御無視",
+      "name": "幻色状態の敵への異常メンバー防御無視",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_def_down_pct",
       "target": "team",
       "condition": {
@@ -43,7 +46,8 @@
     },
     {
       "id": "remielle_additional_daze",
-      "name": "追加能力:相転時流状態でのブレイク値上昇",
+      "name": "相転時流状態でのブレイク値上昇",
+      "source": { "kind": "additional" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -54,7 +58,8 @@
     },
     {
       "id": "remielle_additional_team_anomaly_buildup",
-      "name": "追加能力:幻色効果中のメンバー全員の状態異常蓄積効率上昇",
+      "name": "幻色効果中のメンバー全員の状態異常蓄積効率上昇",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "team",
       "values": {
@@ -65,7 +70,8 @@
     },
     {
       "id": "remielle_ex_team_dmg_pct",
-      "name": "特殊スキル:相転時流移行時のメンバー全員与ダメージ上昇",
+      "name": "相転時流移行時のメンバー全員与ダメージ上昇(特殊スキル)",
+      "source": { "kind": "skill" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -77,7 +83,8 @@
     },
     {
       "id": "remielle_m1_team_anomaly_dmg",
-      "name": "M1:相転時流中の他メンバーの属性異常ダメージ上昇",
+      "name": "相転時流中の他メンバーの属性異常ダメージ上昇",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "anomaly_dmg_pct",
       "target": "team",
       "condition": {
@@ -92,7 +99,8 @@
     },
     {
       "id": "remielle_m1_decibel",
-      "name": "M1:支援スキル発動時のデシベル獲得",
+      "name": "支援スキル発動時のデシベル獲得",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "decibel_gain",
       "target": "self",
       "values": {
@@ -104,7 +112,8 @@
     },
     {
       "id": "remielle_wengine_anomaly_proficiency",
-      "name": "音動機:異常マスタリー上昇",
+      "name": "異常マスタリー上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_proficiency",
       "target": "self",
       "values": {
@@ -122,7 +131,8 @@
     },
     {
       "id": "remielle_wengine_anomaly_dmg",
-      "name": "音動機:昇華反応発動時の状態異常ダメージ上昇",
+      "name": "昇華反応発動時の状態異常ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_dmg_pct",
       "target": "self",
       "values": {
@@ -141,7 +151,8 @@
     },
     {
       "id": "remielle_wengine_team_dmg_pct",
-      "name": "音動機:昇華反応発動時のメンバー全員与ダメージ上昇",
+      "name": "昇華反応発動時のメンバー全員与ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {

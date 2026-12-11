@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "burnice_core_ex_dmg_from_mastery",
-      "name": "コアパッシブ: スペシャルフューエル(異常マスタリーによる「エンバー」与ダメージ上昇)",
+      "name": "スペシャルフューエル(異常マスタリーによる「エンバー」与ダメージ上昇)",
+      "source": { "kind": "core" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -19,7 +20,8 @@
     },
     {
       "id": "burnice_additional_anomaly_buildup_self",
-      "name": "追加能力: 燃え広がる小火(自身の炎属性状態異常蓄積値アップ)",
+      "name": "燃え広がる小火(自身の炎属性状態異常蓄積値アップ)",
+      "source": { "kind": "additional" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -30,7 +32,8 @@
     },
     {
       "id": "burnice_m1_anomaly_buildup",
-      "name": "心象映画1: 一心同火(「エンバー」状態異常蓄積値アップ)",
+      "name": "一心同火(「エンバー」状態異常蓄積値アップ)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": {
@@ -42,7 +45,8 @@
     },
     {
       "id": "burnice_m2_team_pen_ratio",
-      "name": "心象映画2: お値段そのまま増量フェア(味方の貫通率アップ)",
+      "name": "お値段そのまま増量フェア(味方の貫通率アップ)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "pen_ratio",
       "target": "team",
       "values": {
@@ -56,7 +60,8 @@
     },
     {
       "id": "burnice_m4_ex_assist_crit_rate_self",
-      "name": "心象映画4: 燃料マシマシ(強化特殊/支援攻撃の会心率アップ)",
+      "name": "燃料マシマシ(強化特殊/支援攻撃の会心率アップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -68,7 +73,8 @@
     },
     {
       "id": "burnice_m6_res_down_fire_self",
-      "name": "心象映画6: 火遊びのお誘い(炎属性耐性無視)",
+      "name": "火遊びのお誘い(炎属性耐性無視)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "enemy_res_down_pct",
       "element": "fire",
       "target": "self",
@@ -81,7 +87,8 @@
     },
     {
       "id": "burnice_potential_anomaly_mastery_self",
-      "name": "ポテンシャル覚醒: 熱狂パーティー(異常掌握アップ)",
+      "name": "熱狂パーティー(異常掌握アップ)",
+      "source": { "kind": "potential" },
       "stat": "anomaly_mastery",
       "target": "self",
       "values": {
@@ -99,7 +106,8 @@
     },
     {
       "id": "burnice_potential_dmg_self",
-      "name": "ポテンシャル覚醒: 熱狂パーティー(与ダメージアップ)",
+      "name": "熱狂パーティー(与ダメージアップ)",
+      "source": { "kind": "potential" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -117,7 +125,8 @@
     },
     {
       "id": "burnice_wengine_dmg_self",
-      "name": "専用音動機「バーニング・シェイカー」: 与ダメージアップ",
+      "name": "与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "self",
       "values": {
@@ -137,7 +146,8 @@
     },
     {
       "id": "burnice_wengine_energy_regen_offfield",
-      "name": "専用音動機「バーニング・シェイカー」: 控え時エネルギー自動回復",
+      "name": "控え時エネルギー自動回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "values": {
@@ -155,7 +165,8 @@
     },
     {
       "id": "burnice_wengine_anomaly_mastery_self",
-      "name": "専用音動機「バーニング・シェイカー」: 異常マスタリーアップ",
+      "name": "異常マスタリーアップ",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_mastery",
       "target": "self",
       "values": {

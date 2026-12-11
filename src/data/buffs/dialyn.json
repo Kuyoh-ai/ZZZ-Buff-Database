@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "dialyn_core_impact",
-      "name": "コアスキル:衝撃力上昇(開幕会心率依存)",
+      "name": "衝撃力上昇(開幕会心率依存)",
+      "source": { "kind": "core" },
       "stat": "impact_flat",
       "target": "self",
       "condition": {},
@@ -17,7 +18,8 @@
     },
     {
       "id": "dialyn_core_stun_dmg_multiplier",
-      "name": "コアスキル:悪質クレーム(ブレイク弱体倍率上昇)",
+      "name": "悪質クレーム(ブレイク弱体倍率上昇)",
+      "source": { "kind": "core" },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "condition": {},
@@ -31,7 +33,8 @@
     },
     {
       "id": "dialyn_additional_ex_crit_dmg",
-      "name": "追加能力:強化特殊スキル会心ダメージ上昇",
+      "name": "強化特殊スキル会心ダメージ上昇",
+      "source": { "kind": "additional" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -44,7 +47,8 @@
     },
     {
       "id": "dialyn_additional_team_dmg",
-      "name": "追加能力:好評の嵐(全員与ダメージ上昇)",
+      "name": "好評の嵐(全員与ダメージ上昇)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "team",
       "condition": {},
@@ -58,7 +62,8 @@
     },
     {
       "id": "dialyn_m1_res_ignore",
-      "name": "心象映画1:好評の嵐中の敵耐性無視",
+      "name": "好評の嵐中の敵耐性無視",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "team",
       "condition": {},
@@ -73,7 +78,8 @@
     },
     {
       "id": "dialyn_m2_stun_dmg_multiplier",
-      "name": "心象映画2:悪質クレーム対象ブレイク弱体倍率追加上昇",
+      "name": "悪質クレーム対象ブレイク弱体倍率追加上昇",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "condition": {},
@@ -88,7 +94,8 @@
     },
     {
       "id": "dialyn_m2_team_dmg_vs_complaint",
-      "name": "心象映画2: 「悪質クレーム」付与敵への与ダメージアップ",
+      "name": "「悪質クレーム」付与敵への与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "dmg_pct",
       "target": "enemy",
       "condition": {},
@@ -103,7 +110,8 @@
     },
     {
       "id": "dialyn_m4_energy",
-      "name": "心象映画4:入場時エネルギー回復",
+      "name": "入場時エネルギー回復",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "energy_gain_flat",
       "target": "self",
       "condition": {},
@@ -118,7 +126,8 @@
     },
     {
       "id": "dialyn_m4_atk",
-      "name": "心象映画4:好評の嵐中の攻撃力上昇",
+      "name": "好評の嵐中の攻撃力上昇",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "atk_flat",
       "target": "self",
       "condition": {},
@@ -133,7 +142,8 @@
     },
     {
       "id": "dialyn_wengine_daze",
-      "name": "専用音動機:昨夜からの着信(ブレイク値上昇)",
+      "name": "昨夜からの着信(ブレイク値上昇)",
+      "source": { "kind": "wengine" },
       "stat": "daze_pct",
       "target": "self",
       "condition": {
@@ -158,7 +168,8 @@
     },
     {
       "id": "dialyn_wengine_crit_dmg",
-      "name": "専用音動機:昨夜からの着信(全員会心ダメージ上昇)",
+      "name": "昨夜からの着信(全員会心ダメージ上昇)",
+      "source": { "kind": "wengine" },
       "stat": "crit_dmg",
       "target": "team",
       "condition": {},
@@ -179,7 +190,8 @@
     },
     {
       "id": "dialyn_wengine_energy_regen",
-      "name": "専用音動機:昨夜からの着信(控え時エネルギー回復)",
+      "name": "昨夜からの着信(控え時エネルギー回復)",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "condition": {},

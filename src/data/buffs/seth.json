@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "seth_core_anomaly_proficiency",
-      "name": "コアパッシブ: 守護者(被シールド者の異常マスタリー上昇)",
+      "name": "守護者(被シールド者の異常マスタリー上昇)",
+      "source": { "kind": "core" },
       "stat": "anomaly_proficiency",
       "target": "team",
       "values": { "base": 100 },
@@ -13,7 +14,8 @@
     },
     {
       "id": "seth_ex_anomaly_buildup_res_down",
-      "name": "追加能力: 意気揚々(敵異常蓄積耐性ダウン)",
+      "name": "意気揚々(敵異常蓄積耐性ダウン)",
+      "source": { "kind": "additional" },
       "stat": "enemy_anomaly_buildup_res_down_pct",
       "target": "enemy",
       "values": { "base": 20 },
@@ -23,7 +25,8 @@
     },
     {
       "id": "seth_m2_anomaly_buildup",
-      "name": "心象映画2: 若気の至り(電気異常蓄積値上昇)",
+      "name": "若気の至り(電気異常蓄積値上昇)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": { "base": 0, "m2": 35 },
@@ -32,7 +35,8 @@
     },
     {
       "id": "seth_m4_daze",
-      "name": "心象映画4: 初心(ブレイク値上昇)",
+      "name": "初心(ブレイク値上昇)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "daze_pct",
       "target": "self",
       "values": { "base": 0, "m4": 25 },
@@ -41,7 +45,8 @@
     },
     {
       "id": "seth_m6_crit_dmg",
-      "name": "心象映画6: 理想主義(会心ダメージ上昇)",
+      "name": "理想主義(会心ダメージ上昇)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_dmg",
       "target": "self",
       "values": { "base": 0, "m6": 60 },
@@ -50,7 +55,8 @@
     },
     {
       "id": "seth_wengine_energy_regen",
-      "name": "音動機「Peacekeeper - Specialized」: エネルギー自動回復",
+      "name": "エネルギー自動回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "values": { "base": 0 },
@@ -60,7 +66,8 @@
     },
     {
       "id": "seth_wengine_anomaly_buildup",
-      "name": "音動機「Peacekeeper - Specialized」: 異常蓄積効率上昇",
+      "name": "異常蓄積効率上昇",
+      "source": { "kind": "wengine" },
       "stat": "anomaly_buildup_pct",
       "target": "self",
       "values": { "base": 0 },

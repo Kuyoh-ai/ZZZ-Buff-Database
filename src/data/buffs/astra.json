@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "astra_core_atk_swap",
-      "name": "コアパッシブ: アンダンテ・カンタービレ(自身の攻撃力アップ)",
+      "name": "アンダンテ・カンタービレ(自身の攻撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "astra_core_atk_swap_in",
-      "name": "コアパッシブ: アンダンテ・カンタービレ(出場メンバーの攻撃力アップ)",
+      "name": "アンダンテ・カンタービレ(出場メンバーの攻撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "next_swap_in",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "astra_m1_enemy_res_down",
-      "name": "心象映画1: 十二平均律(全属性耐性ダウン)",
+      "name": "十二平均律(全属性耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -41,7 +44,8 @@
     },
     {
       "id": "astra_m2_atk_swap_bonus",
-      "name": "心象映画2: 欲張りの芸術(攻撃力アップ量追加)",
+      "name": "欲張りの芸術(攻撃力アップ量追加)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "atk_flat",
       "target": "self",
       "values": {
@@ -53,7 +57,8 @@
     },
     {
       "id": "astra_m2_atk_swap_bonus_in",
-      "name": "心象映画2: 欲張りの芸術(攻撃力アップ量追加)",
+      "name": "欲張りの芸術(攻撃力アップ量追加)",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "atk_flat",
       "target": "next_swap_in",
       "values": {
@@ -65,7 +70,8 @@
     },
     {
       "id": "astra_m6_crit_rate",
-      "name": "心象映画6: 私たちが世界(会心率アップ)",
+      "name": "私たちが世界(会心率アップ)",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "crit_rate",
       "target": "self",
       "values": {
@@ -77,7 +83,8 @@
     },
     {
       "id": "astra_wengine_team_dmg",
-      "name": "専用音動機「優美のヴァニティ」: チーム与ダメージアップ",
+      "name": "チーム与ダメージアップ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -97,7 +104,8 @@
     },
     {
       "id": "astra_wengine_energy",
-      "name": "専用音動機「優美のヴァニティ」: エネルギー回復",
+      "name": "エネルギー回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {

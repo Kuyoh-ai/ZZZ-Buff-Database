@@ -41,10 +41,30 @@ export const CharacterSchema = z.object({
 
 const num = z.number().nullable().optional();
 
+export const BUFF_SOURCE_KINDS = ["core", "additional", "mindscape", "wengine", "potential", "skill"] as const;
+
+export const BuffSourceSchema = z.object({
+  kind: z.enum(BUFF_SOURCE_KINDS),
+  level: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]).optional(),
+});
+
+/** name に残してはいけない出所の接頭辞(表示時に source から付けるため) */
+export const SOURCE_PREFIX_IN_NAME = /^(?:コアパッシブ|コアスキル|追加能力|心象映画|M[1-6]|ポテンシャル|専用音動機|音動機)|[(（](?:コアスキル|追加能力|専用音動機|M[1-6])[)）]/;
+
+/** values で最初に値(null 以外)を持つ心象映画の段階。base 以外に無ければ null */
+export function firstMindscapeLevel(values: Record<string, number | null | undefined>): number | null {
+  for (let i = 1; i <= 6; i++) {
+    const v = values[`m${i}`];
+    if (v !== undefined && v !== null) return i;
+  }
+  return null;
+}
+
 export const BuffSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9_]+$/),
     name: z.string().min(1),
+    source: BuffSourceSchema,
     stat: z.string().refine((s) => STAT_KEYS.includes(s), { message: "unknown stat key" }),
     element: ElementSchema.optional(),
     target: z.enum(["self", "team", "enemy", "next_swap_in", "active", "bench"]),
@@ -76,6 +96,21 @@ export const BuffSchema = z
   .superRefine((b, ctx) => {
     if (STAT_BY_KEY[b.stat]?.elemental && !b.element) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: `stat ${b.stat} requires element` });
+    }
+    // 出所(source)とフィールドの整合
+    const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["source"], message });
+    const { kind, level } = b.source;
+    if (kind === "mindscape") {
+      const first = firstMindscapeLevel(b.values);
+      if (level === undefined) issue("source.kind = mindscape requires level");
+      else if (b.values.base !== 0 || first !== level) issue(`mindscape level ${level} must match values (base must be 0 and m${level} the first stage with a value; got base ${b.values.base}, first m${first})`);
+    } else if (level !== undefined) {
+      issue(`source.level is only for mindscape (kind = ${kind})`);
+    }
+    if (kind === "potential" && !b.potential) issue("source.kind = potential requires potential values");
+    if ((kind === "wengine") !== !!b.wengine) issue(kind === "wengine" ? "source.kind = wengine requires wengine values" : `wengine values require source.kind = wengine (got ${kind})`);
+    if (SOURCE_PREFIX_IN_NAME.test(b.name)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["name"], message: `name must not contain the source prefix (it is generated from source): ${b.name}` });
     }
   });
 

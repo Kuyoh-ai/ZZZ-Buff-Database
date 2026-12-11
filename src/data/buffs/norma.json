@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "norma_core_crit_dmg",
-      "name": "コアパッシブ「精密誘導」会心ダメージ上昇",
+      "name": "会心ダメージ上昇(精密誘導)",
+      "source": { "kind": "core" },
       "stat": "crit_dmg",
       "target": "self",
       "values": {
@@ -14,7 +15,8 @@
     },
     {
       "id": "norma_core_daze_pct",
-      "name": "コアパッシブ「精密誘導」ブレイク値上昇",
+      "name": "ブレイク値上昇(精密誘導)",
+      "source": { "kind": "core" },
       "stat": "daze_pct",
       "target": "self",
       "values": {
@@ -25,7 +27,8 @@
     },
     {
       "id": "norma_core_atk_from_sheer_force",
-      "name": "コアパッシブ「精密誘導」透徹力依存攻撃力上昇",
+      "name": "透徹力依存攻撃力上昇(精密誘導)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "self",
       "values": {
@@ -36,7 +39,8 @@
     },
     {
       "id": "norma_advantage_stun_mult",
-      "name": "追加能力「数的優位性」技術格差によるブレイク弱体倍率上昇",
+      "name": "技術格差によるブレイク弱体倍率上昇(数的優位性)",
+      "source": { "kind": "additional" },
       "stat": "enemy_stun_dmg_multiplier",
       "target": "enemy",
       "values": {
@@ -49,7 +53,8 @@
     },
     {
       "id": "norma_nannana_self_atk",
-      "name": "追加能力: 数的優位性(「ンナンナ弾幕」中の自身攻撃力アップ)",
+      "name": "数的優位性(「ンナンナ弾幕」中の自身攻撃力アップ)",
+      "source": { "kind": "additional" },
       "stat": "atk_flat",
       "target": "self",
       "values": {
@@ -60,7 +65,8 @@
     },
     {
       "id": "norma_nannana_team_dmg",
-      "name": "追加能力: 数的優位性(「ンナンナ弾幕」中のチーム与ダメージアップ)",
+      "name": "数的優位性(「ンナンナ弾幕」中のチーム与ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {
@@ -71,7 +77,8 @@
     },
     {
       "id": "norma_m1_res_down_all",
-      "name": "M1: 全属性耐性ダウン",
+      "name": "全属性耐性ダウン",
+      "source": { "kind": "mindscape", "level": 1 },
       "stat": "enemy_res_ignore_all_pct",
       "target": "enemy",
       "values": {
@@ -84,7 +91,8 @@
     },
     {
       "id": "norma_m2_energy_regen",
-      "name": "M2 ハットトリック発動時エネルギー回復",
+      "name": "ハットトリック発動時エネルギー回復",
+      "source": { "kind": "mindscape", "level": 2 },
       "stat": "energy_gain_flat",
       "target": "self",
       "values": {
@@ -96,7 +104,8 @@
     },
     {
       "id": "norma_m4_decibel_gain",
-      "name": "M4 デシベル値回復",
+      "name": "デシベル値回復",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "decibel_gain",
       "target": "self",
       "values": {
@@ -108,7 +117,8 @@
     },
     {
       "id": "norma_m4_decibel_gain_partner",
-      "name": "M4 デシベル値回復(連携スキルを発動した対応メンバー)",
+      "name": "デシベル値回復(連携スキルを発動した対応メンバー)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "decibel_gain",
       "target": "next_swap_in",
       "values": {
@@ -120,7 +130,8 @@
     },
     {
       "id": "norma_wengine_impact",
-      "name": "音動機「エースのオトモ」衝撃力上昇",
+      "name": "衝撃力上昇",
+      "source": { "kind": "wengine" },
       "stat": "impact_flat",
       "target": "self",
       "values": {
@@ -138,7 +149,8 @@
     },
     {
       "id": "norma_wengine_enemy_fire_res_ignore",
-      "name": "音動機「エースのオトモ」炎属性耐性無視",
+      "name": "炎属性耐性無視",
+      "source": { "kind": "wengine" },
       "stat": "enemy_res_down_pct",
       "element": "fire",
       "target": "self",
@@ -157,7 +169,8 @@
     },
     {
       "id": "norma_wengine_offfield_energy_regen",
-      "name": "音動機「エースのオトモ」控え時エネルギー自動回復",
+      "name": "控え時エネルギー自動回復",
+      "source": { "kind": "wengine" },
       "stat": "energy_regen",
       "target": "self",
       "values": {
@@ -175,7 +188,8 @@
     },
     {
       "id": "norma_wengine_team_dmg",
-      "name": "音動機「エースのオトモ」強化特殊スキル発動時チーム与ダメージ上昇",
+      "name": "強化特殊スキル発動時チーム与ダメージ上昇",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct",
       "target": "team",
       "values": {

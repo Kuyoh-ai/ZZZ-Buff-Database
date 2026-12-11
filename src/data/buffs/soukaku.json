@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "soukaku_core_self_atk",
-      "name": "コアパッシブ: 刃旗激励(自身攻撃力アップ)",
+      "name": "刃旗激励(自身攻撃力アップ)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "self",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "soukaku_core_atk_swap_in",
-      "name": "コアパッシブ: 刃旗激励(交代した出場メンバーへの攻撃力引き継ぎ)",
+      "name": "刃旗激励(交代した出場メンバーへの攻撃力引き継ぎ)",
+      "source": { "kind": "core" },
       "stat": "atk_flat",
       "target": "next_swap_in",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "soukaku_ex_team_ice_dmg",
-      "name": "追加能力: ケータリングセット(チーム氷属性ダメージアップ)",
+      "name": "ケータリングセット(チーム氷属性ダメージアップ)",
+      "source": { "kind": "additional" },
       "stat": "dmg_pct_element",
       "element": "ice",
       "target": "team",
@@ -40,7 +43,8 @@
     },
     {
       "id": "soukaku_m4_ice_res_down",
-      "name": "心象映画4: 低体温症(氷属性耐性ダウン)",
+      "name": "低体温症(氷属性耐性ダウン)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "enemy_res_down_pct",
       "element": "ice",
       "target": "enemy",
@@ -54,7 +58,8 @@
     },
     {
       "id": "soukaku_m6_basic_dmg",
-      "name": "心象映画6: 強化された通常攻撃の与ダメージアップ",
+      "name": "強化された通常攻撃の与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "basic_dmg_pct",
       "values": {
         "base": 0,
@@ -66,7 +71,8 @@
     },
     {
       "id": "soukaku_m6_dash_dmg",
-      "name": "心象映画6: 強化されたダッシュ攻撃の与ダメージアップ",
+      "name": "強化されたダッシュ攻撃の与ダメージアップ",
+      "source": { "kind": "mindscape", "level": 6 },
       "stat": "dash_dmg_pct",
       "values": {
         "base": 0,
@@ -78,7 +84,8 @@
     },
     {
       "id": "soukaku_wengine_ice_dmg",
-      "name": "音動機「恥じらう悪面」: 氷属性ダメージ",
+      "name": "氷属性ダメージ",
+      "source": { "kind": "wengine" },
       "stat": "dmg_pct_element",
       "element": "ice",
       "target": "self",
@@ -97,7 +104,8 @@
     },
     {
       "id": "soukaku_wengine_team_atk",
-      "name": "音動機「恥じらう悪面」: チーム攻撃力アップ",
+      "name": "チーム攻撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "atk_pct",
       "target": "team",
       "maxStacks": 4,

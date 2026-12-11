@@ -30,9 +30,9 @@ export interface Row {
   buffCount: number;
 }
 
-/** 追加能力由来のバフか(name に「追加能力」を含む) */
+/** 追加能力由来のバフか */
 export function isAdditionalAbility(buff: Buff): boolean {
-  return buff.name.includes("追加能力");
+  return buff.source.kind === "additional";
 }
 
 export function buildRow(

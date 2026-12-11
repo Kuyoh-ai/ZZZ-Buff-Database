@@ -3,7 +3,8 @@
   "buffs": [
     {
       "id": "lucy_ex_atk_flat_team",
-      "name": "強化特殊スキル: ホームラン!(かっとばせ!によるチーム攻撃力アップ)",
+      "name": "ホームラン!(かっとばせ!によるチーム攻撃力アップ / 強化特殊スキル)",
+      "source": { "kind": "skill" },
       "stat": "atk_flat",
       "target": "team",
       "values": {
@@ -15,7 +16,8 @@
     },
     {
       "id": "lucy_m4_team_crit_dmg",
-      "name": "心象映画4: 無法試合(かっとばせ!状態の会心ダメージアップ)",
+      "name": "無法試合(かっとばせ!状態の会心ダメージアップ)",
+      "source": { "kind": "mindscape", "level": 4 },
       "stat": "crit_dmg",
       "target": "team",
       "values": {
@@ -27,7 +29,8 @@
     },
     {
       "id": "lucy_wengine_team_atk",
-      "name": "音動機「喧嘩腰のボンバルダム」: チーム攻撃力アップ",
+      "name": "チーム攻撃力アップ",
+      "source": { "kind": "wengine" },
       "stat": "atk_pct",
       "target": "team",
       "maxStacks": 4,
