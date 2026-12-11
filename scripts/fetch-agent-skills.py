@@ -4,6 +4,8 @@
 #   --cache: <dir>/<id>.json(entry_page の data.page)があれば再利用し、無ければ取得して保存する
 #   --only : 指定キャラのみ処理 / --out: 出力先ディレクトリ(既定 src/data/skills)
 #   HoYoWiki の転記ミスは等差数列(Lv1〜16)への当てはめで補正し、補正内容を corrected に記録する。
+#   行の id は出力先の既存ファイルから (タブ名, 見出し, 元のラベル, 同じ組の何番目か) で引き継ぐ。新しい行は未使用の番号を受け取り、
+#   既存の id が別の行を指すことはない(保存済みのパーティの行 id が変わらないように)。消えた行の id は最後に一覧表示する。
 import sys, os, io, json, re, time, html, argparse
 import urllib.request
 
@@ -175,8 +177,38 @@ def norm16(vals, rep, ctx):
     return vals
 
 
+def load_prev_ids(cid):
+    """出力先の既存ファイルから (group, heading, rawLabel, 出現順) -> id の対応を作る"""
+    fn = os.path.join(args.out, f"{cid}.json")
+    if not os.path.exists(fn):
+        return {}
+    prev, seen = {}, {}
+    for e in json.load(open(fn, encoding="utf8"))["skills"]:
+        base = (e["group"], e["heading"], e["rawLabel"])
+        seen[base] = seen.get(base, 0) + 1
+        prev[base + (seen[base],)] = e["id"]
+    return prev
+
+
 def build(cid, info, pg, rep):
     skills, n = [], 0
+    prev = load_prev_ids(cid)
+    used = set(prev.values())
+    next_no = max([int(re.search(r"_s(\d+)$", i).group(1)) for i in used] or [0])
+    seen = {}
+
+    def assign_id(group, heading, raw):
+        nonlocal next_no
+        base = (group, heading, raw)
+        seen[base] = seen.get(base, 0) + 1
+        old = prev.get(base + (seen[base],))
+        if old:
+            return old
+        next_no += 1
+        new = f"{cid}_s{next_no:02d}"
+        rep["new_ids"].append(f"{new} = {group} / {heading} / {raw}")
+        return new
+
     for gtitle, rows in talent_groups(pg):
         heading = ""
         entries = []  # (heading, dazekey, entry)
@@ -204,7 +236,7 @@ def build(cid, info, pg, rep):
                 label = re.sub(r"ダメージ倍率$", "", key).strip() or (heading.split("：", 1)[-1] if heading else gtitle)
                 kind, _ = kind_of(gtitle, heading)
                 e = {
-                    "id": f"{cid}_s{n:02d}", "group": gtitle, "heading": heading, "kind": kind,
+                    "id": assign_id(gtitle, heading, key) if prev else f"{cid}_s{n:02d}", "group": gtitle, "heading": heading, "kind": kind,
                     "label": label, "rawLabel": key, "dmg": fixed,
                 }
                 eh = element_hint(key, heading)
@@ -228,6 +260,8 @@ def build(cid, info, pg, rep):
                         break
     order = ["id", "group", "heading", "kind", "label", "rawLabel", "dmg", "daze", "elementHint", "corrected", "note"]
     skills = [{k: e[k] for k in order if k in e} for e in skills]
+    kept = {e["id"] for e in skills}
+    rep["removed_ids"].extend(f"{i} = {' / '.join(k[:3])}" for k, i in prev.items() if i not in kept)
     return {
         "characterId": cid, "nameJa": info["nameJa"], "entryId": info["entryId"],
         "sourceUrl": f"https://wiki.hoyolab.com/pc/zzz/entry/{info['entryId']}?lang=ja-jp",
@@ -237,7 +271,7 @@ def build(cid, info, pg, rep):
 
 stats = json.load(open(os.path.join(ROOT, "src/data/agent_stats.json"), encoding="utf8"))
 os.makedirs(args.out, exist_ok=True)
-rep = {"corrected": [], "irregular": [], "unparsable": [], "nulls": [], "badlen": [], "dropped": []}
+rep = {"corrected": [], "irregular": [], "unparsable": [], "nulls": [], "badlen": [], "dropped": [], "new_ids": [], "removed_ids": []}
 kinds, total, files = {}, 0, 0
 review = []
 for cid, info in stats.items():
@@ -263,6 +297,7 @@ for title, lst in (
     ("irregular rows", rep["irregular"]), ("unparsable values", rep["unparsable"]),
     ("rows with nulls", rep["nulls"]), ("dropped all-null rows", rep["dropped"]), ("bad length", rep["badlen"]),
     ("headings in other/core", sorted(set(review))),
+    ("new row ids (既存ファイルに無かった行)", rep["new_ids"]), ("removed row ids (既存ファイルにあって今回無い行)", rep["removed_ids"]),
 ):
     print(f"--- {title}: {len(lst)}")
     for x in lst:

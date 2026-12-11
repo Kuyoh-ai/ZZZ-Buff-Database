@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CharacterSchema, CharacterBuffsSchema } from "../src/data/schema";
+import { CharacterSchema, CharacterBuffsSchema, ElementSchema } from "../src/data/schema";
+import { STAT_BY_KEY, STAT_KEYS } from "../src/data/stats";
+import { FIXED_PRESETS } from "../src/data/fixed_presets";
 import { FACTION_LABEL, isFactionId } from "../src/data/labels";
 import { CINDER } from "../src/data/cinder";
 import { AgentStatsFileSchema, EnemiesFileSchema } from "../src/data/calcSchema";
@@ -134,6 +136,22 @@ for (const f of files) {
 
 const missing = [...ids].filter((id) => !files.includes(`${id}.json`));
 console.log(`buff files: ${files.length}, buffs: ${buffCount}`);
+
+// 危局 / 激変の固定バフのプリセット: id の重複、stat キー、属性付き stat の element、値、出典
+const presetIds = new Set<string>();
+for (const p of FIXED_PRESETS) {
+  if (presetIds.has(p.id)) err(`preset: duplicate id ${p.id}`);
+  presetIds.add(p.id);
+  if (!/^https:\/\//.test(p.sourceUrl)) err(`preset ${p.id}: sourceUrl must be https`);
+  if (!p.buffs.length) err(`preset ${p.id}: no buffs`);
+  for (const b of p.buffs) {
+    if (!STAT_KEYS.includes(b.stat)) err(`preset ${p.id}: unknown stat ${b.stat}`);
+    else if (STAT_BY_KEY[b.stat].elemental && !b.element) err(`preset ${p.id}: stat ${b.stat} requires element`);
+    if (!Number.isFinite(b.value) || b.value === 0) err(`preset ${p.id}: invalid value ${b.value} for ${b.stat}`);
+    if (b.element && !ElementSchema.safeParse(b.element).success) err(`preset ${p.id}: unknown element ${b.element}`);
+  }
+}
+console.log(`fixed presets: ${FIXED_PRESETS.length}`);
 if (missing.length) console.warn(`WARN: characters without buff file: ${missing.join(", ")}`);
 
 if (errors) {

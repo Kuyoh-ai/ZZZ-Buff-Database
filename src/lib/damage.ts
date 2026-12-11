@@ -82,7 +82,10 @@ export type BuffTotals = Partial<Record<string, number>>;
 
 export interface DamageOptions {
   mode: DamageMode;
-  /** 状態異常に会心を適用する(Ver.3.3 以降の仕様の受け口。既定 false) */
+  /**
+   * 通常の会心率 / 会心ダメージを状態異常にも合算する(仮定の検証用。既定 false)。Ver.3.4 時点で全員に共通の状態異常の会心は無く、
+   * キャラ固有の状態異常の会心(anomaly_crit_rate / anomaly_crit_dmg)は常に適用する(formula.md §13)
+   */
   anomalyCrit?: boolean;
   /** 状態異常/混沌で蓄積側(異常掌握・蓄積効率・敵蓄積耐性ダウン)を発動頻度の近似として乗じる(既定 true) */
   includeBuildup?: boolean;
@@ -195,7 +198,7 @@ export function computeDamage(p: AttackerPanel, e: EnemyState, b: BuffTotals, o:
   if (isAnomaly) {
     // 状態異常ダメージ: 攻撃力 × 異常マスタリー/100 × Lv係数。
     // 会心: 固有の状態異常会心(ジェーンの強撃、アリアの狂咲など anomaly_crit_*)は常に適用。
-    // anomalyCrit(Ver.3.3 以降の受け口)が ON のときは通常の会心率/会心ダメージも合算する
+    // anomalyCrit(仮定の検証用)が ON のときは通常の会心率/会心ダメージも合算する
     baseStat = atk;
     const apTotal = p.anomalyProficiency + v(b, "anomaly_proficiency");
     apMul = (apTotal / 100) * anomalyLevelCoef(p.level);
