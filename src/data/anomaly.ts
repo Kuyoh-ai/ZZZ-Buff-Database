@@ -102,15 +102,18 @@ export function disorderMultPct(key: AnomalyKey, remainSec: number): number | nu
 
 /**
  * 乱流の倍率%(風化中の敵に、風化以外の状態異常を付与したときに、その状態異常の代わりに発生する。wikiwiki 状態異常の乱流の表)。
- * 物理 875 + 強撃 713、氷 1375 + 砕氷 450、炎 / 電気 / エーテル 1900。霜烈は氷と同じ値を使う(個別の記載なし)
+ * 物理 875 + 強撃 713、氷 1375 + 砕氷 500、霜烈 1500 + 砕氷 500、炎 / 電気 / エーテル 1900。
+ * 氷の砕氷部分は wikiwiki 状態異常の乱流の表では 450% だが、同ページの砕氷の倍率(500%)と wikiwiki ヴェリナの乱流の表(氷 総倍率 1875%、
+ * 霜烈 乱流倍率 1500% / 総倍率 2000%)に合わせて 500% とする(2026-12-11 ユーザー判断。formula.md §14.4)
  */
 export function turbulenceMultPct(key: AnomalyKey): number | null {
   switch (key) {
     case "physical":
       return 875 + 713;
     case "ice":
+      return 1375 + 500;
     case "frost":
-      return 1375 + 450;
+      return 1500 + 500;
     case "fire":
     case "electric":
     case "ether":
