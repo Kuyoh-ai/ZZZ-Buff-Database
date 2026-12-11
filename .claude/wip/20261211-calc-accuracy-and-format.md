@@ -98,7 +98,7 @@
 | T-3 | P1: 全 629 件に `source` を付与し `name` の接頭辞を除く一括変換(使い捨てスクリプトは scratchpad、変換結果は全件目視ではなく kind 別件数と抜き取りで確認) | AC-2, AC-4 | self | - | done |
 | T-4 | P1: `table.ts` の追加能力判定と表示名の生成を `source` に置き換え、各ビューの表示を更新 | AC-3, AC-4 | self | - | done |
 | T-5 | P1: 文書の更新(README / CLAUDE.md / AGENTS.md / メモリ) | AC-6 | self | - | done |
-| T-6 | P1: V-1〜V-6, V-9, V-10 の実行と PR | AC-5, AC-19, AC-20 | self | - | in-progress |
+| T-6 | P1: V-1〜V-6, V-9, V-10 の実行と PR | AC-5, AC-19, AC-20 | self | - | done |
 | T-7 | P2: 定数を `anomaly.ts` に一本化 | AC-7 | self | - | pending |
 | T-8 | P2: 乱流限定の効果の表現(スキーマ・データ・`party.ts` の名前判定の撤廃) | AC-10 | self | - | pending |
 | T-9 | P2: 比較ビューの乱流換算を付与側ステータスに変更 + テスト | AC-8 | self | - | pending |
@@ -151,6 +151,8 @@ P4: T-16(仕様案 → ユーザー再レビュー) → T-17〜T-21(直列) → 
 - 2026-12-11 T-4 完了: `src/lib/buffLabel.ts`(表示名を source から生成。音動機は出し手のモチーフ名)、`isAdditionalAbility` を `source.kind` 判定に変更、表示 4 箇所を置換。テスト fixture に source を付与し、name に依存しないことのテストを追加(206 件)。データ変換だけの時点ではスナップショットに 9,436 件の差分(名前判定の追加能力トグルが効かなくなったため)→ 判定の置換後に 0 件に戻ることを確認。**`party.ts:502` の「乱流」の名前判定は P2 の T-8 で撤廃するため、AC-3 は P2 完了時に達成**(P1 では接頭辞を外しても名前に「乱流」が残るため挙動は不変)
 - 2026-12-11 T-5 完了: README(例を実データのアストラ M1 に差し替え、`name` / `source` / `npm run snapshot`)、CLAUDE.md、AGENTS.md(`.Codex/wip` を修正し現行に統一)、メモリ `zzz-data-conventions`
 - 2026-12-11 T-6 検証(P1): V-1 スナップショット差分 0 件 / V-5 バフ id main 629 = 現在 629(欠落 0・追加 0)/ V-2 validate-data OK / V-3 source 欠落 0・不一致 0 / V-7 npm test 206 件 pass / V-10 build・lint・check-anim OK(build の chunk サイズ警告は既存)/ V-9 e2e 129 passed・0 failed、追加の画面確認 8 件 PASS(旧形式の保存パーティでバフ id 指定の OFF がそのまま効く、一覧・比較・計算の表示名が統一表記)/ V-4 `party.ts:502` のみ残(P2 で対応)
+
+- 2026-12-11 T-6 完了: コミット 337fcad、PR #4(https://github.com/Kuyoh-ai/ZZZ-Buff-Database/pull/4)。P2 は PR #4 のマージ後に着手
 
 ## クローズチェックリスト
 
