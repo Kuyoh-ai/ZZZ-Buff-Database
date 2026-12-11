@@ -1,5 +1,5 @@
 import type { CalcMode, Role } from "../types";
-import { DISORDER_BASE_PCT, anomalyTotalPct, turbulenceMultPct, type AnomalyKey } from "../data/anomaly";
+import { DISORDER_BASE_PCT } from "../data/anomaly";
 
 /**
  * ダメージ計算(純粋関数)。式と根拠は src/data/formula.md。
@@ -9,13 +9,6 @@ import { DISORDER_BASE_PCT, anomalyTotalPct, turbulenceMultPct, type AnomalyKey 
 /** 計算モード: 直接攻撃 / 状態異常 / 狂咲(状態異常中の敵への追加状態異常ダメージ) / 混沌 / 重傷(鋭御の鋭撃ダメージ単発ヒット) */
 export type DamageMode = CalcMode;
 export const ANOMALY_MODES: ReadonlySet<DamageMode> = new Set(["anomaly", "abloom", "disorder"]);
-
-/** 乱流換算の対象になる状態異常(風化は乱流の下地側なので除く)。値は src/data/anomaly.ts から導出する */
-const TURBULENCE_SOURCES: AnomalyKey[] = ["physical", "fire", "ice", "electric", "ether"];
-/** 各属性の状態異常 1 回分の総倍率%(乱流換算の分母)。anomaly.ts の 1 ヒット倍率 × ヒット数 */
-export const ANOMALY_TOTAL_MULT: Partial<Record<string, number>> = Object.fromEntries(TURBULENCE_SOURCES.map((k) => [k, anomalyTotalPct(k)]));
-/** 乱流の倍率%(anomaly.ts の turbulenceMultPct) */
-export const TURBULENCE_MULT: Partial<Record<string, number>> = Object.fromEntries(TURBULENCE_SOURCES.map((k) => [k, turbulenceMultPct(k) ?? undefined]));
 
 /** 混沌の基礎ダメージ倍率%(anomaly.ts)。「混沌ダメージ倍率+X%」はこれへの加算として扱う */
 export const DISORDER_BASE_MULT = DISORDER_BASE_PCT;
