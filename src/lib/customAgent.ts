@@ -13,7 +13,7 @@ import type { FixedBuff } from "./compare";
 export const CUSTOM_PREFIX = "custom:";
 export const CUSTOM_AGENTS_KEY = "zzz-buff-db:custom-agents:v1";
 
-const ELEMENTS = ["physical", "fire", "ice", "electric", "ether", "auric_ink", "wind", "lumiflux"] as const;
+export const ELEMENTS = ["physical", "fire", "ice", "electric", "ether", "auric_ink", "wind", "lumiflux"] as const;
 const ROLES = ["attack", "stun", "anomaly", "support", "defense", "rupture", "armorer"] as const;
 const ATTACK_TYPES = ["generic", "basic", "dash", "ex", "chain", "ult", "assist", "aftershock"] as const;
 

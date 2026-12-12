@@ -1,4 +1,4 @@
-import type { Buff, Character, CharacterBuffs, CharSetting, Role, Settings } from "../types";
+import type { Buff, Character, CharacterBuffs, CharSetting, Element, Role, Settings } from "../types";
 import type { AgentStats, Enemy } from "../data/calcSchema";
 import type { DiscBuild } from "../data/disc_presets";
 import { judgeAdditionalAbility } from "./activation";
@@ -111,6 +111,8 @@ export interface CollectOptions {
   panelOf?: (c: Character) => AttackerPanel | undefined;
   /** バフ個別の無効化 / スタック数の上書き(ダメージ計算ビューのパーティ設定)。未指定なら全バフを最大スタックで集計する */
   buffOverride?: (buff: Buff, provider: Character) => BuffOverride | undefined;
+  /** 攻撃の属性(アタッカーの属性と変えるとき。「ダメージ計算」の行ごとの属性) */
+  damageElement?: Element;
 }
 
 /** バフ個別の設定。off = 集計しない、stacks = スタック数(0〜maxStacks に丸める。未指定は最大) */
@@ -170,7 +172,7 @@ export function collectBuffs(providers: Provider[], attacker: Character, setting
   const scaled: { provider: Character; rb: ResolvedBuff; stacks: number }[] = [];
   for (const p of providers) {
     const setting = providerSetting(settings, p.character, team);
-    const row = buildRow(p.character, p.buffs, setting, attacker, false, calcStatApplies);
+    const row = buildRow(p.character, p.buffs, setting, attacker, false, calcStatApplies, opts.damageElement);
     const list: ResolvedBuff[] = [];
     for (const cell of Object.values(row.cells)) {
       for (const rb of cell.buffs) {

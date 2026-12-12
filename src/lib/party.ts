@@ -1,12 +1,12 @@
 import { z } from "zod";
-import type { Buff, Character, CharacterBuffs, CharSetting, Role, Settings } from "../types";
+import type { Buff, Character, CharacterBuffs, CharSetting, Element, Role, Settings } from "../types";
 import type { AgentStats, Enemy } from "../data/calcSchema";
 import type { DiscBuild, DiscPresetId } from "../data/disc_presets";
 import type { AgentSkills, SkillKind, SkillRow } from "../data/skillSchema";
 import { ABLOOM_AP_COEF, ANOMALIES, anomalyKeyOf, disorderMaxRemain, type AnomalyKey } from "../data/anomaly";
 import { buildPanel, calcStatApplies, collectBuffs, effectiveStacks, enemyState, fixedTotals, mergeTotals, providerSetting, statCounts, turbulenceHolderTotals, type BuffOverride, type CollectMode, type FixedBuff } from "./compare";
-import { ATTACK_TYPE_STAT, SKILL_TYPE_STATS, type AttackerPanel, type AttackType, type BuffTotals, type DamageMode } from "./damage";
-import { CUSTOM_PREFIX, customIdOf, customSelfBuffs, customToCharacter, customToPanel, isCustomId, type CustomAgent } from "./customAgent";
+import { ATTACK_TYPE_STAT, SKILL_TYPE_STATS, type AttackerPanel, type AttackType, type BuffTotals } from "./damage";
+import { CUSTOM_PREFIX, ELEMENTS, customIdOf, customSelfBuffs, customToCharacter, customToPanel, isCustomId, type CustomAgent } from "./customAgent";
 import { effectiveSetting, round } from "./resolve";
 import { abloomHit, anomalyHit, clampSkillLevel, defaultSkillLevel, directHit, disorderHit, skillMultPct, turbulenceHit, type DotValue, type HitValue } from "./skillDamage";
 import { buildRow } from "./table";
@@ -41,6 +41,8 @@ export interface PartyRow {
   attackType?: AttackType;
   /** 倍率への加算(%pt)。「ダメージ倍率 +X%」の手入力 */
   multAdd?: number;
+  /** kind = skill / custom: 攻撃の属性の上書き(未指定はアタッカーの属性) */
+  element?: Element;
 }
 
 export interface PartyFlags {
@@ -226,8 +228,10 @@ export interface EvalRow {
   skillKind?: SkillKind;
   /** HoYoWiki の値を等差で補正した Lv を含む */
   corrected?: boolean;
-  /** 行名に別属性の明記がある(アタッカーの属性で計算している) */
-  elementHint?: string;
+  /** この行を計算した攻撃の属性(スキル行 / カスタム行) */
+  element?: Element;
+  /** 上書きしないときの属性(スキル行 / カスタム行) */
+  autoElement?: Element;
   warn?: string;
   /** 保存行(編集可)か */
   stored: boolean;
@@ -247,6 +251,8 @@ export interface BuffEntry {
   stacks: number;
   /** 混沌の下地になる味方だけに乗るバフ(アタッカーには乗らない)の場合、その味方 */
   forAlly?: Character;
+  /** アタッカーの属性には乗らず、別属性で計算する行だけに乗るバフの場合、その属性 */
+  forElement?: Element;
 }
 
 export interface PartyEval {
@@ -287,6 +293,11 @@ export function filterTypeStats(t: BuffTotals, attackType: AttackType, mode: Col
   const out: BuffTotals = {};
   for (const [k, val] of Object.entries(t)) if (!SKILL_TYPE_STATS.has(k) || k === keep) out[k] = val;
   return out;
+}
+
+/** 敵の耐性と固定バフを、キャラの属性ではなく攻撃の属性で引くための読み替え */
+function withElement(c: Character, element: Element | undefined): Character {
+  return element ? { ...c, element, subElement: undefined } : c;
 }
 
 const EMPTY_EVAL: Omit<PartyEval, "notes"> = {
@@ -340,20 +351,33 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
   const buffOverride = (b: Buff) => p.buffs[b.id];
   const selfFixed = custom ? customSelfBuffs(custom) : [];
   const cache = new Map<string, BuffTotals>();
-  /** receiver が受けるバフ合計(DB のバフ + 共通の固定バフ + パーティの手入力バフ + カスタムエージェントの自己バフ) */
-  const totalsFor = (receiver: Character, rpanel: AttackerPanel, attackType: AttackType, mode: CollectMode): BuffTotals => {
-    const key = `${receiver.id}|${attackType}|${mode}`;
+  /**
+   * receiver が受けるバフ合計(DB のバフ + 共通の固定バフ + パーティの手入力バフ + カスタムエージェントの自己バフ)。
+   * element は攻撃の属性を receiver の属性と変えるときだけ渡す
+   */
+  const totalsFor = (receiver: Character, rpanel: AttackerPanel, attackType: AttackType, mode: CollectMode, element?: Element): BuffTotals => {
+    const key = `${receiver.id}|${attackType}|${mode}|${element ?? ""}`;
     const hit = cache.get(key);
     if (hit) return hit;
-    const db = collectBuffs(providers, receiver, settings, { attackType, mode, panel: rpanel, panelOf, buffOverride }).totals;
-    let manual = mergeTotals(fixedTotals(ctx.fixed, receiver), fixedTotals(p.manual, receiver));
-    if (receiver.id === attacker.id && selfFixed.length) manual = mergeTotals(manual, fixedTotals(selfFixed, receiver));
+    const db = collectBuffs(providers, receiver, settings, { attackType, mode, panel: rpanel, panelOf, buffOverride, damageElement: element }).totals;
+    const by = withElement(receiver, element);
+    let manual = mergeTotals(fixedTotals(ctx.fixed, by), fixedTotals(p.manual, by));
+    if (receiver.id === attacker.id && selfFixed.length) manual = mergeTotals(manual, fixedTotals(selfFixed, by));
     const t = mergeTotals(db, filterTypeStats(manual, attackType, mode));
     cache.set(key, t);
     return t;
   };
   const enemyFor = (c: Character) => enemyState(ctx.enemy, c, ctx.broken && !ctx.miasma, ctx.miasma, ctx.stunCap);
   const enemy = enemyFor(attacker);
+  /**
+   * 直接攻撃 1 行の計算(行の属性を反映)。アタッカーと別の属性の行は、敵の耐性と属性付きのバフをその属性で引き、
+   * 常時パネルの属性ダメージ%(ディスク 5 番 + 2 セット = アタッカーの属性の分)を乗せない
+   */
+  const directFor = (element: Element, attackType: AttackType, mode: "direct" | "grievous", multPct: number): HitValue => {
+    if (element === attacker.element || element === attacker.subElement) return directHit(panel, enemy, totalsFor(attacker, panel, attackType, mode), multPct, mode);
+    const offPanel = { ...panel, dmgPct: 0 };
+    return directHit(offPanel, enemyFor(withElement(attacker, element)), totalsFor(attacker, offPanel, attackType, mode, element), multPct, mode);
+  };
 
   // 編集用のバフ一覧(モードや攻撃種別で絞らず、アタッカーに適用できるものを全て)
   const team = members;
@@ -379,7 +403,6 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
   const skillById = new Map((skills?.skills ?? []).map((s) => [s.id, s]));
   const customSkillById = new Map((custom?.skills ?? []).map((s) => [s.id, s]));
   const rows: EvalRow[] = [];
-  const directMode: DamageMode = "direct";
   // 「燼痕」(サンブリンガー): 蓄積させた行動のダメージ値に燼痕の分を上乗せする(蓄積・精算のタイミングは見ない)
   const cinderCfg = custom ? undefined : CINDER[attacker.id];
   const cinderInputs: CinderRowInput[] = [];
@@ -400,8 +423,9 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
         const s = r.skillId ? customSkillById.get(r.skillId) : undefined;
         if (!s) continue;
         const attackType = r.attackType ?? s.attackType;
-        const hit = directHit(panel, enemy, totalsFor(attacker, panel, attackType, directMode), s.multPct + add);
-        rows.push({ id: r.id, kind: "skill", tag: "スキル", heading: "", label: s.name || "(名前なし)", hit, dot: null, count, subtotal: hit.expected * count, reference: false, attackType, stored: true });
+        const element = r.element ?? attacker.element;
+        const hit = directFor(element, attackType, "direct", s.multPct + add);
+        rows.push({ id: r.id, kind: "skill", tag: "スキル", heading: "", label: s.name || "(名前なし)", hit, dot: null, count, subtotal: hit.expected * count, reference: false, attackType, element, autoElement: attacker.element, stored: true });
         continue;
       }
       const s = r.skillId ? skillById.get(r.skillId) : undefined;
@@ -411,7 +435,9 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
       const grievous = attacker.role === "armorer" && s.label === GRIEVOUS_LABEL;
       const attackType = grievous ? "generic" : (r.attackType ?? attackTypeOfKind(s.kind));
       const base = skillMultPct(s.dmg, level);
-      const raw = base === null ? null : directHit(panel, enemy, totalsFor(attacker, panel, attackType, grievous ? "grievous" : directMode), base + add, grievous ? "grievous" : "direct");
+      const autoElement = attacker.element;
+      const element = r.element ?? autoElement;
+      const raw = base === null ? null : directFor(element, attackType, grievous ? "grievous" : "direct", base + add);
       const cz = raw ? withCinder(r.id, raw, { heading: s.heading, label: s.label }, count) : undefined;
       const hit = cz ? cz.hit : null;
       rows.push({
@@ -430,16 +456,18 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
         skillKind: s.kind,
         grievous: grievous || undefined,
         corrected: !!s.corrected?.some((c) => c.lv === level),
-        elementHint: s.elementHint && s.elementHint !== attacker.element ? s.elementHint : undefined,
+        element,
+        autoElement,
         warn: base === null ? `Lv${level} の倍率データがありません(HoYoWiki で確認中)` : undefined,
         stored: true,
         cinder: cz?.cinder,
       });
     } else if (r.kind === "custom") {
       const attackType = r.attackType ?? "generic";
-      const cz = withCinder(r.id, directHit(panel, enemy, totalsFor(attacker, panel, attackType, directMode), (r.multPct ?? 0) + add), null, count);
+      const element = r.element ?? attacker.element;
+      const cz = withCinder(r.id, directFor(element, attackType, "direct", (r.multPct ?? 0) + add), null, count);
       const hit = cz.hit;
-      rows.push({ id: r.id, kind: "custom", tag: "カスタム", heading: "", label: r.name || "カスタム行", hit, dot: null, count, subtotal: hit.expected * count, reference: false, attackType, stored: true, cinder: cz.cinder });
+      rows.push({ id: r.id, kind: "custom", tag: "カスタム", heading: "", label: r.name || "カスタム行", hit, dot: null, count, subtotal: hit.expected * count, reference: false, attackType, element, autoElement: attacker.element, stored: true, cinder: cz.cinder });
     } else if (r.kind === "anomaly") {
       if (!key) continue;
       const a = anomalyHit(panel, enemy, totalsFor(attacker, panel, "generic", "anomaly"), key);
@@ -475,6 +503,22 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
         attackType: "generic",
         stored: true,
       });
+    }
+  }
+
+  // 別属性で計算する行にだけ乗るバフ(その属性の与ダメ・耐性ダウンなど)も ON/OFF できるよう一覧に足す
+  for (const el of new Set(rows.map((r) => r.element))) {
+    if (!el || el === attacker.element || el === attacker.subElement) continue;
+    const listed = new Set(buffs.map((b) => b.buff.id));
+    for (const pr of providers) {
+      const erow = buildRow(pr.character, pr.buffs, providerSetting(settings, pr.character, team), attacker, false, calcStatApplies, el);
+      for (const cell of Object.values(erow.cells)) {
+        for (const rb of cell.buffs) {
+          if (!rb.applicable || rb.total === 0 || listed.has(rb.buff.id)) continue;
+          const ov = p.buffs[rb.buff.id];
+          buffs.push({ provider: pr.character, buff: rb.buff, perStack: rb.perStack, maxStacks: rb.buff.maxStacks ?? 1, off: !!ov?.off, stacks: effectiveStacks(rb.buff, ov), forElement: el });
+        }
+      }
     }
   }
 
@@ -613,6 +657,7 @@ const RowSchema = z.object({
   level: num.optional(),
   attackType: z.enum(["generic", "basic", "dash", "ex", "chain", "ult", "assist", "aftershock"]).optional(),
   multAdd: num.optional(),
+  element: z.enum(ELEMENTS).optional(),
 });
 const CharSettingSchema = z
   .object({

@@ -1,5 +1,5 @@
 import { factionGroupOf } from "../data/labels";
-import type { Buff, Character, Role } from "../types";
+import type { Buff, Character, Element, Role } from "../types";
 
 /**
  * 役割ごとに「効果が乗らない」ステータス。
@@ -35,6 +35,12 @@ export function appliesTo(
   attacker: Character | null,
   /** 受け手の役割に対する stat の有効判定(既定は一覧用の statAppliesToRole。ダメージ比較では命破の攻撃力を透徹力に変換するため差し替える) */
   statFilter: (stat: string, role: Role) => boolean = statAppliesToRole,
+  /**
+   * 攻撃の属性(「ダメージ計算」で行の属性をアタッカーの属性と変えたとき)。属性付きの stat はこの属性で判定する。
+   * condition.elements は、target: self では「〇属性の装備者」のような受け手の属性、それ以外では「〇属性ダメージに対して」の意味で
+   * 使っているので、self 以外だけこの属性で判定する
+   */
+  damageElement?: Element,
 ): boolean {
   if (!attacker) return true;
   if (!statFilter(buff.stat, attacker.role)) return false;
@@ -57,17 +63,16 @@ export function appliesTo(
       break;
   }
 
-  // 属性付きバフ(属性ダメージ/属性耐性ダウン)は受け手の属性が一致する必要がある
-  if (buff.element) {
-    const els = [attacker.element, attacker.subElement].filter(Boolean);
-    if (!els.includes(buff.element)) return false;
-  }
+  const own = [attacker.element, attacker.subElement].filter(Boolean);
+  const dmg = damageElement ? [damageElement] : own;
+  // 属性付きバフ(属性ダメージ/属性耐性ダウン)は攻撃の属性(既定は受け手の属性)が一致する必要がある
+  if (buff.element && !dmg.includes(buff.element)) return false;
 
   const c = buff.condition;
   if (!c) return true;
   if (c.excludeSelf && isSelf) return false;
   if (c.elements && c.elements.length > 0) {
-    const els = [attacker.element, attacker.subElement].filter(Boolean);
+    const els = buff.target === "self" ? own : dmg;
     if (!c.elements.some((e) => els.includes(e))) return false;
   }
   // 同陣営は大区分(防衛軍/治安局/ロスカリファ)単位で判定する

@@ -272,6 +272,55 @@ describe("party: 評価", () => {
     expect(c.rows.find((r) => r.kind === "disorder")!.hit!.expected).toBeCloseTo(260357.14, 1);
   });
 
+  describe("行ごとの属性", () => {
+    const src = { source: { kind: "core" as const }, sourceUrl: "https://example.com" };
+    const elBuffs: CharacterBuffs = {
+      characterId: "sup",
+      buffs: [
+        { id: "el_elec", name: "電気ダメ", stat: "dmg_pct_element", element: "electric", target: "team", values: { base: 20 }, ...src },
+        { id: "el_phys", name: "物理ダメ", stat: "dmg_pct_element", element: "physical", target: "team", values: { base: 30 }, ...src },
+        { id: "el_phys_res", name: "物理耐性", stat: "enemy_res_down_pct", element: "physical", target: "enemy", values: { base: 10 }, ...src },
+        { id: "el_cond", name: "物理ダメージの会心率", stat: "crit_rate", target: "team", condition: { elements: ["physical"] }, values: { base: 10 }, ...src },
+      ],
+    };
+    const en2: Enemy = { ...enemy, res: { ...enemy.res, physical: 20 } };
+    const c2 = ctx({ enemy: en2, buffsOf: (id) => (id === "sup" ? elBuffs : undefined) });
+    const rows = [
+      { id: "auto", kind: "skill" as const, skillId: "atk_s01", count: 1 },
+      { id: "phys", kind: "skill" as const, skillId: "atk_s01", count: 1, element: "physical" as const },
+      { id: "cust", kind: "custom" as const, name: "x", multPct: 100, count: 1, element: "physical" as const },
+    ];
+    it("別属性の行は、敵の耐性をその属性で引き、ディスクの属性ダメージ% を乗せない。他の行は変わらない", () => {
+      const e = evaluateParty(party({ attackerId: "atk", rows }), c2);
+      expect(e.rows[0].hit!.expected).toBeCloseTo(8471.94, 2);
+      // 与ダメ枠 1.5 → 1.0(属性ダメージ 50% なし)、耐性枠 1.2 → 0.8
+      expect(e.rows[1].hit!.expected).toBeCloseTo((8471.94 / 1.5) * (0.8 / 1.2), 2);
+      expect(e.rows[2].hit!.expected).toBeCloseTo(e.rows[1].hit!.expected, 6);
+      expect(e.rows.map((r) => [r.element, r.autoElement])).toEqual([["electric", "electric"], ["physical", "electric"], ["physical", "electric"]]);
+      expect(e.total).toBeCloseTo(e.rows.reduce((a, r) => a + r.hit!.expected, 0), 6);
+    });
+    it("属性付きのバフ・属性条件のバフ・固定バフは行の属性で判定し、別属性の行だけに乗るバフも一覧に出て OFF にできる", () => {
+      const fixed = [{ stat: "dmg_pct_element", value: 15, element: "electric" as const }, { stat: "dmg_pct_element", value: 5, element: "physical" as const }];
+      const e = evaluateParty(party({ attackerId: "atk", allyIds: ["sup", null], rows }), { ...c2, fixed });
+      expect(e.rows[0].hit!.expected).toBeCloseTo((8471.94 / 1.5) * (1 + 0.5 + 0.2 + 0.15), 1);
+      // 物理: 与ダメ 1 + 0.3 + 0.05、耐性 0.8 + 0.1、会心率 70 → 80%(会心ダメージ 150%)
+      const phys = (8471.94 / 1.5) * 1.35 * (0.9 / 1.2) * (2.2 / 2.05);
+      expect(e.rows[1].hit!.expected).toBeCloseTo(phys, 1);
+      expect(e.buffs.filter((b) => b.forElement === "physical").map((b) => b.buff.id).sort()).toEqual(["el_cond", "el_phys", "el_phys_res"]);
+      const off = evaluateParty(party({ attackerId: "atk", allyIds: ["sup", null], rows, buffs: { el_phys: { off: true } } }), { ...c2, fixed });
+      expect(off.rows[1].hit!.expected).toBeCloseTo((phys / 1.35) * 1.05, 1);
+      expect(off.rows[0].hit!.expected).toBeCloseTo(e.rows[0].hit!.expected, 6);
+    });
+    it("行の属性は保存され、属性の無い以前の保存データもそのまま読める", () => {
+      const s = defaultCalcState("e");
+      s.parties[0] = party({ id: "p1", attackerId: "atk", rows });
+      expect(parseCalcState(serializeCalcState(s), "e").parties[0].rows).toEqual(rows);
+      const old = [{ id: "auto", kind: "skill" as const, skillId: "atk_s01", count: 1 }];
+      s.parties[0] = party({ id: "p1", attackerId: "atk", rows: old });
+      expect(parseCalcState(serializeCalcState(s), "e").parties[0].rows).toEqual(old);
+    });
+  });
+
   it("混沌の残秒数の上限は、下地の味方が受ける持続の延長の分だけ伸びる", () => {
     const ext: Buff = { id: "fire_ext", name: "熱傷 +2 秒", source: { kind: "core" }, stat: "anomaly_duration_sec", element: "fire", target: "self", values: { base: 2 }, sourceUrl: "https://example.com" };
     const b2 = { ...buffs, fire: { characterId: "fire", buffs: [ext] } };
