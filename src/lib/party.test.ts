@@ -291,6 +291,16 @@ describe("party: 評価", () => {
     expect(windAtk.rows.some((r) => r.kind === "turbulence")).toBe(false);
   });
 
+  it("乱流: 乱流持ちの「乱流のダメージ倍率 +150%」は乱流の行の倍率に加算され、行名に出る", () => {
+    const flags = { disorder: false, disorderRemain: 10, windy: true };
+    const mult: Buff = { id: "wind_turb_mult", name: "乱流倍率", source: { kind: "core" }, stat: "turbulence_multiplier_pct", target: "self", modes: ["turbulence"], values: { base: 150 }, sourceUrl: "https://example.com" };
+    const b2 = { ...buffs, wind: { characterId: "wind", buffs: [mult] } };
+    const e = evaluateParty(party({ attackerId: "ano", allyIds: ["wind", null], flags }), ctx({ buffsOf: (id) => b2[id as keyof typeof b2] }));
+    const r = e.rows.find((x) => x.kind === "turbulence")!;
+    expect(r.hit!.multPct).toBe(2050);
+    expect(r.label).toContain("乱流倍率 +150%");
+  });
+
   it("乱流限定の効果(modes: turbulence)は乱流の行にだけ乗り、状態異常の行には乗らない", () => {
     const flags = { disorder: false, disorderRemain: 10, windy: true };
     const resIgnore: Buff = { id: "wind_turb_res", name: "乱流発動時の全属性耐性無視", source: { kind: "core" }, stat: "enemy_res_ignore_all_pct", target: "enemy", modes: ["turbulence"], values: { base: 20 }, sourceUrl: "https://example.com" };

@@ -163,6 +163,15 @@ describe("skillDamage: 混沌 / 乱流 / 狂咲", () => {
     expect(turbulenceHit(panel, enemy, {}, "wind")).toBeNull();
   });
 
+  it("「乱流のダメージ倍率 +X%」は乱流の倍率に加算(炎 1900% → 2050%)。状態異常の 1 ヒットには影響しない", () => {
+    const r = turbulenceHit(panel, enemy, { turbulence_multiplier_pct: 150 }, "fire")!;
+    expect(r.multPct).toBe(2050);
+    expect(r.expected).toBeCloseTo((471122.45 * 2050) / 1900, 1);
+    expect(turbulenceHit(panel, enemy, { turbulence_multiplier_pct: 150 }, "physical")!.multPct).toBe(1738);
+    expect(turbulenceHit(panel, enemy, { turbulence_multiplier_pct: 150 }, "wind")).toBeNull();
+    expect(anomalyHit(panel, enemy, { turbulence_multiplier_pct: 150 }, "fire").hit.multPct).toBe(50);
+  });
+
   it("乱流持ち自身の乱流ダメ% は状態異常ダメ枠に加算", () => {
     expect(turbulenceHit(panel, enemy, { anomaly_dmg_pct: 10 }, "fire", 25)!.expected).toBeCloseTo(471122.45 * 1.35, 0);
   });

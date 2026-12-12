@@ -105,19 +105,21 @@ export function disorderMultPct(key: AnomalyKey, remainSec: number): number | nu
  * 物理 875 + 強撃 713、氷 1375 + 砕氷 500、霜烈 1500 + 砕氷 500、炎 / 電気 / エーテル 1900。
  * 氷の砕氷部分は wikiwiki 状態異常の乱流の表では 450% だが、同ページの砕氷の倍率(500%)と wikiwiki ヴェリナの乱流の表(氷 総倍率 1875%、
  * 霜烈 乱流倍率 1500% / 総倍率 2000%)に合わせて 500% とする(2026-12-11 ユーザー判断。formula.md §14.4)
+ *
+ * addPct は「乱流のダメージ倍率 +X%」(ヴェリナのコア)。原文に加算 / 乗算の別は無く、混沌倍率アップと同じ加算と仮定する(formula.md §14.4)
  */
-export function turbulenceMultPct(key: AnomalyKey): number | null {
+export function turbulenceMultPct(key: AnomalyKey, addPct = 0): number | null {
   switch (key) {
     case "physical":
-      return 875 + 713;
+      return 875 + 713 + addPct;
     case "ice":
-      return 1375 + 500;
+      return 1375 + 500 + addPct;
     case "frost":
-      return 1500 + 500;
+      return 1500 + 500 + addPct;
     case "fire":
     case "electric":
     case "ether":
-      return 1900;
+      return 1900 + addPct;
     case "wind":
       return null;
   }

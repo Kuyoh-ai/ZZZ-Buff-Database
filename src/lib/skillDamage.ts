@@ -103,10 +103,11 @@ export function disorderHit(panel: AttackerPanel, enemy: EnemyState, totals: Buf
 
 /**
  * 乱流 1 回。風化中の敵に、風化以外の状態異常を付与したエージェント(panel / totals)のステータスで計算する。
- * extraAnomalyDmgPct は乱流持ち(ヴェリナ)自身の「乱流ダメージ +X%」の合計(状態異常ダメ枠に加算)
+ * extraAnomalyDmgPct は乱流持ち(ヴェリナ)自身の「乱流ダメージ +X%」の合計(状態異常ダメ枠に加算)。
+ * totals の turbulence_multiplier_pct(「乱流のダメージ倍率 +X%」)は乱流の倍率に加算する。「ダメージ比較」の乱流換算もこの関数を使う
  */
 export function turbulenceHit(panel: AttackerPanel, enemy: EnemyState, totals: BuffTotals, key: AnomalyKey, extraAnomalyDmgPct = 0, o: AnomalyOptions = {}): HitValue | null {
-  const mult = turbulenceMultPct(key);
+  const mult = turbulenceMultPct(key, v(totals, "turbulence_multiplier_pct"));
   if (mult === null) return null;
   const t: BuffTotals = extraAnomalyDmgPct ? { ...totals, anomaly_dmg_pct: v(totals, "anomaly_dmg_pct") + extraAnomalyDmgPct } : totals;
   return anomalyBase(panel, enemy, t, mult, "anomaly", o);

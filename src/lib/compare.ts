@@ -5,8 +5,9 @@ import { judgeAdditionalAbility } from "./activation";
 import { statAppliesToRole } from "./applicability";
 import { effectiveSetting, round } from "./resolve";
 import { buildRow, type ResolvedBuff } from "./table";
-import { anomalyKeyOf, anomalyTotalPct, disorderMultPct, turbulenceMultPct } from "../data/anomaly";
+import { anomalyKeyOf, anomalyTotalPct, disorderMultPct } from "../data/anomaly";
 import { ATTACK_TYPE_STAT, SKILL_TYPE_STATS, combatAtk, computeDamage, type AttackerPanel, type AttackType, type BuffTotals, type DamageMode, type DamageResult, type EnemyState } from "./damage";
+import { turbulenceHit } from "./skillDamage";
 
 /** アタッカーの常時パネルを agent_stats + ディスク + 上書きから作る(式は formula.md §6〜7) */
 export function buildPanel(c: Character, s: AgentStats, disc: DiscBuild, overrides: Partial<AttackerPanel> = {}): AttackerPanel {
@@ -314,9 +315,9 @@ export function teamAnomalyExpected(
   const { attacker } = input;
   const key = anomalyKeyOf(attacker);
   const normal = key && key !== "wind" ? anomalyTotalPct(key) : undefined;
-  const turb = key ? turbulenceMultPct(key) : null;
   const holder = members.find((m) => m.turbulence && m.id !== attacker.id);
-  if (!holder || normal === undefined || turb === null) {
+  // 風化と、状態異常の定数が無い属性(流明 / 玄墨)は乱流にならない(normal が undefined)
+  if (!holder || !key || normal === undefined) {
     return { expected: attackerResult.expected * ((normal ?? 100) / 100), turbulence: false };
   }
   // 乱流は付与側(アタッカー)のステータスで計算し、乱流持ちが発動したものとして乱流持ちの乱流向け自己バフも乗る(formula.md §14.4。「ダメージ計算」の乱流の行と同じ式)
@@ -324,10 +325,10 @@ export function teamAnomalyExpected(
   const attackerTurb = collectBuffs(providers, attacker, input.settings, { attackType: "generic", mode: "turbulence", panel: input.panel, panelOf: input.panelOf }).totals;
   const holderTurb = turbulenceHolderTotals(holder, input.buffsOf(holder.id), providerSetting(input.settings, holder, members));
   const totals = mergeTotals(mergeTotals(attackerTurb, input.fixed), holderTurb);
-  const res = computeDamage(input.panel, input.enemy, totals, { mode: "anomaly", anomalyCrit: input.anomalyCrit, includeBuildup: false, abloomApScaling: false });
+  const hit = turbulenceHit(input.panel, input.enemy, totals, key, 0, { anomalyCrit: input.anomalyCrit });
   // 発生回数(蓄積側)はアタッカーの状態異常の蓄積で決まる
   const freq = input.includeBuildup ? attackerResult.parts.buildupMul : 1;
-  return { expected: res.expected * (turb / 100) * freq, turbulence: true };
+  return { expected: (hit?.expected ?? 0) * freq, turbulence: true };
 }
 
 export function compareAll(input: CompareInput): CompareOutput {

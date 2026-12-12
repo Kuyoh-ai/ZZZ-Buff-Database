@@ -198,6 +198,14 @@ describe("compare: バフ合算", () => {
     expect(third.baselineTurbulence).toBe(true);
     expect(third.rows[0].turbulence).toBe(true);
   });
+  it("乱流換算: 乱流持ちの「乱流のダメージ倍率 +150%」(self、modes: turbulence)は乱流の倍率に加算される", () => {
+    const fire = mk("fireA", { element: "fire", role: "anomaly" });
+    const vel = mk("vel", { element: "wind", role: "anomaly", turbulence: true });
+    const bo = (id: string): CharacterBuffs | undefined =>
+      id === "vel" ? { characterId: "vel", buffs: [{ id: "vel_mult", name: "乱流倍率", source: { kind: "core" }, stat: "turbulence_multiplier_pct", target: "self", modes: ["turbulence"], values: { base: 150 }, sourceUrl: "https://example.com" }] } : undefined;
+    const out = compareAll({ attacker: fire, third: null, candidates: [vel], buffsOf: bo, settings, panel: buildPanel(fire, stats, DISC_PRESET_BY_ID.anomaly.build), enemy: enemyState(enemy, fire, true, false), fixed: {}, mode: "anomaly", attackType: "generic", anomalyCrit: false, includeBuildup: true });
+    expect(out.rows[0].ratio).toBeCloseTo(2050 / 1000, 9);
+  });
   it("混沌モード: 「混沌ダメージ倍率 +X%」は下地の種類と残秒数で決まる基礎倍率への加算(近似 (450+X)/450 ではない)", () => {
     const fire = mk("fireD", { element: "fire", role: "anomaly" });
     const miyabi = mk("miyabi", { element: "ice", role: "anomaly" }); // 霜烈(600% + 残秒数 × 75%)

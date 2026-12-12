@@ -497,6 +497,7 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
     const holderTotals = holder ? turbulenceHolderTotals(holder, ctx.buffsOf(holder.id), providerSetting(settings, holder, team), (b) => p.buffs[b.id]) : {};
     if (!holder) notes.push("パーティに乱流持ち(ヴェリナ)がいないため、乱流の行に乱流ダメージアップは含みません");
     const extra = holderTotals.anomaly_dmg_pct ?? 0;
+    const extraMult = holderTotals.turbulence_multiplier_pct ?? 0;
     // 乱流は状態異常の一種としてアタッカーのバフを集計する(乱流限定の効果も含む)。乱流持ち自身の乱流向けの自己バフを足す
     const hit = turbulenceHit(panel, enemy, mergeTotals(totalsFor(attacker, panel, "generic", "turbulence"), holderTotals), key);
     if (hit) {
@@ -505,7 +506,7 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
         kind: "turbulence",
         tag: "乱流",
         heading: "",
-        label: `乱流(${ANOMALIES[key].label}の代わりに発生${extra ? `、乱流ダメ +${extra}%` : ""})`,
+        label: `乱流(${ANOMALIES[key].label}の代わりに発生${extraMult ? `、乱流倍率 +${extraMult}%` : ""}${extra ? `、乱流ダメ +${extra}%` : ""})`,
         hit,
         dot: null,
         count: 1,
