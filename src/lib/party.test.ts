@@ -624,6 +624,27 @@ describe("燼痕の上乗せ(サンブリンガー、formula.md §3)", () => {
     expect(by(ev, 4).hit!.expected).toBeCloseTo(by(base, 4).hit!.expected * 1.81);
   });
 
+  it("味方のサンブリンガー: 他の[鋭御]の「重傷」の行だけに +40%(サンブリンガーが M2 以上なら +54%)。他の行と M4 の初回ボーナスは乗らない", () => {
+    const withAlly = (ms: Mindscape) =>
+      evaluateParty({ ...newParty("p"), attackerId: "armx", allyIds: ["sunbringer", null], settings: { sunbringer: { mindscape: ms } } }, ctx());
+    const base = run("armx");
+    for (const [ms, f] of [[0, 0.4], [2, 0.54], [6, 0.54]] as const) {
+      const ev = withAlly(ms);
+      expect(by(ev, 2).hit!.expected).toBeCloseTo(by(base, 2).hit!.expected * (1 + f));
+      expect(by(ev, 2).cinder?.pct).toBeCloseTo(f * 100);
+      expect(by(ev, 2).cinder?.ally).toBe("sunbringer");
+      for (const n of [1, 3, 4, 5]) {
+        expect(by(ev, n).subtotal).toBeCloseTo(by(base, n).subtotal);
+        expect(by(ev, n).cinder).toBeUndefined();
+      }
+      expect(ev.notes.some((x) => x.includes("味方のsunbringerの「燼痕」"))).toBe(true);
+    }
+    // 重傷の無いアタッカー([鋭御]以外)には乗らず、注記も出ない
+    const atk = evaluateParty({ ...newParty("p"), attackerId: "atk", allyIds: ["sunbringer", null] }, ctx());
+    expect(atk.rows.every((r) => r.cinder === undefined)).toBe(true);
+    expect(atk.notes.some((x) => x.includes("燼痕"))).toBe(false);
+  });
+
   it("カスタム行は M1 以下で上乗せなし、M2 以上で 30% × 1.35", () => {
     const custom: Party["rows"] = [{ id: "c1", kind: "custom", name: "x", multPct: 100, count: 1 }];
     const b = run("armx", 2, custom).rows[0].hit!.expected;

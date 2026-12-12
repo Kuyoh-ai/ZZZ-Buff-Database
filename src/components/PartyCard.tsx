@@ -554,8 +554,8 @@ function ActionRow({ partyIndex, row, attackerElement, onCount, onRemove }: { pa
           </span>
         )}
         {row.cinder && row.cinder.pct > 0 && (
-          <span className="tag tag--xs tag--cinder" title="「燼痕」として蓄積され「燼滅」で与えるダメージを、この行の値に上乗せしています" data-testid={`dmg-cinder-${partyIndex}-${row.id}`}>
-            燼痕 +{Math.round(row.cinder.pct * 10) / 10}%
+          <span className="tag tag--xs tag--cinder" title={`「燼痕」として蓄積され「燼滅」で与えるダメージを、この行の値に上乗せしています${row.cinder.ally ? `(味方の${row.cinder.ally}のコアパッシブ。任意のメンバーの「重傷」が対象)` : ""}`} data-testid={`dmg-cinder-${partyIndex}-${row.id}`}>
+            燼痕{row.cinder.ally && `(${row.cinder.ally})`} +{Math.round(row.cinder.pct * 10) / 10}%
           </span>
         )}
         {row.cinder?.firstBonus !== undefined && (

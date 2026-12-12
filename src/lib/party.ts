@@ -11,7 +11,7 @@ import { effectiveSetting, round } from "./resolve";
 import { abloomHit, anomalyHit, clampSkillLevel, defaultSkillLevel, directHit, disorderHit, skillMultPct, turbulenceHit, type DotValue, type HitValue } from "./skillDamage";
 import { buildRow } from "./table";
 import { CINDER } from "../data/cinder";
-import { cinderFirstBonus, cinderFraction, type CinderRowInput, type CinderSkill } from "./cinder";
+import { cinderAllyGrievousFraction, cinderFirstBonus, cinderFraction, type CinderRowInput, type CinderSkill } from "./cinder";
 
 /**
  * ダメージ計算ビューのパーティ(アタッカー 1 人 + 味方 2 人まで)の型と評価。
@@ -237,8 +237,8 @@ export interface EvalRow {
   stored: boolean;
   /** 鋭御の「重傷」の行(重傷モードで計算。攻撃種別は選べない) */
   grievous?: boolean;
-  /** 「燼痕」の上乗せ(サンブリンガー)。pct = 行のダメージに乗せた割合%、firstBonus = M4 の初回ボーナスで小計に足した額(1 回分) */
-  cinder?: { pct: number; firstBonus?: number };
+  /** 「燼痕」の上乗せ(サンブリンガー)。pct = 行のダメージに乗せた割合%、firstBonus = M4 の初回ボーナスで小計に足した額(1 回分)、ally = 味方のサンブリンガーによる上乗せの場合のその名前 */
+  cinder?: { pct: number; firstBonus?: number; ally?: string };
 }
 
 export interface BuffEntry {
@@ -406,13 +406,16 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
   // 「燼痕」(サンブリンガー): 蓄積させた行動のダメージ値に燼痕の分を上乗せする(蓄積・精算のタイミングは見ない)
   const cinderCfg = custom ? undefined : CINDER[attacker.id];
   const cinderInputs: CinderRowInput[] = [];
+  // 味方のサンブリンガー: アタッカー(他の[鋭御])の「重傷」の行だけに燼痕の分を上乗せする
+  const cinderAlly = cinderCfg ? undefined : allies.find((m) => CINDER[m.id]);
+  const cinderAllyFraction = cinderAlly ? cinderAllyGrievousFraction(CINDER[cinderAlly.id], effectiveSetting(settings, cinderAlly.id).mindscape) : 0;
+  const scaleHit = (h: HitValue, m: number): HitValue => ({ nonCrit: h.nonCrit * m, crit: h.crit === null ? null : h.crit * m, expected: h.expected * m, multPct: h.multPct });
   const withCinder = (rowId: string, hit: HitValue, skill: CinderSkill, count: number): { hit: HitValue; cinder?: EvalRow["cinder"] } => {
     if (!cinderCfg) return { hit };
     cinderInputs.push({ id: rowId, skill, expected: hit.expected, count });
     const f = cinderFraction(cinderCfg, mindscape, skill);
     if (f === 0) return { hit };
-    const m = 1 + f;
-    return { hit: { nonCrit: hit.nonCrit * m, crit: hit.crit === null ? null : hit.crit * m, expected: hit.expected * m, multPct: hit.multPct }, cinder: { pct: f * 100 } };
+    return { hit: scaleHit(hit, 1 + f), cinder: { pct: f * 100 } };
   };
 
   for (const r of stored) {
@@ -438,7 +441,11 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
       const autoElement: Element = s.elementHint ?? attacker.element;
       const element = r.element ?? autoElement;
       const raw = base === null ? null : directFor(element, attackType, grievous ? "grievous" : "direct", base + add);
-      const cz = raw ? withCinder(r.id, raw, { heading: s.heading, label: s.label }, count) : undefined;
+      const cz: { hit: HitValue; cinder?: EvalRow["cinder"] } | undefined = !raw
+        ? undefined
+        : grievous && cinderAlly
+          ? { hit: scaleHit(raw, 1 + cinderAllyFraction), cinder: { pct: cinderAllyFraction * 100, ally: cinderAlly.nameJa } }
+          : withCinder(r.id, raw, { heading: s.heading, label: s.label }, count);
       const hit = cz ? cz.hit : null;
       rows.push({
         id: r.id,
@@ -531,8 +538,10 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
       target.cinder = { pct: target.cinder?.pct ?? 0, firstBonus: fb.extra };
     }
     notes.push(
-      `「燼痕」の分を各行のダメージに上乗せしています(対象スキル +${round(cinderCfg.rate * 100)}%、重傷 +${round(cinderCfg.grievousRate * 100)}%${mindscape >= 2 ? `、M2 以上: 他のスキル +${round(cinderCfg.m2.otherRate * 100)}% と蓄積量 ×${1 + cinderCfg.m2.bonus}` : ""}${mindscape >= 6 ? `、M6: 終結「この願い」はさらに ×${1 + cinderCfg.m6.extra}` : ""})。「燼滅」の発動タイミングと、味方が発生させた「重傷」の燼痕は見ていません`,
+      `「燼痕」の分を各行のダメージに上乗せしています(対象スキル +${round(cinderCfg.rate * 100)}%、重傷 +${round(cinderCfg.grievousRate * 100)}%${mindscape >= 2 ? `、M2 以上: 他のスキル +${round(cinderCfg.m2.otherRate * 100)}% と蓄積量 ×${1 + cinderCfg.m2.bonus}` : ""}${mindscape >= 6 ? `、M6: 終結「この願い」はさらに ×${1 + cinderCfg.m6.extra}` : ""})。「燼滅」の発動タイミングは見ていません。味方の[鋭御]が発生させた「重傷」の燼痕は、その[鋭御]をアタッカーにしたパーティの「重傷」の行に入ります`,
     );
+  } else if (cinderAlly && rows.some((r) => r.cinder?.ally)) {
+    notes.push(`「重傷」の行に、味方の${cinderAlly.nameJa}の「燼痕」(+${round(cinderAllyFraction * 100)}%)を上乗せしています。「燼滅」の発動タイミングは見ていません`);
   }
 
   // --- 参考行: 乱流(敵が風化中のとき、アタッカーの状態異常が乱流になる。アタッカーのステータスで計算) ---
