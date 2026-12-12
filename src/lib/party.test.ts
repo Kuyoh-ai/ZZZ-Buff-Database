@@ -272,6 +272,16 @@ describe("party: 評価", () => {
     expect(c.rows.find((r) => r.kind === "disorder")!.hit!.expected).toBeCloseTo(260357.14, 1);
   });
 
+  it("混沌の残秒数の上限は、下地の味方が受ける持続の延長の分だけ伸びる", () => {
+    const ext: Buff = { id: "fire_ext", name: "熱傷 +2 秒", source: { kind: "core" }, stat: "anomaly_duration_sec", element: "fire", target: "self", values: { base: 2 }, sourceUrl: "https://example.com" };
+    const b2 = { ...buffs, fire: { characterId: "fire", buffs: [ext] } };
+    const run = (remain: number) =>
+      evaluateParty(party({ attackerId: "ano", allyIds: ["fire", null], flags: { disorder: true, disorderRemain: remain, windy: false } }), ctx({ buffsOf: (id) => b2[id as keyof typeof b2] })).rows.find((r) => r.kind === "disorder")!;
+    expect(run(10).hit!.multPct).toBe(1450);
+    expect(run(20).hit!.multPct).toBe(1650); // 450 + 12 × 100
+    expect(run(20).label).toContain("残 12 秒");
+  });
+
   it("混沌: アタッカーと同じ状態異常の味方・異常以外の味方は下地にならず、注記を出す", () => {
     const flags = { disorder: true, disorderRemain: 10, windy: false };
     const e = evaluateParty(party({ attackerId: "ano", allyIds: ["elec2", "sup"], flags }), ctx());

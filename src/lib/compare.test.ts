@@ -210,8 +210,17 @@ describe("compare: バフ合算", () => {
     const burn = mk("burn", { element: "fire", role: "anomaly" });
     const bo = (id: string): CharacterBuffs | undefined =>
       id === "burn" ? { characterId: "burn", buffs: [{ id: "burn_ext", name: "熱傷 +3 秒", source: { kind: "core" }, stat: "anomaly_duration_sec", element: "fire", target: "enemy", values: { base: 3 }, sourceUrl: "https://example.com" }] } : undefined;
-    const run = (atk: Character, mode: "anomaly" | "abloom" | "direct") =>
-      compareAll({ attacker: atk, third: null, candidates: [burn], buffsOf: bo, settings, panel: buildPanel(atk, stats, DISC_PRESET_BY_ID.anomaly.build), enemy: enemyState(enemy, atk, true, false), fixed: {}, mode, attackType: "generic", anomalyCrit: false, includeBuildup: true }).rows[0].ratio;
+    const out = (atk: Character, mode: "anomaly" | "abloom" | "direct" | "disorder", disorderRemain?: number) =>
+      compareAll({ disorderRemain, attacker: atk, third: null, candidates: [burn], buffsOf: bo, settings, panel: buildPanel(atk, stats, DISC_PRESET_BY_ID.anomaly.build), enemy: enemyState(enemy, atk, true, false), fixed: {}, mode, attackType: "generic", anomalyCrit: false, includeBuildup: true });
+    const run = (atk: Character, mode: "anomaly" | "abloom" | "direct" | "disorder", remain?: number) => out(atk, mode, remain).rows[0].ratio;
+    it("混沌モードでは残秒数の上限が延長のある編成だけ伸びる(残 13 秒: 基準は 1450% で頭打ち、候補は 1750%)", () => {
+      const fireE = mk("fireE", { element: "fire", role: "anomaly" });
+      expect(run(fireE, "disorder")).toBeCloseTo(1, 9);
+      expect(run(fireE, "disorder", 13)).toBeCloseTo(1750 / 1450, 9);
+      expect(out(fireE, "disorder", 13).disorder).toEqual({ basePct: 1450, maxRemain: 13 });
+      expect(out(mk("elecE", { element: "electric", role: "anomaly" }), "disorder", 13).disorder).toEqual({ basePct: 1700, maxRemain: 10 });
+      expect(out(fireE, "anomaly").disorder).toBeNull();
+    });
     it("状態異常モードでは総倍率の増分(20 → 26 ヒット)が比率に入る。属性が違うアタッカーと、他のモードには影響しない", () => {
       expect(run(mk("fireE", { element: "fire", role: "anomaly" }), "anomaly")).toBeCloseTo(1.3, 9);
       expect(run(mk("elecE", { element: "electric", role: "anomaly" }), "anomaly")).toBeCloseTo(1, 9);

@@ -6,7 +6,6 @@ import { STAT_BY_KEY } from "../data/stats";
 import { ELEMENT_LABEL, FACTION_COLOR, FACTION_LABEL, ROLE_LABEL } from "../data/labels";
 import type { Character, Settings } from "../types";
 import { buffLabel } from "../lib/buffLabel";
-import { anomalyKeyOf, disorderMaxRemain, disorderMultPct } from "../data/anomaly";
 import type { AttackerPanel, AttackType, DamageMode, DamageResult } from "../lib/damage";
 import { buildPanel, compareAll, enemyState, fixedTotals, type CompareRow, type FixedBuff } from "../lib/compare";
 import { RarityChip } from "./BuffTable";
@@ -107,8 +106,7 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
       disorderRemain,
     });
   }, [attacker, third, panel, settings, enemy, broken, miasma, stunCapOverride, fixed, mode, attackType, anomalyCrit, includeBuildup, disorderRemain]);
-  const attackerAnomaly = attacker ? anomalyKeyOf(attacker) : null;
-  const disorderMax = attackerAnomaly ? disorderMaxRemain(attackerAnomaly) : 10;
+  const disorderMax = output?.disorder?.maxRemain ?? 10;
 
   const rows = useMemo(() => {
     if (!output) return [];
@@ -166,7 +164,7 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
             </div>
             <span className="field__hint">{MODES.find((m) => m.id === mode)?.hint}</span>
             {mode === "disorder" && (
-              <label className="check" title="アタッカーの状態異常を下地に混沌が起きたときの、下地の残り秒数。混沌の基礎倍率(450% + 残秒数の項、霜烈は 600% + 残秒数 × 75%)が変わり、「混沌ダメージ倍率 +X%」の効き方が変わります">
+              <label className="check" title="アタッカーの状態異常を下地に混沌が起きたときの、下地の残り秒数。混沌の基礎倍率(450% + 残秒数の項、霜烈は 600% + 残秒数 × 75%)が変わり、「混沌ダメージ倍率 +X%」の効き方が変わります。通常の上限(10 秒、霜烈は 20 秒)を超える値は、持続を延長するメンバーがいる編成にだけ効きます">
                 下地の残り
                 <input
                   className="input input--num input--cap"
@@ -183,7 +181,7 @@ export function CalcView({ settings, settingsPanel }: { settings: Settings; sett
                   data-testid="calc-disorder-remain"
                 />
                 秒
-                {attackerAnomaly && attackerAnomaly !== "wind" && <small>(基礎倍率 {disorderMultPct(attackerAnomaly, disorderRemain)}%)</small>}
+                {output?.disorder && <small>(基準の基礎倍率 {output.disorder.basePct}%)</small>}
               </label>
             )}
           </div>

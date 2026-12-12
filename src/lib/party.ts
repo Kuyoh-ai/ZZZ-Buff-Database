@@ -529,8 +529,9 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
       const apanel = defaultPanel(ally);
       if (!akey || akey === "wind" || !apanel) continue;
       if (akey === key) continue; // 同じ状態異常同士では混沌にならない
-      const remain = Math.min(disorderMaxRemain(akey), Math.max(0, p.flags.disorderRemain));
-      const hit = disorderHit(apanel, enemyFor(ally), totalsFor(ally, apanel, "generic", "disorder"), akey, remain);
+      const atotals = totalsFor(ally, apanel, "generic", "disorder");
+      const remain = Math.min(disorderMaxRemain(akey, atotals.anomaly_duration_sec ?? 0), Math.max(0, p.flags.disorderRemain));
+      const hit = disorderHit(apanel, enemyFor(ally), atotals, akey, remain);
       if (!hit) continue;
       n++;
       // 下地の味方だけに乗るバフ(その味方の自己バフ・混沌倍率アップなど)も ON/OFF できるよう一覧に足す

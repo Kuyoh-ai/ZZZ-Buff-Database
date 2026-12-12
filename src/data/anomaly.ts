@@ -74,33 +74,32 @@ export function anomalyTotalPct(key: AnomalyKey, extendSec = 0): number {
 /** 混沌の基礎倍率%(霜烈以外。霜烈は 600%) */
 export const DISORDER_BASE_PCT = 450;
 
-/** 混沌の残秒数の上限(霜烈は霜寒が 20 秒、他は 10 秒) */
-export function disorderMaxRemain(key: AnomalyKey): number {
-  return key === "frost" ? 20 : 10;
+/** 混沌の残秒数の上限(霜烈は霜寒が 20 秒、他は 10 秒)。持続の延長(extendSec)の分だけ伸びる */
+export function disorderMaxRemain(key: AnomalyKey, extendSec = 0): number {
+  return (key === "frost" ? 20 : 10) + extendSec;
+}
+
+/**
+ * 残り 1 秒あたりの倍率%。混沌の残秒数の項と、持続の延長による乱流の倍率アップの両方に使う。
+ * 継続ダメージ型は毎秒のダメージ倍率(熱傷 100 / 感電 125 / 侵蝕 125)、物理 / 氷は 7.5、霜烈は 75。
+ * 乱流側の根拠は wikiwiki ヴェリナ「侵食効果3秒延長により、乱流倍率+375%」(125 × 3)「霜寒効果3秒延長により、乱流倍率+22.5%」(7.5 × 3)
+ */
+function perRemainSecPct(key: AnomalyKey): number {
+  const a = ANOMALIES[key];
+  if (a.interval) return a.hitPct / a.interval;
+  return key === "frost" ? 75 : 7.5;
 }
 
 /**
  * 混沌の倍率%(下地 = 先に発動していた状態異常の種類と残秒数で決まる。wikiwiki 状態異常の混沌の表)。
  * 「混沌ダメージ倍率 +X%」(月城柳など)は基礎倍率への加算として呼び出し側で足す。
  * 風化は混沌の下地にならない(風化中に別の状態異常を付与すると乱流)ので null。
+ * extendSec は持続の延長秒数で、残秒数の上限だけが伸びる(残秒数そのものは入力のまま)
  */
-export function disorderMultPct(key: AnomalyKey, remainSec: number): number | null {
-  const t = Math.min(disorderMaxRemain(key), Math.max(0, remainSec));
-  switch (key) {
-    case "physical":
-    case "ice":
-      return DISORDER_BASE_PCT + t * 7.5;
-    case "fire":
-      return DISORDER_BASE_PCT + (t / 0.5) * 50;
-    case "frost":
-      return 600 + t * 75;
-    case "electric":
-      return DISORDER_BASE_PCT + t * 125;
-    case "ether":
-      return DISORDER_BASE_PCT + (t / 0.5) * 62.5;
-    case "wind":
-      return null;
-  }
+export function disorderMultPct(key: AnomalyKey, remainSec: number, extendSec = 0): number | null {
+  if (key === "wind") return null;
+  const t = Math.min(disorderMaxRemain(key, extendSec), Math.max(0, remainSec));
+  return (key === "frost" ? 600 : DISORDER_BASE_PCT) + t * perRemainSecPct(key);
 }
 
 /**
@@ -109,24 +108,22 @@ export function disorderMultPct(key: AnomalyKey, remainSec: number): number | nu
  * 氷の砕氷部分は wikiwiki 状態異常の乱流の表では 450% だが、同ページの砕氷の倍率(500%)と wikiwiki ヴェリナの乱流の表(氷 総倍率 1875%、
  * 霜烈 乱流倍率 1500% / 総倍率 2000%)に合わせて 500% とする(2026-12-11 ユーザー判断。formula.md §14.4)
  *
- * addPct は「乱流のダメージ倍率 +X%」(ヴェリナのコア)。原文に加算 / 乗算の別は無く、混沌倍率アップと同じ加算と仮定する(formula.md §14.4)
+ * addPct は「乱流のダメージ倍率 +X%」(ヴェリナのコア)。原文に加算 / 乗算の別は無く、混沌倍率アップと同じ加算と仮定する(formula.md §14.4)。
+ * extendSec は元の状態異常の持続の延長秒数で、毎秒の倍率 × 延長秒数が加算される(perRemainSecPct)
  */
-export function turbulenceMultPct(key: AnomalyKey, addPct = 0): number | null {
-  switch (key) {
-    case "physical":
-      return 875 + 713 + addPct;
-    case "ice":
-      return 1375 + 500 + addPct;
-    case "frost":
-      return 1500 + 500 + addPct;
-    case "fire":
-    case "electric":
-    case "ether":
-      return 1900 + addPct;
-    case "wind":
-      return null;
-  }
+export function turbulenceMultPct(key: AnomalyKey, addPct = 0, extendSec = 0): number | null {
+  if (key === "wind") return null;
+  return TURBULENCE_BASE_PCT[key] + addPct + extendSec * perRemainSecPct(key);
 }
+
+const TURBULENCE_BASE_PCT: Record<Exclude<AnomalyKey, "wind">, number> = {
+  physical: 875 + 713,
+  ice: 1375 + 500,
+  frost: 1500 + 500,
+  fire: 1900,
+  electric: 1900,
+  ether: 1900,
+};
 
 /**
  * ビビアンの狂咲の係数(異常マスタリー 1Pt につき、元の状態異常 1 ヒットのダメージの X%)。

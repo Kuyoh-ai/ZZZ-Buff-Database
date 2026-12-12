@@ -166,6 +166,18 @@ describe("skillDamage: 混沌 / 乱流 / 狂咲", () => {
     expect(anomalyHit(panel, enemy, { anomaly_duration_sec: 3 }, "physical")).toEqual(anomalyHit(panel, enemy, {}, "physical"));
   });
 
+  it("持続の延長は、混沌の残秒数の上限を伸ばし(残秒数が 10 秒のままなら変わらない)、乱流の倍率に 毎秒の倍率 × 延長秒数 を足す", () => {
+    expect(disorderHit(panel, enemy, { anomaly_duration_sec: 3 }, "fire", 10)!.multPct).toBe(1450);
+    expect(disorderHit(panel, enemy, { anomaly_duration_sec: 3 }, "fire", 13)!.multPct).toBe(1750); // 450 + 13 × 100
+    expect(disorderHit(panel, enemy, { anomaly_duration_sec: 3 }, "fire", 30)!.multPct).toBe(1750);
+    expect(disorderHit(panel, enemy, {}, "fire", 13)!.multPct).toBe(1450);
+    expect(disorderMultPct("electric", 13, 3)).toBe(2075);
+    expect(turbulenceMultPct("ether", 0, 3)).toBe(1900 + 375); // wikiwiki ヴェリナ「侵食効果3秒延長により、乱流倍率+375%」
+    expect(turbulenceMultPct("ice", 0, 3)).toBe(1875 + 22.5); // 同「霜寒効果3秒延長により、乱流倍率+22.5%」
+    expect(turbulenceMultPct("wind", 150, 3)).toBeNull();
+    expect(turbulenceHit(panel, enemy, { anomaly_duration_sec: 3, turbulence_multiplier_pct: 150 }, "fire")!.multPct).toBe(1900 + 300 + 150);
+  });
+
   it("乱流: 炎 1900% = 471122.45、物理 1588% = 393759.18、氷 1875%、霜烈 2000%、風は対象外", () => {
     expect(turbulenceHit(panel, enemy, {}, "fire")!.expected).toBeCloseTo(471122.45, 1);
     expect(turbulenceHit(panel, enemy, {}, "physical")!.expected).toBeCloseTo(393759.18, 1);
