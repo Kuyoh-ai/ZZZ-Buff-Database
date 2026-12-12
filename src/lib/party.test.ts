@@ -311,6 +311,15 @@ describe("party: 評価", () => {
       expect(off.rows[1].hit!.expected).toBeCloseTo((phys / 1.35) * 1.05, 1);
       expect(off.rows[0].hit!.expected).toBeCloseTo(e.rows[0].hit!.expected, 6);
     });
+    it("スキルデータに属性の明記(elementHint)がある行は既定でその属性になり、上書きが優先される", () => {
+      const hinted: AgentSkills = { ...skills.atk, skills: [sk("atk_s01", "basic", { elementHint: "physical" }), sk("atk_s02", "basic", { elementHint: "electric" })] };
+      const run = (el?: "electric") =>
+        evaluateParty(party({ attackerId: "atk", rows: [{ id: "a", kind: "skill", skillId: "atk_s01", count: 1, element: el }, { id: "b", kind: "skill", skillId: "atk_s02", count: 1 }] }), { ...c2, skillsOf: () => hinted }).rows;
+      expect(run()[0].hit!.expected).toBeCloseTo((8471.94 / 1.5) * (0.8 / 1.2), 2);
+      expect([run()[0].element, run()[0].autoElement]).toEqual(["physical", "physical"]);
+      expect(run()[1].hit!.expected).toBeCloseTo(8471.94, 2);
+      expect(run("electric")[0].hit!.expected).toBeCloseTo(8471.94, 2);
+    });
     it("行の属性は保存され、属性の無い以前の保存データもそのまま読める", () => {
       const s = defaultCalcState("e");
       s.parties[0] = party({ id: "p1", attackerId: "atk", rows });

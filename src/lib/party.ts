@@ -41,7 +41,7 @@ export interface PartyRow {
   attackType?: AttackType;
   /** 倍率への加算(%pt)。「ダメージ倍率 +X%」の手入力 */
   multAdd?: number;
-  /** kind = skill / custom: 攻撃の属性の上書き(未指定はアタッカーの属性) */
+  /** kind = skill / custom: 攻撃の属性の上書き(未指定はスキルデータの elementHint、無ければアタッカーの属性) */
   element?: Element;
 }
 
@@ -435,7 +435,7 @@ export function evaluateParty(p: Party, ctx: EvalContext): PartyEval {
       const grievous = attacker.role === "armorer" && s.label === GRIEVOUS_LABEL;
       const attackType = grievous ? "generic" : (r.attackType ?? attackTypeOfKind(s.kind));
       const base = skillMultPct(s.dmg, level);
-      const autoElement = attacker.element;
+      const autoElement: Element = s.elementHint ?? attacker.element;
       const element = r.element ?? autoElement;
       const raw = base === null ? null : directFor(element, attackType, grievous ? "grievous" : "direct", base + add);
       const cz = raw ? withCinder(r.id, raw, { heading: s.heading, label: s.label }, count) : undefined;
