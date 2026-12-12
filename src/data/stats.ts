@@ -2,7 +2,7 @@ export interface StatDef {
   key: string;
   label: string;
   short: string;
-  unit: "%" | "";
+  unit: "%" | "" | "秒";
   /** 敵に付与するデバフか */
   debuff?: boolean;
   /** 属性付き(element指定を伴う)か */
@@ -36,6 +36,8 @@ export const STATS: StatDef[] = [
   { key: "disorder_dmg_pct", label: "混沌ダメージ", short: "混沌DMG", unit: "%", group: "異常" },
   { key: "abloom_dmg_pct", label: "狂咲ダメージ", short: "狂咲DMG", unit: "%", group: "異常" },
   { key: "disorder_multiplier_pct", label: "混沌ダメージ倍率", short: "混沌倍率", unit: "%", group: "異常" },
+  { key: "anomaly_duration_sec", label: "状態異常の持続延長", short: "異常延長", unit: "秒", elemental: true, group: "異常" },
+  { key: "turbulence_multiplier_pct", label: "乱流ダメージ倍率", short: "乱流倍率", unit: "%", group: "異常" },
   { key: "anomaly_crit_rate", label: "状態異常会心率", short: "異常会心率", unit: "%", group: "異常" },
   { key: "anomaly_crit_dmg", label: "状態異常会心ダメージ", short: "異常会心DMG", unit: "%", group: "異常" },
   { key: "pen_ratio", label: "貫通率", short: "貫通率", unit: "%", group: "基礎" },

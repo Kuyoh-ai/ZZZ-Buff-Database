@@ -272,6 +272,74 @@ describe("party: 評価", () => {
     expect(c.rows.find((r) => r.kind === "disorder")!.hit!.expected).toBeCloseTo(260357.14, 1);
   });
 
+  describe("行ごとの属性", () => {
+    const src = { source: { kind: "core" as const }, sourceUrl: "https://example.com" };
+    const elBuffs: CharacterBuffs = {
+      characterId: "sup",
+      buffs: [
+        { id: "el_elec", name: "電気ダメ", stat: "dmg_pct_element", element: "electric", target: "team", values: { base: 20 }, ...src },
+        { id: "el_phys", name: "物理ダメ", stat: "dmg_pct_element", element: "physical", target: "team", values: { base: 30 }, ...src },
+        { id: "el_phys_res", name: "物理耐性", stat: "enemy_res_down_pct", element: "physical", target: "enemy", values: { base: 10 }, ...src },
+        { id: "el_cond", name: "物理ダメージの会心率", stat: "crit_rate", target: "team", condition: { elements: ["physical"] }, values: { base: 10 }, ...src },
+      ],
+    };
+    const en2: Enemy = { ...enemy, res: { ...enemy.res, physical: 20 } };
+    const c2 = ctx({ enemy: en2, buffsOf: (id) => (id === "sup" ? elBuffs : undefined) });
+    const rows = [
+      { id: "auto", kind: "skill" as const, skillId: "atk_s01", count: 1 },
+      { id: "phys", kind: "skill" as const, skillId: "atk_s01", count: 1, element: "physical" as const },
+      { id: "cust", kind: "custom" as const, name: "x", multPct: 100, count: 1, element: "physical" as const },
+    ];
+    it("別属性の行は、敵の耐性をその属性で引き、ディスクの属性ダメージ% を乗せない。他の行は変わらない", () => {
+      const e = evaluateParty(party({ attackerId: "atk", rows }), c2);
+      expect(e.rows[0].hit!.expected).toBeCloseTo(8471.94, 2);
+      // 与ダメ枠 1.5 → 1.0(属性ダメージ 50% なし)、耐性枠 1.2 → 0.8
+      expect(e.rows[1].hit!.expected).toBeCloseTo((8471.94 / 1.5) * (0.8 / 1.2), 2);
+      expect(e.rows[2].hit!.expected).toBeCloseTo(e.rows[1].hit!.expected, 6);
+      expect(e.rows.map((r) => [r.element, r.autoElement])).toEqual([["electric", "electric"], ["physical", "electric"], ["physical", "electric"]]);
+      expect(e.total).toBeCloseTo(e.rows.reduce((a, r) => a + r.hit!.expected, 0), 6);
+    });
+    it("属性付きのバフ・属性条件のバフ・固定バフは行の属性で判定し、別属性の行だけに乗るバフも一覧に出て OFF にできる", () => {
+      const fixed = [{ stat: "dmg_pct_element", value: 15, element: "electric" as const }, { stat: "dmg_pct_element", value: 5, element: "physical" as const }];
+      const e = evaluateParty(party({ attackerId: "atk", allyIds: ["sup", null], rows }), { ...c2, fixed });
+      expect(e.rows[0].hit!.expected).toBeCloseTo((8471.94 / 1.5) * (1 + 0.5 + 0.2 + 0.15), 1);
+      // 物理: 与ダメ 1 + 0.3 + 0.05、耐性 0.8 + 0.1、会心率 70 → 80%(会心ダメージ 150%)
+      const phys = (8471.94 / 1.5) * 1.35 * (0.9 / 1.2) * (2.2 / 2.05);
+      expect(e.rows[1].hit!.expected).toBeCloseTo(phys, 1);
+      expect(e.buffs.filter((b) => b.forElement === "physical").map((b) => b.buff.id).sort()).toEqual(["el_cond", "el_phys", "el_phys_res"]);
+      const off = evaluateParty(party({ attackerId: "atk", allyIds: ["sup", null], rows, buffs: { el_phys: { off: true } } }), { ...c2, fixed });
+      expect(off.rows[1].hit!.expected).toBeCloseTo((phys / 1.35) * 1.05, 1);
+      expect(off.rows[0].hit!.expected).toBeCloseTo(e.rows[0].hit!.expected, 6);
+    });
+    it("スキルデータに属性の明記(elementHint)がある行は既定でその属性になり、上書きが優先される", () => {
+      const hinted: AgentSkills = { ...skills.atk, skills: [sk("atk_s01", "basic", { elementHint: "physical" }), sk("atk_s02", "basic", { elementHint: "electric" })] };
+      const run = (el?: "electric") =>
+        evaluateParty(party({ attackerId: "atk", rows: [{ id: "a", kind: "skill", skillId: "atk_s01", count: 1, element: el }, { id: "b", kind: "skill", skillId: "atk_s02", count: 1 }] }), { ...c2, skillsOf: () => hinted }).rows;
+      expect(run()[0].hit!.expected).toBeCloseTo((8471.94 / 1.5) * (0.8 / 1.2), 2);
+      expect([run()[0].element, run()[0].autoElement]).toEqual(["physical", "physical"]);
+      expect(run()[1].hit!.expected).toBeCloseTo(8471.94, 2);
+      expect(run("electric")[0].hit!.expected).toBeCloseTo(8471.94, 2);
+    });
+    it("行の属性は保存され、属性の無い以前の保存データもそのまま読める", () => {
+      const s = defaultCalcState("e");
+      s.parties[0] = party({ id: "p1", attackerId: "atk", rows });
+      expect(parseCalcState(serializeCalcState(s), "e").parties[0].rows).toEqual(rows);
+      const old = [{ id: "auto", kind: "skill" as const, skillId: "atk_s01", count: 1 }];
+      s.parties[0] = party({ id: "p1", attackerId: "atk", rows: old });
+      expect(parseCalcState(serializeCalcState(s), "e").parties[0].rows).toEqual(old);
+    });
+  });
+
+  it("混沌の残秒数の上限は、下地の味方が受ける持続の延長の分だけ伸びる", () => {
+    const ext: Buff = { id: "fire_ext", name: "熱傷 +2 秒", source: { kind: "core" }, stat: "anomaly_duration_sec", element: "fire", target: "self", values: { base: 2 }, sourceUrl: "https://example.com" };
+    const b2 = { ...buffs, fire: { characterId: "fire", buffs: [ext] } };
+    const run = (remain: number) =>
+      evaluateParty(party({ attackerId: "ano", allyIds: ["fire", null], flags: { disorder: true, disorderRemain: remain, windy: false } }), ctx({ buffsOf: (id) => b2[id as keyof typeof b2] })).rows.find((r) => r.kind === "disorder")!;
+    expect(run(10).hit!.multPct).toBe(1450);
+    expect(run(20).hit!.multPct).toBe(1650); // 450 + 12 × 100
+    expect(run(20).label).toContain("残 12 秒");
+  });
+
   it("混沌: アタッカーと同じ状態異常の味方・異常以外の味方は下地にならず、注記を出す", () => {
     const flags = { disorder: true, disorderRemain: 10, windy: false };
     const e = evaluateParty(party({ attackerId: "ano", allyIds: ["elec2", "sup"], flags }), ctx());
@@ -289,6 +357,16 @@ describe("party: 評価", () => {
     expect(none.notes.join()).toContain("乱流持ち");
     const windAtk = evaluateParty(party({ attackerId: "wind", flags }), ctx({ skillsOf: () => skills.ano }));
     expect(windAtk.rows.some((r) => r.kind === "turbulence")).toBe(false);
+  });
+
+  it("乱流: 乱流持ちの「乱流のダメージ倍率 +150%」は乱流の行の倍率に加算され、行名に出る", () => {
+    const flags = { disorder: false, disorderRemain: 10, windy: true };
+    const mult: Buff = { id: "wind_turb_mult", name: "乱流倍率", source: { kind: "core" }, stat: "turbulence_multiplier_pct", target: "self", modes: ["turbulence"], values: { base: 150 }, sourceUrl: "https://example.com" };
+    const b2 = { ...buffs, wind: { characterId: "wind", buffs: [mult] } };
+    const e = evaluateParty(party({ attackerId: "ano", allyIds: ["wind", null], flags }), ctx({ buffsOf: (id) => b2[id as keyof typeof b2] }));
+    const r = e.rows.find((x) => x.kind === "turbulence")!;
+    expect(r.hit!.multPct).toBe(2050);
+    expect(r.label).toContain("乱流倍率 +150%");
   });
 
   it("乱流限定の効果(modes: turbulence)は乱流の行にだけ乗り、状態異常の行には乗らない", () => {
@@ -544,6 +622,27 @@ describe("燼痕の上乗せ(サンブリンガー、formula.md §3)", () => {
     const b5 = by(base, 5).hit!.expected;
     expect(by(ev, 5).subtotal).toBeCloseTo(b5 * (1 + 2.16));
     expect(by(ev, 4).hit!.expected).toBeCloseTo(by(base, 4).hit!.expected * 1.81);
+  });
+
+  it("味方のサンブリンガー: 他の[鋭御]の「重傷」の行だけに +40%(サンブリンガーが M2 以上なら +54%)。他の行と M4 の初回ボーナスは乗らない", () => {
+    const withAlly = (ms: Mindscape) =>
+      evaluateParty({ ...newParty("p"), attackerId: "armx", allyIds: ["sunbringer", null], settings: { sunbringer: { mindscape: ms } } }, ctx());
+    const base = run("armx");
+    for (const [ms, f] of [[0, 0.4], [2, 0.54], [6, 0.54]] as const) {
+      const ev = withAlly(ms);
+      expect(by(ev, 2).hit!.expected).toBeCloseTo(by(base, 2).hit!.expected * (1 + f));
+      expect(by(ev, 2).cinder?.pct).toBeCloseTo(f * 100);
+      expect(by(ev, 2).cinder?.ally).toBe("sunbringer");
+      for (const n of [1, 3, 4, 5]) {
+        expect(by(ev, n).subtotal).toBeCloseTo(by(base, n).subtotal);
+        expect(by(ev, n).cinder).toBeUndefined();
+      }
+      expect(ev.notes.some((x) => x.includes("味方のsunbringerの「燼痕」"))).toBe(true);
+    }
+    // 重傷の無いアタッカー([鋭御]以外)には乗らず、注記も出ない
+    const atk = evaluateParty({ ...newParty("p"), attackerId: "atk", allyIds: ["sunbringer", null] }, ctx());
+    expect(atk.rows.every((r) => r.cinder === undefined)).toBe(true);
+    expect(atk.notes.some((x) => x.includes("燼痕"))).toBe(false);
   });
 
   it("カスタム行は M1 以下で上乗せなし、M2 以上で 30% × 1.35", () => {

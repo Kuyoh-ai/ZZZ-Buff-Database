@@ -202,8 +202,7 @@
         92.5,
         95.2,
         97.9
-      ],
-      "elementHint": "wind"
+      ]
     },
     {
       "id": "manato_s05",
@@ -248,7 +247,6 @@
         151.5,
         155.8
       ],
-      "elementHint": "wind",
       "corrected": [
         {
           "lv": 15,
@@ -299,8 +297,7 @@
         226.1,
         232.6,
         239.1
-      ],
-      "elementHint": "wind"
+      ]
     },
     {
       "id": "manato_s07",

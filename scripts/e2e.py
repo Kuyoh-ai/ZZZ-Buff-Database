@@ -401,10 +401,10 @@ with sync_playwright() as p:
     t("dmg-disorder-remain-2").fill("5"); page.wait_for_timeout(300)
     check("dmg: disorder remaining seconds changes the disorder row", num("dmg-expected-2-ref:disorder:yanagi") < d10)
     page.screenshot(path=f"{out}/10-dmg-anomaly.png", full_page=True)
-    # (4) 炎のアタッカー: 熱傷は 毎秒 と 全ヒット合計(= 毎秒 × 10)
+    # (4) 炎のアタッカー: 熱傷は 毎秒 と 全ヒット合計(= 毎秒 × 13。10 秒 + バーニスの追加能力の延長 3 秒)
     t("dmg-attacker-2").select_option("burnice"); page.wait_for_timeout(900)
     per, tot = num("dmg-dot-persec-2"), num("dmg-dot-total-2")
-    check("dmg: burn row shows per-second and total (total = per-second x 10)", per > 0 and abs(tot - per * 10) <= 10 and abs(num("dmg-dps-2") - per) < 1, f"{per} / {tot}")
+    check("dmg: burn row shows per-second and total (total = per-second x 13)", per > 0 and abs(tot - per * 13) <= 13 and abs(num("dmg-dps-2") - per) < 1, f"{per} / {tot}")
     # 複製と削除、上限 4
     t("dmg-dup-1").click(); page.wait_for_timeout(300)
     check("dmg: duplicate adds a 4th party and hits the limit", t("dmg-party-3").count() == 1 and t("dmg-add-party").is_disabled() and t("dmg-attacker-2").input_value() == "sigrid")

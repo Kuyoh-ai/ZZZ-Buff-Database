@@ -42,6 +42,19 @@
       "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1084"
     },
     {
+      "id": "velina_core_turbulence_multiplier",
+      "name": "乱流のダメージ倍率上昇(風食 2Pt 消費時)",
+      "source": { "kind": "core" },
+      "stat": "turbulence_multiplier_pct",
+      "target": "self",
+      "modes": ["turbulence"],
+      "values": {
+        "base": 150
+      },
+      "note": "「風食」を2Pt所持している場合、次に「乱流」を発動させた時、「風食」を2Pt消費して、その「乱流」のダメージ倍率を150%アップ(コアスキル Lv7。Lv1〜 90/100/110/120/130/140/150%)。毎回発動するものとして収録。倍率への加算か乗算かは原文に無く、加算と仮定(炎 1900% → 2050%)。2026-12-12: 追加",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1084"
+    },
+    {
       "id": "velina_core_tornado_daze",
       "name": "竜巻のブレイク値上昇",
       "source": { "kind": "additional" },

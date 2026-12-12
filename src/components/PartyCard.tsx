@@ -4,7 +4,7 @@ import { ELEMENT_LABEL, FACTION_COLOR, ROLE_LABEL } from "../data/labels";
 import { STAT_BY_KEY } from "../data/stats";
 import { ANOMALIES } from "../data/anomaly";
 import type { AgentSkills } from "../data/skillSchema";
-import type { Character, CharSetting, Mindscape, Potential, Settings, WenginePhase } from "../types";
+import type { Character, CharSetting, Element, Mindscape, Potential, Settings, WenginePhase } from "../types";
 import { buffLabel } from "../lib/buffLabel";
 import type { AttackType } from "../lib/damage";
 import { CUSTOM_PREFIX, type CustomAgent } from "../lib/customAgent";
@@ -272,7 +272,7 @@ export function PartyCard({
                 </thead>
                 <tbody>
                   {ev.rows.map((r) => (
-                    <ActionRow key={r.id} partyIndex={i} row={r} onCount={(n) => editRow(r.id, { count: n })} onRemove={() => removeRow(r.id)} />
+                    <ActionRow key={r.id} partyIndex={i} row={r} attackerElement={attacker.element} onCount={(n) => editRow(r.id, { count: n })} onRemove={() => removeRow(r.id)} />
                   ))}
                   {ev.rows.length === 0 && (
                     <tr>
@@ -351,6 +351,11 @@ export function PartyCard({
                         {b.forAlly && (
                           <span className="tag tag--xs tag--k-disorder" title={`${b.forAlly.nameJa} が付けた状態異常を下地にした混沌の行にだけ効きます`}>
                             混沌の下地向け
+                          </span>
+                        )}
+                        {b.forElement && (
+                          <span className="tag tag--xs" title={`${ELEMENT_LABEL[b.forElement]}属性で計算する行にだけ乗ります`}>
+                            別属性の行向け
                           </span>
                         )}
                         <span className="bufflist__stat">
@@ -432,10 +437,10 @@ export function PartyCard({
           {ev.custom && <p className="field__hint">カスタムエージェントのステータスとスキルは、上の「カスタムエージェント」欄で編集します。</p>}
 
           <details className="fold" data-testid={`dmg-fold-detail-${i}`}>
-            <summary>詳細オプション(行ごとの Lv / 攻撃種別 / 倍率加算、カスタム行)</summary>
+            <summary>詳細オプション(行ごとの Lv / 攻撃種別 / 属性 / 倍率加算、カスタム行)</summary>
             <div className="fold__body">
               <p className="field__hint">
-                スキル Lv の既定は {ev.skillLevel}(12、アタッカーの心象映画 M3 で 14、M5 で 16)。「倍率加算」は「ダメージ倍率 +X%」のように倍率へ足す効果の手入力です(DB には収録していません)。全ての行はアタッカーの属性で計算します。
+                スキル Lv の既定は {ev.skillLevel}(12、アタッカーの心象映画 M3 で 14、M5 で 16)。「倍率加算」は「ダメージ倍率 +X%」のように倍率へ足す効果の手入力です(DB には収録していません)。「属性」を変えた行は、敵の耐性と属性付きのバフをその属性で引き、ディスクの属性ダメージ% を乗せません。
               </p>
               <div className="detailrows">
                 {ev.rows
@@ -490,6 +495,21 @@ export function PartyCard({
                         ) : (
                           <span />
                         )}
+                        {r.autoElement ? (
+                          <label className="detailrows__f">
+                            属性
+                            <select className="select" value={st.element ?? ""} onChange={(e) => editRow(r.id, { element: (e.target.value || undefined) as Element | undefined })} aria-label="攻撃の属性" data-testid={`dmg-detail-element-${i}-${r.id}`}>
+                              <option value="">自動({ELEMENT_LABEL[r.autoElement]})</option>
+                              {(Object.keys(ELEMENT_LABEL) as Element[]).map((el) => (
+                                <option key={el} value={el}>
+                                  {ELEMENT_LABEL[el]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        ) : (
+                          <span />
+                        )}
                         <label className="detailrows__f">
                           倍率加算
                           <input
@@ -515,7 +535,7 @@ export function PartyCard({
   );
 }
 
-function ActionRow({ partyIndex, row, onCount, onRemove }: { partyIndex: number; row: EvalRow; onCount: (n: number) => void; onRemove: () => void }) {
+function ActionRow({ partyIndex, row, attackerElement, onCount, onRemove }: { partyIndex: number; row: EvalRow; attackerElement: Element | undefined; onCount: (n: number) => void; onRemove: () => void }) {
   const h = row.hit;
   const name = [row.heading, row.label].filter(Boolean).join(" ");
   return (
@@ -528,14 +548,14 @@ function ActionRow({ partyIndex, row, onCount, onRemove }: { partyIndex: number;
             補正
           </span>
         )}
-        {row.elementHint && (
-          <span className="tag tag--xs tag--turb" title="行名に別属性の明記があります。この表ではアタッカーの属性で計算しています">
-            別属性
+        {row.element && row.element !== attackerElement && (
+          <span className={`tag tag--xs el--${row.element}`} title="アタッカーと別の属性で計算しています。敵の耐性と属性付きのバフはこの属性で引き、ディスクの属性ダメージ% は乗せていません(詳細オプションで変更できます)" data-testid={`dmg-element-${partyIndex}-${row.id}`}>
+            {ELEMENT_LABEL[row.element]}
           </span>
         )}
         {row.cinder && row.cinder.pct > 0 && (
-          <span className="tag tag--xs tag--cinder" title="「燼痕」として蓄積され「燼滅」で与えるダメージを、この行の値に上乗せしています" data-testid={`dmg-cinder-${partyIndex}-${row.id}`}>
-            燼痕 +{Math.round(row.cinder.pct * 10) / 10}%
+          <span className="tag tag--xs tag--cinder" title={`「燼痕」として蓄積され「燼滅」で与えるダメージを、この行の値に上乗せしています${row.cinder.ally ? `(味方の${row.cinder.ally}のコアパッシブ。任意のメンバーの「重傷」が対象)` : ""}`} data-testid={`dmg-cinder-${partyIndex}-${row.id}`}>
+            燼痕{row.cinder.ally && `(${row.cinder.ally})`} +{Math.round(row.cinder.pct * 10) / 10}%
           </span>
         )}
         {row.cinder?.firstBonus !== undefined && (

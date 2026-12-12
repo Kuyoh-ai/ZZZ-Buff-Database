@@ -77,12 +77,12 @@ function anomalyBase(panel: AttackerPanel, enemy: EnemyState, totals: BuffTotals
   return split(res, anomalyCritHitMul(panel, totals, anomalyCrit), multPct);
 }
 
-/** 状態異常 1 ヒット(強撃 713% / 熱傷 50% / 砕氷 500% / 感電 125% / 侵蝕 62.5% / 風化 1250%)。継続型は dot に毎秒と合計を返す */
+/** 状態異常 1 ヒット(強撃 713% / 熱傷 50% / 砕氷 500% / 感電 125% / 侵蝕 62.5% / 風化 1250%)。継続型は dot に毎秒と合計を返す(持続の延長 anomaly_duration_sec の分だけヒット数が増える) */
 export function anomalyHit(panel: AttackerPanel, enemy: EnemyState, totals: BuffTotals, key: AnomalyKey, o: AnomalyOptions = {}): { hit: HitValue; dot: DotValue | null } {
   const a = ANOMALIES[key];
   const hit = anomalyBase(panel, enemy, totals, a.hitPct, "anomaly", o);
   if (!isDot(a)) return { hit, dot: null };
-  const hits = anomalyHits(a);
+  const hits = anomalyHits(a, v(totals, "anomaly_duration_sec"));
   const hitsPerSec = 1 / (a.interval ?? 1);
   return { hit, dot: { hits, hitsPerSec, perSecond: hit.expected * hitsPerSec, total: hit.expected * hits } };
 }
@@ -90,10 +90,10 @@ export function anomalyHit(panel: AttackerPanel, enemy: EnemyState, totals: Buff
 /**
  * 混沌 1 回。panel / totals は「下地(先に発動していた状態異常)を付与したエージェント」のもの、key はその状態異常の種類。
  * 倍率 = 基礎(450% / 霜烈 600%)+ 残秒数の項 + 混沌ダメージ倍率アップ(disorder_multiplier_pct)。混沌ダメ% は別枠。
- * 風化は下地にならないので null
+ * 残秒数の上限は持続の延長(anomaly_duration_sec)の分だけ伸びる。風化は下地にならないので null
  */
 export function disorderHit(panel: AttackerPanel, enemy: EnemyState, totals: BuffTotals, key: AnomalyKey, remainSec: number, o: AnomalyOptions = {}): HitValue | null {
-  const base = disorderMultPct(key, remainSec);
+  const base = disorderMultPct(key, remainSec, v(totals, "anomaly_duration_sec"));
   if (base === null) return null;
   // computeDamage の混沌モードは「混沌倍率 +X%」を (450 + X) / 450 の相対値で掛けるので、ここでは外して実倍率に足す
   const add = v(totals, "disorder_multiplier_pct");
@@ -103,10 +103,11 @@ export function disorderHit(panel: AttackerPanel, enemy: EnemyState, totals: Buf
 
 /**
  * 乱流 1 回。風化中の敵に、風化以外の状態異常を付与したエージェント(panel / totals)のステータスで計算する。
- * extraAnomalyDmgPct は乱流持ち(ヴェリナ)自身の「乱流ダメージ +X%」の合計(状態異常ダメ枠に加算)
+ * extraAnomalyDmgPct は乱流持ち(ヴェリナ)自身の「乱流ダメージ +X%」の合計(状態異常ダメ枠に加算)。
+ * totals の turbulence_multiplier_pct(「乱流のダメージ倍率 +X%」)は乱流の倍率に加算する。元の状態異常の持続の延長(anomaly_duration_sec)も倍率に入る。「ダメージ比較」の乱流換算もこの関数を使う
  */
 export function turbulenceHit(panel: AttackerPanel, enemy: EnemyState, totals: BuffTotals, key: AnomalyKey, extraAnomalyDmgPct = 0, o: AnomalyOptions = {}): HitValue | null {
-  const mult = turbulenceMultPct(key);
+  const mult = turbulenceMultPct(key, v(totals, "turbulence_multiplier_pct"), v(totals, "anomaly_duration_sec"));
   if (mult === null) return null;
   const t: BuffTotals = extraAnomalyDmgPct ? { ...totals, anomaly_dmg_pct: v(totals, "anomaly_dmg_pct") + extraAnomalyDmgPct } : totals;
   return anomalyBase(panel, enemy, t, mult, "anomaly", o);

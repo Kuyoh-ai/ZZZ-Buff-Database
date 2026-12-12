@@ -1580,7 +1580,7 @@
 }
 .detailrows__row {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) 100px minmax(150px, 1fr) 130px;
+  grid-template-columns: minmax(0, 1.4fr) 100px minmax(130px, 1fr) 120px 130px;
   gap: 8px;
   align-items: center;
   font-size: 12px;

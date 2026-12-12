@@ -1,12 +1,13 @@
-import type { Buff, Character, CharacterBuffs, CharSetting, Role, Settings } from "../types";
+import type { Buff, Character, CharacterBuffs, CharSetting, Element, Role, Settings } from "../types";
 import type { AgentStats, Enemy } from "../data/calcSchema";
 import type { DiscBuild } from "../data/disc_presets";
 import { judgeAdditionalAbility } from "./activation";
 import { statAppliesToRole } from "./applicability";
 import { effectiveSetting, round } from "./resolve";
 import { buildRow, type ResolvedBuff } from "./table";
-import { anomalyKeyOf, anomalyTotalPct, disorderMultPct, turbulenceMultPct } from "../data/anomaly";
+import { anomalyKeyOf, anomalyTotalPct, disorderMaxRemain, disorderMultPct } from "../data/anomaly";
 import { ATTACK_TYPE_STAT, SKILL_TYPE_STATS, combatAtk, computeDamage, type AttackerPanel, type AttackType, type BuffTotals, type DamageMode, type DamageResult, type EnemyState } from "./damage";
+import { turbulenceHit } from "./skillDamage";
 
 /** アタッカーの常時パネルを agent_stats + ディスク + 上書きから作る(式は formula.md §6〜7) */
 export function buildPanel(c: Character, s: AgentStats, disc: DiscBuild, overrides: Partial<AttackerPanel> = {}): AttackerPanel {
@@ -110,6 +111,8 @@ export interface CollectOptions {
   panelOf?: (c: Character) => AttackerPanel | undefined;
   /** バフ個別の無効化 / スタック数の上書き(ダメージ計算ビューのパーティ設定)。未指定なら全バフを最大スタックで集計する */
   buffOverride?: (buff: Buff, provider: Character) => BuffOverride | undefined;
+  /** 攻撃の属性(アタッカーの属性と変えるとき。「ダメージ計算」の行ごとの属性) */
+  damageElement?: Element;
 }
 
 /** バフ個別の設定。off = 集計しない、stacks = スタック数(0〜maxStacks に丸める。未指定は最大) */
@@ -169,7 +172,7 @@ export function collectBuffs(providers: Provider[], attacker: Character, setting
   const scaled: { provider: Character; rb: ResolvedBuff; stacks: number }[] = [];
   for (const p of providers) {
     const setting = providerSetting(settings, p.character, team);
-    const row = buildRow(p.character, p.buffs, setting, attacker, false, calcStatApplies);
+    const row = buildRow(p.character, p.buffs, setting, attacker, false, calcStatApplies, opts.damageElement);
     const list: ResolvedBuff[] = [];
     for (const cell of Object.values(row.cells)) {
       for (const rb of cell.buffs) {
@@ -271,7 +274,7 @@ export interface CompareInput {
   attackType: AttackType;
   anomalyCrit: boolean;
   includeBuildup: boolean;
-  /** 混沌モード: 下地(アタッカーの状態異常)の残秒数(既定 10。霜烈は 20 まで)。混沌の基礎倍率 = anomaly.ts の disorderMultPct */
+  /** 混沌モード: 下地(アタッカーの状態異常)の残秒数(既定 10)。上限は編成ごとに disorderMaxRemain(霜烈 20、他 10、持続の延長の分だけ伸びる)。混沌の基礎倍率 = anomaly.ts の disorderMultPct */
   disorderRemain?: number;
 }
 
@@ -297,6 +300,8 @@ export interface CompareOutput {
   baselineAa: Record<string, boolean | null>;
   /** 基準が乱流換算(3 枠目が乱流持ち)か */
   baselineTurbulence: boolean;
+  /** 混沌モード: 基準の基礎倍率%と、残秒数として意味のある最大値(基準と全候補のうち、持続の延長が最も長い編成の上限)。下地にならない属性では null */
+  disorder: { basePct: number; maxRemain: number } | null;
   rows: CompareRow[];
 }
 
@@ -310,13 +315,15 @@ export function teamAnomalyExpected(
   input: Pick<CompareInput, "attacker" | "settings" | "panel" | "enemy" | "fixed" | "attackType" | "anomalyCrit" | "includeBuildup" | "panelOf" | "buffsOf">,
   members: Character[],
   attackerResult: DamageResult,
+  /** アタッカーが受けるバフの合計(状態異常モード)。持続の延長でアタッカーの状態異常 1 回分の総倍率が増える */
+  attackerTotals: BuffTotals,
 ): { expected: number; turbulence: boolean } {
   const { attacker } = input;
   const key = anomalyKeyOf(attacker);
-  const normal = key && key !== "wind" ? anomalyTotalPct(key) : undefined;
-  const turb = key ? turbulenceMultPct(key) : null;
+  const normal = key && key !== "wind" ? anomalyTotalPct(key, attackerTotals.anomaly_duration_sec ?? 0) : undefined;
   const holder = members.find((m) => m.turbulence && m.id !== attacker.id);
-  if (!holder || normal === undefined || turb === null) {
+  // 風化と、状態異常の定数が無い属性(流明 / 玄墨)は乱流にならない(normal が undefined)
+  if (!holder || !key || normal === undefined) {
     return { expected: attackerResult.expected * ((normal ?? 100) / 100), turbulence: false };
   }
   // 乱流は付与側(アタッカー)のステータスで計算し、乱流持ちが発動したものとして乱流持ちの乱流向け自己バフも乗る(formula.md §14.4。「ダメージ計算」の乱流の行と同じ式)
@@ -324,18 +331,20 @@ export function teamAnomalyExpected(
   const attackerTurb = collectBuffs(providers, attacker, input.settings, { attackType: "generic", mode: "turbulence", panel: input.panel, panelOf: input.panelOf }).totals;
   const holderTurb = turbulenceHolderTotals(holder, input.buffsOf(holder.id), providerSetting(input.settings, holder, members));
   const totals = mergeTotals(mergeTotals(attackerTurb, input.fixed), holderTurb);
-  const res = computeDamage(input.panel, input.enemy, totals, { mode: "anomaly", anomalyCrit: input.anomalyCrit, includeBuildup: false, abloomApScaling: false });
+  const hit = turbulenceHit(input.panel, input.enemy, totals, key, 0, { anomalyCrit: input.anomalyCrit });
   // 発生回数(蓄積側)はアタッカーの状態異常の蓄積で決まる
   const freq = input.includeBuildup ? attackerResult.parts.buildupMul : 1;
-  return { expected: res.expected * (turb / 100) * freq, turbulence: true };
+  return { expected: (hit?.expected ?? 0) * freq, turbulence: true };
 }
 
 export function compareAll(input: CompareInput): CompareOutput {
   const { attacker, third, settings, panel, enemy, fixed } = input;
   // 混沌: 下地 = アタッカーの状態異常として、種類(霜烈は 600% の式)と残秒数から基礎倍率を決める(風化は下地にならないので既定の 450%)
   const akey = anomalyKeyOf(attacker);
-  const disorderBasePct = input.mode === "disorder" && akey ? (disorderMultPct(akey, input.disorderRemain ?? 10) ?? undefined) : undefined;
-  const dmgOpts = { mode: input.mode, anomalyCrit: input.anomalyCrit, includeBuildup: input.includeBuildup, abloomApScaling: !!attacker.abloomApScaling, disorderBasePct };
+  // 残秒数の上限は持続の延長で編成ごとに変わるので、編成のバフ合計から求める
+  const disorderBaseOf = (t: BuffTotals) => (input.mode === "disorder" && akey ? (disorderMultPct(akey, input.disorderRemain ?? 10, t.anomaly_duration_sec ?? 0) ?? undefined) : undefined);
+  const evaluate = (t: BuffTotals) =>
+    computeDamage(panel, enemy, t, { mode: input.mode, anomalyCrit: input.anomalyCrit, includeBuildup: input.includeBuildup, abloomApScaling: !!attacker.abloomApScaling, disorderBasePct: disorderBaseOf(t) });
   const collect = (extra: Character | null) => {
     const members = [attacker, third, extra].filter((c): c is Character => !!c);
     const providers = members.map((c) => ({ character: c, buffs: input.buffsOf(c.id) }));
@@ -343,10 +352,12 @@ export function compareAll(input: CompareInput): CompareOutput {
   };
   const base = collect(null);
   const baselineTotals = mergeTotals(base.totals, fixed);
-  const baseline = computeDamage(panel, enemy, baselineTotals, dmgOpts);
+  const baseline = evaluate(baselineTotals);
+  const baseDisorder = disorderBaseOf(baselineTotals);
+  let maxExtend = baselineTotals.anomaly_duration_sec ?? 0;
   const baseTeam = [attacker, third].filter((c): c is Character => !!c);
   const useTurb = input.mode === "anomaly";
-  const baseTeamAnomaly = useTurb ? teamAnomalyExpected(input, baseTeam, baseline) : { expected: baseline.expected, turbulence: false };
+  const baseTeamAnomaly = useTurb ? teamAnomalyExpected(input, baseTeam, baseline, baselineTotals) : { expected: baseline.expected, turbulence: false };
   const baselineAa: Record<string, boolean | null> = {};
   for (const c of baseTeam) baselineAa[c.id] = judgeInTeam(c, baseTeam, c.hasPotential ? effectiveSetting(settings, c.id).potential : 0);
   const rows: CompareRow[] = [];
@@ -354,11 +365,14 @@ export function compareAll(input: CompareInput): CompareOutput {
     if (c.id === attacker.id || c.id === third?.id) continue;
     const col = collect(c);
     const totals = mergeTotals(col.totals, fixed);
-    const result = computeDamage(panel, enemy, totals, dmgOpts);
+    const result = evaluate(totals);
+    maxExtend = Math.max(maxExtend, totals.anomaly_duration_sec ?? 0);
+    // computeDamage は基礎倍率そのものを掛けない(比率では打ち消されるため)ので、編成で基礎倍率が違う分をここで掛ける
+    const disorderRatio = baseDisorder ? (disorderBaseOf(totals) ?? baseDisorder) / baseDisorder : 1;
     const team = [attacker, third, c].filter((x): x is Character => !!x);
     const s = effectiveSetting(settings, c.id);
     const enablesAa = baseTeam.filter((m) => baselineAa[m.id] === false && judgeInTeam(m, team, m.hasPotential ? effectiveSetting(settings, m.id).potential : 0) === true);
-    const teamAnomaly = useTurb ? teamAnomalyExpected(input, team, result) : { expected: result.expected, turbulence: false };
+    const teamAnomaly = useTurb ? teamAnomalyExpected(input, team, result, totals) : { expected: result.expected * disorderRatio, turbulence: false };
     rows.push({
       character: c,
       ratio: baseTeamAnomaly.expected > 0 ? teamAnomaly.expected / baseTeamAnomaly.expected : 1,
@@ -369,7 +383,8 @@ export function compareAll(input: CompareInput): CompareOutput {
       turbulence: teamAnomaly.turbulence,
     });
   }
-  return { baseline, baselineTotals, baselineAa, baselineTurbulence: baseTeamAnomaly.turbulence, rows };
+  const disorder = akey && baseDisorder ? { basePct: baseDisorder, maxRemain: disorderMaxRemain(akey, maxExtend) } : null;
+  return { baseline, baselineTotals, baselineAa, baselineTurbulence: baseTeamAnomaly.turbulence, disorder, rows };
 }
 
 function round2(n: number): number {

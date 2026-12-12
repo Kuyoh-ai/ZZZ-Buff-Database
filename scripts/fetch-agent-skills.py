@@ -143,10 +143,12 @@ def kind_of(group, heading):
 
 
 def element_hint(*texts):
+    """括弧の中身が属性名そのもの(「物理」「エーテル属性」など)のときだけ属性とみなす。
+    部分一致だと「燼風発動時」(真斗。燼風は状態名で、ダメージは炎属性)の「風」を拾ってしまう"""
     for t in texts:
         for inner in re.findall(r"[(（]([^)）]*)[)）]", t):
             for jp, en in ELEMENTS:
-                if jp in inner:
+                if inner.strip() in (jp, f"{jp}属性"):
                     return en
     return None
 

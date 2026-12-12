@@ -26,6 +26,14 @@ export function cinderFraction(cfg: CinderConfig, mindscape: number, skill: Cind
   return cinderBaseRate(cfg, mindscape, skill) * (1 + bonus) * m6Factor(cfg, mindscape, skill);
 }
 
+/**
+ * 味方のサンブリンガーがいるときの、アタッカーの「重傷」の行への上乗せ率。「任意のメンバーが「重傷」ダメージを発生させた際も」
+ * 40% 分を蓄積し、M2 以上は蓄積量 +35% が「任意のメンバーの重傷」にも効く(HoYoWiki entry 1227)。mindscape はサンブリンガーの段階
+ */
+export function cinderAllyGrievousFraction(cfg: CinderConfig, mindscape: number): number {
+  return cinderFraction(cfg, mindscape, { heading: "", label: cfg.grievousLabel });
+}
+
 export interface CinderRowInput {
   id: string;
   skill: CinderSkill;

@@ -31,6 +31,19 @@
       "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/382"
     },
     {
+      "id": "burnice_additional_burn_duration",
+      "name": "燃え広がる小火(「熱傷」の継続時間延長)",
+      "source": { "kind": "additional" },
+      "stat": "anomaly_duration_sec",
+      "element": "fire",
+      "target": "enemy",
+      "values": {
+        "base": 3
+      },
+      "note": "任意のメンバーが敵に「熱傷」効果を付与した場合、「熱傷」効果の継続時間が3秒延長される。発動条件はチームに他の[異常]または同じ陣営のメンバーがいること(OR 条件のため condition 省略)。付与者を問わないため target=enemy。持続の延長で継続ダメージのヒット数が増える扱い(式は formula.md §14.2)。2026-12-12: 追加",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/382"
+    },
+    {
       "id": "burnice_m1_anomaly_buildup",
       "name": "一心同火(「エンバー」状態異常蓄積値アップ)",
       "source": { "kind": "mindscape", "level": 1 },
