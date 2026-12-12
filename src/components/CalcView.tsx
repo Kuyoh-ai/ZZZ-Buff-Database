@@ -378,7 +378,7 @@ function ResultRow({ row, open, onToggle }: { row: CompareRow; open: boolean; on
         <td className="td">{row.aaJudged === null ? "—" : row.aaJudged ? "発動" : "条件外"}</td>
         <td className="td td--contrib">
           {row.turbulence && (
-            <span className="tag tag--xs tag--turb" title="乱流持ち(ヴェリナ)がチームにいるため、アタッカーの状態異常の継続ダメージの代わりにヴェリナ自身の乱流ダメージ(炎/電気/エーテル 1900% 等)で計算">
+            <span className="tag tag--xs tag--turb" title="乱流持ち(ヴェリナ)がチームにいるため、アタッカーの状態異常の継続ダメージの代わりにヴェリナ自身の乱流ダメージ(炎/電気/エーテル 1900% 等に、ヴェリナのコアパッシブの乱流倍率 +150% を加算)で計算">
               乱流換算
             </span>
           )}
