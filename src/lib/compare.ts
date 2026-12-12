@@ -311,10 +311,12 @@ export function teamAnomalyExpected(
   input: Pick<CompareInput, "attacker" | "settings" | "panel" | "enemy" | "fixed" | "attackType" | "anomalyCrit" | "includeBuildup" | "panelOf" | "buffsOf">,
   members: Character[],
   attackerResult: DamageResult,
+  /** アタッカーが受けるバフの合計(状態異常モード)。持続の延長でアタッカーの状態異常 1 回分の総倍率が増える */
+  attackerTotals: BuffTotals,
 ): { expected: number; turbulence: boolean } {
   const { attacker } = input;
   const key = anomalyKeyOf(attacker);
-  const normal = key && key !== "wind" ? anomalyTotalPct(key) : undefined;
+  const normal = key && key !== "wind" ? anomalyTotalPct(key, attackerTotals.anomaly_duration_sec ?? 0) : undefined;
   const holder = members.find((m) => m.turbulence && m.id !== attacker.id);
   // 風化と、状態異常の定数が無い属性(流明 / 玄墨)は乱流にならない(normal が undefined)
   if (!holder || !key || normal === undefined) {
@@ -347,7 +349,7 @@ export function compareAll(input: CompareInput): CompareOutput {
   const baseline = computeDamage(panel, enemy, baselineTotals, dmgOpts);
   const baseTeam = [attacker, third].filter((c): c is Character => !!c);
   const useTurb = input.mode === "anomaly";
-  const baseTeamAnomaly = useTurb ? teamAnomalyExpected(input, baseTeam, baseline) : { expected: baseline.expected, turbulence: false };
+  const baseTeamAnomaly = useTurb ? teamAnomalyExpected(input, baseTeam, baseline, baselineTotals) : { expected: baseline.expected, turbulence: false };
   const baselineAa: Record<string, boolean | null> = {};
   for (const c of baseTeam) baselineAa[c.id] = judgeInTeam(c, baseTeam, c.hasPotential ? effectiveSetting(settings, c.id).potential : 0);
   const rows: CompareRow[] = [];
@@ -359,7 +361,7 @@ export function compareAll(input: CompareInput): CompareOutput {
     const team = [attacker, third, c].filter((x): x is Character => !!x);
     const s = effectiveSetting(settings, c.id);
     const enablesAa = baseTeam.filter((m) => baselineAa[m.id] === false && judgeInTeam(m, team, m.hasPotential ? effectiveSetting(settings, m.id).potential : 0) === true);
-    const teamAnomaly = useTurb ? teamAnomalyExpected(input, team, result) : { expected: result.expected, turbulence: false };
+    const teamAnomaly = useTurb ? teamAnomalyExpected(input, team, result, totals) : { expected: result.expected, turbulence: false };
     rows.push({
       character: c,
       ratio: baseTeamAnomaly.expected > 0 ? teamAnomaly.expected / baseTeamAnomaly.expected : 1,

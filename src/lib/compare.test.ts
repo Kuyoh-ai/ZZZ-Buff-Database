@@ -206,6 +206,19 @@ describe("compare: バフ合算", () => {
     const out = compareAll({ attacker: fire, third: null, candidates: [vel], buffsOf: bo, settings, panel: buildPanel(fire, stats, DISC_PRESET_BY_ID.anomaly.build), enemy: enemyState(enemy, fire, true, false), fixed: {}, mode: "anomaly", attackType: "generic", anomalyCrit: false, includeBuildup: true });
     expect(out.rows[0].ratio).toBeCloseTo(2050 / 1000, 9);
   });
+  describe("状態異常の持続延長(anomaly_duration_sec)", () => {
+    const burn = mk("burn", { element: "fire", role: "anomaly" });
+    const bo = (id: string): CharacterBuffs | undefined =>
+      id === "burn" ? { characterId: "burn", buffs: [{ id: "burn_ext", name: "熱傷 +3 秒", source: { kind: "core" }, stat: "anomaly_duration_sec", element: "fire", target: "enemy", values: { base: 3 }, sourceUrl: "https://example.com" }] } : undefined;
+    const run = (atk: Character, mode: "anomaly" | "abloom" | "direct") =>
+      compareAll({ attacker: atk, third: null, candidates: [burn], buffsOf: bo, settings, panel: buildPanel(atk, stats, DISC_PRESET_BY_ID.anomaly.build), enemy: enemyState(enemy, atk, true, false), fixed: {}, mode, attackType: "generic", anomalyCrit: false, includeBuildup: true }).rows[0].ratio;
+    it("状態異常モードでは総倍率の増分(20 → 26 ヒット)が比率に入る。属性が違うアタッカーと、他のモードには影響しない", () => {
+      expect(run(mk("fireE", { element: "fire", role: "anomaly" }), "anomaly")).toBeCloseTo(1.3, 9);
+      expect(run(mk("elecE", { element: "electric", role: "anomaly" }), "anomaly")).toBeCloseTo(1, 9);
+      expect(run(mk("fireE", { element: "fire", role: "anomaly" }), "abloom")).toBeCloseTo(1, 9);
+      expect(run(mk("fireE", { element: "fire", role: "anomaly" }), "direct")).toBeCloseTo(1, 9);
+    });
+  });
   it("混沌モード: 「混沌ダメージ倍率 +X%」は下地の種類と残秒数で決まる基礎倍率への加算(近似 (450+X)/450 ではない)", () => {
     const fire = mk("fireD", { element: "fire", role: "anomaly" });
     const miyabi = mk("miyabi", { element: "ice", role: "anomaly" }); // 霜烈(600% + 残秒数 × 75%)

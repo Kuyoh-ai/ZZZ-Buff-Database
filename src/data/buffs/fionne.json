@@ -93,7 +93,21 @@
         "base": 0,
         "m2": 30
       },
-      "note": "フィオニーが「炎蝕」状態の敵に与えるダメージ+30%。M2 の「熱傷」継続時間+2 秒は時間延長のため未収録。HoYoWiki(entry 1201、2026-12-07 取得)で確認。",
+      "note": "フィオニーが「炎蝕」状態の敵に与えるダメージ+30%。M2 の「熱傷」継続時間+2 秒は別エントリ。HoYoWiki(entry 1201、2026-12-07 取得)で確認。",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1201"
+    },
+    {
+      "id": "fionne_m2_burn_duration",
+      "name": "「熱傷」の継続時間延長(好奇心は猫をも殺…さない)",
+      "source": { "kind": "mindscape", "level": 2 },
+      "stat": "anomaly_duration_sec",
+      "element": "fire",
+      "target": "self",
+      "values": {
+        "base": 0,
+        "m2": 2
+      },
+      "note": "フィオニーが敵に「熱傷」効果を付与した時、その効果の継続時間+2秒。本人が付与した熱傷だけなので target=self。バーニスの追加能力(+3 秒)との重複可否は原文に記載が無く、加算とする。2026-12-12: 追加",
       "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/1201"
     },
     {

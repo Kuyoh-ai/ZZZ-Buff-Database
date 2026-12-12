@@ -57,15 +57,18 @@ export function isDot(a: AnomalyDef): boolean {
   return a.interval !== undefined && a.duration !== undefined;
 }
 
-/** 状態異常 1 回分のヒット数(単発型は 1) */
-export function anomalyHits(a: AnomalyDef): number {
-  return a.interval && a.duration ? Math.round(a.duration / a.interval) : 1;
+/**
+ * 状態異常 1 回分のヒット数(単発型は 1)。extendSec は持続の延長秒数(stat anomaly_duration_sec)で、
+ * ヒット数 = (持続 + 延長) ÷ 間隔(熱傷 +3 秒で 20 → 26)。ヒット間隔に満たない端数の秒では増えない
+ */
+export function anomalyHits(a: AnomalyDef, extendSec = 0): number {
+  return a.interval && a.duration ? Math.floor((a.duration + extendSec) / a.interval + 1e-9) : 1;
 }
 
 /** 状態異常 1 回分の総倍率%(1 ヒット倍率 × ヒット数。熱傷 50% × 20 = 1000% など) */
-export function anomalyTotalPct(key: AnomalyKey): number {
+export function anomalyTotalPct(key: AnomalyKey, extendSec = 0): number {
   const a = ANOMALIES[key];
-  return a.hitPct * anomalyHits(a);
+  return a.hitPct * anomalyHits(a, extendSec);
 }
 
 /** 混沌の基礎倍率%(霜烈以外。霜烈は 600%) */

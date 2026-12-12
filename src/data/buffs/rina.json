@@ -32,6 +32,19 @@
       "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/30"
     },
     {
+      "id": "rina_additional_shock_duration",
+      "name": "完美なる舞踏会(「感電」の継続時間延長)",
+      "source": { "kind": "additional" },
+      "stat": "anomaly_duration_sec",
+      "element": "electric",
+      "target": "enemy",
+      "values": {
+        "base": 3
+      },
+      "note": "任意のメンバーが敵に「感電」効果を付与した場合、この効果の継続時間が3秒延長される。発動条件はチームに同じ属性または同じ陣営のメンバーがいること(OR 条件のため condition 省略)。付与者を問わないため target=enemy。持続の延長で継続ダメージのヒット数が増える扱い(式は formula.md §14.2)。2026-12-12: 追加",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/30"
+    },
+    {
       "id": "rina_m6_electric_dmg_on_skill_hit",
       "name": "ストーミーナイト・スケアリー(電気ダメージアップ)",
       "source": { "kind": "mindscape", "level": 6 },

@@ -14,6 +14,19 @@
       "note": "2026-10-19 監査: 原文「アリアの異常マスタリー+45〜90Pt」のため stat を異常掌握 → 異常マスタリーに修正"
     },
     {
+      "id": "aria_additional_corruption_duration",
+      "name": "みんなで一緒にステージを(「侵蝕」の継続時間延長)",
+      "source": { "kind": "additional" },
+      "stat": "anomaly_duration_sec",
+      "element": "ether",
+      "target": "enemy",
+      "values": {
+        "base": 3
+      },
+      "note": "任意のメンバーが敵に「侵蝕」効果を付与した時、「侵蝕」効果の継続時間+3秒。発動条件はチームに[撃破] / [支援] / 同じ陣営 / 他の[異常]のメンバーがいること(OR 条件のため condition 省略)。付与者を問わないため target=enemy。持続の延長で継続ダメージのヒット数が増える扱い(式は formula.md §14.2)。2026-12-12: 追加",
+      "sourceUrl": "https://wiki.hoyolab.com/pc/zzz/entry/998"
+    },
+    {
       "id": "aria_m1_enemy_anomaly_buildup_res_down",
       "name": "狂咲(敵エーテル状態異常蓄積耐性無視)",
       "source": { "kind": "mindscape", "level": 1 },

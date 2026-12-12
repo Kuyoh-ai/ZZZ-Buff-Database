@@ -77,12 +77,12 @@ function anomalyBase(panel: AttackerPanel, enemy: EnemyState, totals: BuffTotals
   return split(res, anomalyCritHitMul(panel, totals, anomalyCrit), multPct);
 }
 
-/** 状態異常 1 ヒット(強撃 713% / 熱傷 50% / 砕氷 500% / 感電 125% / 侵蝕 62.5% / 風化 1250%)。継続型は dot に毎秒と合計を返す */
+/** 状態異常 1 ヒット(強撃 713% / 熱傷 50% / 砕氷 500% / 感電 125% / 侵蝕 62.5% / 風化 1250%)。継続型は dot に毎秒と合計を返す(持続の延長 anomaly_duration_sec の分だけヒット数が増える) */
 export function anomalyHit(panel: AttackerPanel, enemy: EnemyState, totals: BuffTotals, key: AnomalyKey, o: AnomalyOptions = {}): { hit: HitValue; dot: DotValue | null } {
   const a = ANOMALIES[key];
   const hit = anomalyBase(panel, enemy, totals, a.hitPct, "anomaly", o);
   if (!isDot(a)) return { hit, dot: null };
-  const hits = anomalyHits(a);
+  const hits = anomalyHits(a, v(totals, "anomaly_duration_sec"));
   const hitsPerSec = 1 / (a.interval ?? 1);
   return { hit, dot: { hits, hitsPerSec, perSecond: hit.expected * hitsPerSec, total: hit.expected * hits } };
 }
